@@ -1,0 +1,179 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model ModuleViewModel;
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = null;
+}
+@{
+    var html = "";
+    if (ViewBag.ActionName == "getModal")
+    {
+        try
+        {
+            int pid = Convert.ToInt32(ViewBag.Page);
+            var page = Model.Db.module_pages.Single(f => f.id == pid);
+            
+            DataTable row = BSAB_Regulat.DatabaseHelp.GetModuleData(page.module, ViewBag.Data);
+            DataRow r = null;
+            if (row != null)
+            {
+                var rows = row.Rows;
+                r = rows[0];
+            }
+            List<FormValue> hiddens = null;
+            if (ViewBag.Hiddens != null)
+            {
+                hiddens = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FormValue>>(Helper.ConvertFromBase64(ViewBag.Hiddens));
+            }
+
+            var autoCols = Convert.ToBoolean(ViewBag.AutoCols);
+            html = BSAB_Regulat.BuilderHelper.Form2html(page, "Edit_" + page.id.ToString() + "_" + ViewBag.Data, Model.ReturnUrl, null, Model.Session, r, hiddens, null, false, null, null, false, false, "/PostAjax/", "", Convert.ToBoolean(ViewBag.SilentSave), Convert.ToBoolean(ViewBag.SilentAdd), autoCols);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+
+    if (ViewBag.ActionName == "get-form")
+    {
+        try
+        {
+            int pid = Convert.ToInt32(ViewBag.Page);
+            var page = Model.Db.module_pages.Single(f => f.id == pid);
+            DataTable row = BSAB_Regulat.DatabaseHelp.GetModuleData(page.module, ViewBag.Data);
+            var autoCols = Boolean.Parse(ViewBag.AutoCols);
+            var r = row.Rows;
+            html = BSAB_Regulat.BuilderHelper.Form4Html(page, ViewBag.FormID, "Edit_" + page.id.ToString() + "_" + ViewBag.Data, Model.ReturnUrl, Model.Session, Model.Form, r[0], null, null, false, null, null, false, true, "/PostAjax/", "", true, autoCols);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+    if (ViewBag.ActionName == "get-form-add")
+    {
+        try
+        {
+            int pid = Convert.ToInt32(ViewBag.Page);
+            var page = Model.Db.module_pages.Single(f => f.id == pid);
+            var autoCols = Boolean.Parse(ViewBag.AutoCols);
+            // html = BSAB_Regulat.BuilderHelper.FormAddHtml(page, ViewBag.Prefix, Model.ReturnUrl, Model.Session, Model.Form, null ,null, false, null, null, false, true, "/PostAjax/","", autoCols);
+            html = BSAB_Regulat.BuilderHelper.FormAddHtml(page, ViewBag.Prefix, Model.ReturnUrl, Model.Session, Model.Form, null ,null, false, null, null, false, true, "/PostAjax/","", autoCols);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+    if (ViewBag.ActionName == "load-form-menu")
+    {
+        try
+        {
+            int pid = Convert.ToInt32(ViewBag.Page);
+            var m = Model.Db.modules.Single(f => f.id == pid);
+            foreach (var s in Model.Db.module_items.Where(f => f.foreign_module_id == pid ))
+            {
+                if (m.database_table != "users" && m.database_table != "entities")
+                {
+                    <a type="button" class="btn btn-sm btn-xs btn-outline-primary" data-bs-toggle="modal" data-bs-target="#LoadMenuContent-@s.module.id.ToString()" href="#" onclick="LoadMenuContent('@s.module.id.ToString()','@s.database_column','@ViewBag.Data','@ViewBag.ReturnUrl')"><i class="@s.module.icon"></i> @Html.Raw("&nbsp;") @s.module.name</a>
+                    @Html.Raw("&nbsp;")
+                    <div id="LoadMenuContent-@s.module.id.ToString()" class="modal fade" tabindex="-1">
+                        <div class="modal-dialog modal-xl">
+                            <div class="modal-content">
+                                <div class="modal-header bg-primary text-white border-0">
+                                    <h6 class="modal-title">@s.module.name</h6>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body" id="ContentFor-@s.module.id.ToString()">
+                                    <h6 class="fw-semibold">@s.module.name loading, please wait...</h6>
+
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-link" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                
+            }
+
+
+
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+    
+    if (ViewBag.ActionName == "AddAppMenu")
+    {
+        try
+        {
+            int module = Convert.ToInt32(ViewBag.Module);
+            int data = Convert.ToInt32(ViewBag.Data);
+
+            //BSAB_Regulat.Helper.DeleteModule(Model.Db.modules.Single(x => x.id == module), data);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+
+    if (ViewBag.ActionName == "pageDesigner")
+    {
+
+        var edit_table = Model.Db.module_pages.Single(f => f.id == 10007);
+        var total = 0;
+        var dataDesigner = BSAB_Regulat.DatabaseHelp.GetAllModuleData(edit_table.module, " WHERE module_page_id = " + ViewBag.Page + " ", total, " ORDER BY row");
+
+
+
+        html = BSAB_Regulat.BuilderHelper.EditTableHtml(edit_table, edit_table.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, dataDesigner);
+    }
+    if (ViewBag.ActionName == "get-related-table")
+    {
+        long mid = Convert.ToInt32(ViewBag.Page);
+        var m = Model.Db.modules.Single(f => f.id == mid);
+        var page = m.module_pages.Where(f => f.page_type_id == 4).First();
+        var total = 0;
+        DataTable data = BSAB_Regulat.DatabaseHelp.GetModuleDataWhere(m, ViewBag.Param + " = '" + ViewBag.Data + "'");
+
+
+        page.layout = "TABLE";
+        html = BuilderHelper.ShowTablehtml(page, "Table_" + page.id.ToString(), ViewBag.ReturnUrl, data, data, Model.Session, Model.Form, null, true, false, "", false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic", "/PostAjax/", false, true, false);
+    
+    
+    }
+
+
+
+    if (ViewBag.ActionName == "deploy-module")
+    {
+
+        html = ViewBag.Log;
+
+    }
+
+
+
+
+
+}
+@Html.Raw(html)
+@* @Html.Raw(ViewBag.ActionName)<br/>
+@Html.Raw(ViewBag.Page)<br/>
+@Html.Raw(ViewBag.Data)<br/> *@

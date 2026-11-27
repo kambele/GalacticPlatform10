@@ -1,0 +1,27 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@model ReportViewModel;
+@{
+	Layout = null;
+
+
+	var html = "";
+
+
+	var fdatatable = DatabaseHelp.GetQueryDatatable(Helper.ParseQueryHtml(null, null, "SELECT TOP 1 " + Model.Report.query.Substring(6).Replace("[QUERY]", ""), Model.Session, Model.Form));
+	var q = BuilderHelper.ParseReportQuery(fdatatable, Model.Report, Model.Report.query, Model.Session, Model.Form);
+
+	HttpContextAccessor.HttpContext.Session.SetString("Report_" + Model.Report.id.ToString(), q);
+	var datatable = DatabaseHelp.GetQueryDatatable(q);
+
+
+
+	BuilderHelper.ShowReportTable(Model.Db, Model.Report.report_name, Model.Report, Model.ReturnUrl, ref html, Model.Session, Model.Form, datatable);
+
+}
+
+<br/>
+@Html.Raw(html)

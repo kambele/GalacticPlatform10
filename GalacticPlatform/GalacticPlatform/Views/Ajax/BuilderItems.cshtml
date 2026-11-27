@@ -1,0 +1,331 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = null;
+}
+<div class="card">
+    <div class="card-body">
+
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-framed datatable-button-html5-basic">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>No</th>
+                        <th>Name</th>
+                        <th>Control Type</th>
+                        <th>Data Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var deploy = BuilderHelper.ReguireDelopyment(Model.Module);
+                    }
+                    @{
+                        foreach (var i in Model.Module.module_items.OrderBy(f => f.sort_order))
+                        {
+
+                            <tr>
+                                <td>
+                                    <button type="button" class="btn btn-success " data-bs-toggle="modal" data-bs-target="#modal_edit_module_item_@i.id.ToString()"><i class="icon-pencil ml-2"></i></button>
+                                    @{
+                                        if (Model.Module.module_type_id != 1)
+                                        {
+
+                                            <button type="button" class="btn btn-danger" onclick="deleteAction('/Action/?actionName=delete-module-item&data=@i.id.ToString()','@Model.ReturnUrl')"><i class="icon-bin ml-2"></i></button>
+
+                                        }
+                                    }
+                                    <div id="modal_edit_module_item_@i.id.ToString()" class="modal fade" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Edit Item : @i.name </h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                </div>
+
+                                                <div class="modal-body">
+                                                    @{
+                                                        List<FormValue> hiddens = new List<FormValue>();
+                                                        hiddens.Add(new FormValue("module_id", Model.Module.id.ToString()));
+
+                                                        List<FormValue> defaults = new List<FormValue>();
+                                                        defaults.Add(new FormValue("sort_order", (Model.Module.module_items.Count + 1).ToString()));
+                                                        Guid uid = Guid.Parse("B1272CAF-C811-4241-B902-C0A10467DAC2");
+                                                        var m = Model.SystemDb.modules.Single(f => f.name == "Module Items");
+                                                        m.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session) ;
+                                                        var row = DatabaseHelp.GetModuleData(m, i.id.ToString()).Rows;
+                                                        var r = row[0];
+                                                        var p = Model.SystemDb.modules.Single(f => f.name == "Module Items").module_pages.First(f => f.page_type_id == 2 && f.name == "Edit Module Items");
+                                                        p.module.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                                        var htmlString = BuilderHelper.Form2html(p, i.id.ToString(), Model.ReturnUrl, null, Model.Session, r, hiddens, defaults);
+                                                    }
+                                                    @Html.Raw(htmlString)
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                    <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @{
+                                        if (i.control_types.name == "MODULE" || i.control_types.name == "SUB-MODULE")
+                                        {
+
+                                            if (i.foreign_module_id == null)
+                                            {
+
+                                                <button type="button" class="btn btn-light " data-bs-toggle="modal" data-bs-target="#modal_edit_module_item_fm_@i.id.ToString()"><i class="icon-database ml-2"></i></button>
+                                            }
+                                            else
+                                            {
+
+                                                <button type="button" class="btn btn-success " data-bs-toggle="modal" data-bs-target="#modal_edit_module_item_fm_@i.id.ToString()"><i class="icon-database ml-2"></i></button>
+                                            }
+
+                                            <div id="modal_edit_module_item_fm_@i.id.ToString()" class="modal fade" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Edit Item : @i.name </h5>
+                                                            <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                        </div>
+
+                                                        <div class="modal-body">
+                                                            @{
+                                                                Guid uid2 = Guid.Parse("B1272CAF-C811-4241-B902-C0A10467DAC2");
+                                                                var m2 = Model.SystemDb.modules.Single(f => f.name == "Module Items");
+                                                                m2.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                                                var rowEdit = DatabaseHelp.GetModuleData(m2, i.id.ToString()).Rows;
+                                                                var rEdit = rowEdit[0];
+                                                                Guid uid202 = Guid.Parse("FE2D3542-9EFA-4175-89EF-2F661FE13AD1");
+                                                                var p2 = Model.SystemDb.module_pages.Single(f => f.name == "Select Module");
+                                                                p2.module.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                                                var htmlEdit = BuilderHelper.Form2html(p2, i.id.ToString(), Model.ReturnUrl, null, Model.Session, r, hiddens);
+                                                            }
+                                                            @Html.Raw(htmlEdit)
+                                                        </div>
+
+                                                        <div class="modal-footer">
+                                                            <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                            <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        }
+
+
+                                    }
+                                    @{
+                                        if (i.control_types.name == "PAYMENT")
+                                        {
+                                            Guid uid333 = Guid.Parse("B1272CAF-C811-4241-B902-C0A10467DAC2");
+                                            var m33 = Model.SystemDb.modules.Single(f => f.name == "Module Items");
+                                            m33.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                            var rowEdit13 = DatabaseHelp.GetModuleData(m33, i.id.ToString()).Rows;
+                                            var rEdit13 = rowEdit13[0];
+                                            var p33 = Model.SystemDb.module_pages.Single(f => f.name == "Payment Invoice Configuration");
+                                            p33.module.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                            var htmlEdit13 = BuilderHelper.Form2html(p33, i.id.ToString(), Model.ReturnUrl, null, Model.Session, r, hiddens);
+                                            <button type="button" class="btn btn-success " data-bs-toggle="modal" data-bs-target="#modal_edit_module_item_p_@i.id.ToString()">
+                                                <i class="icon-stack-down  ml-2"></i>
+                                            </button>
+                                            <div id="modal_edit_module_item_p_@i.id.ToString()" class="modal fade" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;@p33.name : @i.name </h5>
+                                                            <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                        </div>
+
+                                                        <div class="modal-body">
+
+                                                            @Html.Raw(htmlEdit13)
+                                                        </div>
+
+                                                        <div class="modal-footer">
+                                                            <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                            <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+
+                                    <button type="button" class="btn btn-success " data-bs-toggle="modal" data-bs-target="#modal_edit_module_item_ic_@i.id.ToString()">
+                                        <i class="ph-lightbulb-filament  ml-2"></i>
+                                    </button>
+
+                                    <div id="modal_edit_module_item_ic_@i.id.ToString()" class="modal fade" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Initial & caluclated : @i.name </h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                </div>
+
+                                                <div class="modal-body">
+                                                    @{
+                                                        Guid uid33 = Guid.Parse("B1272CAF-C811-4241-B902-C0A10467DAC2");
+                                                        var m3 = Model.SystemDb.modules.Single(f => f.name == "Module Items");
+                                                        m3.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                                        var rowEdit1 = DatabaseHelp.GetModuleData(m3, i.id.ToString()).Rows;
+                                                        var rEdit1 = rowEdit1[0];
+                                                        var p3 = Model.SystemDb.module_pages.Single(f => f.name == "Initial & Calculated Values");
+                                                        p3.module.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                                        var htmlEdit1 = BuilderHelper.Form2html(p3, i.id.ToString(), Model.ReturnUrl, null, Model.Session, r, hiddens);
+                                                    }
+                                                    @Html.Raw(htmlEdit1)
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                    <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @{
+                                        if(i.control_types.name == "DOCUMENT")
+                                        {
+                                            if (i.default_value == null || i.default_value == "")
+                                            {
+                                                <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#modal_edit_module_item_document_@i.id.ToString()"><i class="icon-magazine  ml-2"></i></button>
+
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modal_edit_module_item_document_@i.id.ToString()"><i class="icon-magazine  ml-2"></i></button>
+
+                                            }
+                                        }
+
+                                    }
+                                    @{
+                                        if(i.control_types.name == "DOCUMENT")
+                                        {
+                                            Guid uid44 = Guid.Parse("B1272CAF-C811-4241-B902-C0A10467DAC2");
+                                            var m4 = Model.SystemDb.modules.Single(f => f.name == "Module Items");
+                                            m4.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+                                            var rd = DatabaseHelp.GetModuleData(m4, i.id.ToString()).Rows;
+                                            var rrdd = rd[0];
+                                            Guid uid444 = Guid.Parse("EDCA3823-7DA1-4C3C-BF96-AC0801EE554E");
+                                            var p4 = Model.SystemDb.module_pages.Single(f => f.name == "Design Document" && f.module.name == "Module Items");
+                                            p4.module.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session); 
+                                            var h = BuilderHelper.Form2html(p4, i.id.ToString(), Model.ReturnUrl, null, Model.Session, rrdd, hiddens);
+
+
+                                            <div id="modal_edit_module_item_document_@i.id.ToString()" class="modal fade" tabindex="-1">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Edit Document Template : @i.name </h5>
+                                                            <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                        </div>
+
+                                                        <div class="modal-body">
+                                                            <div class="form-group">
+                                                                <label>Available Fields for <strong>@i.module.database_table</strong> </label>
+                                                                <select class="form-control" id="fields-@i.id.ToString()">
+                                                                    <option value="[BREAK_PAGE]"> - BREAK PAGE - </option>
+                                                                    @{
+                                                                        foreach (var iii in i.module.module_items)
+                                                                        {
+                                                                            
+                                                                            var value = @iii.module.database_table + "_" + iii.database_column;
+                                                                            <option value="[@value]">@iii.module.name  - @iii.name </option>
+
+                                                                        }
+                                                                    }
+                                                                    
+                                                                </select>
+
+                                                            </div>
+                                                            <div style="text-align: center;">
+                                                                <button onclick="insertAtEditor@i.id();" class="btn btn-primary"><i class="icon-arrow-down7"></i>INSERT</button>
+                                                                <script type="text/javascript">
+                                                                    function insertAtEditor@i.id.ToString()() {
+                                                                        $('.summernote').summernote('editor.insertText', document.getElementById("fields-@i.id.ToString()").value);
+                                                                    }
+                                                                </script>
+                                                                <br />
+                                                                <br />
+                                                            </div>
+
+                                                            
+                                                            @Html.Raw(h)
+                                                        </div>
+
+                                                        <div class="modal-footer">
+                                                            <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                            <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+
+
+
+                            </td>
+                            <td>@i.sort_order.ToString()</td>
+                            <td>
+                                @{
+                                    if (deploy)
+                                    {
+
+                                        <span class="btn btn-outline-danger btn-sm btn-xs">@i.name</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="btn btn-outline-success btn-sm btn-xs">@i.name</span>
+                                    }
+                                }
+
+
+                            </td>
+                            <td>
+                                @i.control_types.name
+                            </td>
+                            <td>
+                                @i.data_types.name
+                            </td>
+
+
+                        </tr>
+                    }
+                }
+            </tbody>
+            
+
+        </table>
+
+        @{
+            if (Model.Module.module_type_id != 1)
+            {
+                if (deploy)
+                {
+
+
+                    <span> >> Please Deploy</span>
+                }
+            }
+        }
+
+
+        @Html.Raw(BuilderHelper.ActionButton("Deploy Schema", "deploy-module", Model.Module.id.ToString(), Model.ReturnUrl)) @Html.Raw(BuilderHelper.ActionButton("Auto Sort", "auto-sort-module-item", Model.Module.id.ToString(), Model.ReturnUrl) )
+    </div>
+</div>
+</div>

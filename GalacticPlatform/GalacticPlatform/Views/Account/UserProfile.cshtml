@@ -1,0 +1,273 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model AccountViewModel;
+@{
+	//ViewData["Title"] = Model.Module.name;
+	//ViewData["SubTitle"] = Model.Page.name;
+	Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+	var data = UIHelper.GetModuleData(Helper.Getbase64Url(Model.Module.id.ToString(), Model.Id),Model.Session);
+	ViewData["Title"] = "My User Account";
+	ViewData["SubTitle"] = data[Model.Module.alias];
+}
+@{
+	Model.Page.name = "My User Account";
+	Model.Page.module.name = "My User Account";
+	var html = UIHelper.ShowViewPortal(Model.Module, Helper.Getbase64Url(Model.Module.id.ToString(), Model.Id), Model.Session, Model.Form, Model.ReturnUrl, "Manage User Account");
+	//var html = BuilderHelper.Form2html(Model.Page, "Profile_" + data["id"].ToString(), Model.ReturnUrl, Model.Form, Model.Session, data, null, null, false, null, null, false, true, "/PostAjax/", "", true, false, true);
+}
+<div id="detail-container">
+	@* <div class="card-group-vertical">
+		<div class="card border shadow-none">
+			<div class="card-header">
+				<h6 class="mb-0">
+					<a data-bs-toggle="collapse" class="d-flex align-items-center text-body" href="#collapsible-card-indicator-left1">
+						<i class="ph-caret-down collapsible-indicator me-2"></i>
+						Edit Record: @data[Model.Module.alias]
+					</a>
+				</h6>
+			</div>
+
+			<div id="collapsible-card-indicator-left1" class="collapse show">
+				<div class="card-body">
+					
+				</div>
+			</div>
+		</div>
+
+
+		@{
+			foreach (var s in Model.Db.module_items.Where(f => f.foreign_module_id == Model.Module.id))
+			{
+				Boolean subscribed = Helper.IsSubscribed(Model.Entity, Model.Db.modules.FirstOrDefault(f => f.id == s.module_id), Model.Db);
+				if (subscribed)
+				{
+					<div class="card border shadow-none">
+						<div class="card-header  text-white d-flex justify-content-between">
+							<h6 class="mb-0">
+								<a class="collapsed d-flex align-items-center " data-bs-toggle="collapse" href="#collapsible-card-indicator-left-@s.id">
+									<i class="ph-caret-down collapsible-indicator me-2"></i>
+									@s.module.name
+								</a>
+							</h6>
+						</div>
+
+						<div id="collapsible-card-indicator-left-@s.id" class="collapse show">
+							<div class="card-body">
+								@{
+									List<BSAB_RegulatGen.FormValue> hiddens = new List<FormValue>();
+									hiddens.Add(new FormValue(s.database_column, data["id"].ToString()));
+									var datatable = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(s.module, s.database_column + " = " + data["id"].ToString());
+									module_pages p;
+									var htmlF = "";
+									if (s.module.module_type_id == 2)
+									{
+										htmlF = BSAB_RegulatGen.BuilderHelper.ShowTableRecordhtml(s.module.module_pages.First(f => f.page_type_id == 4), s.id.ToString(), Model.ReturnUrl, datatable, datatable, Model.Session, Model.Form, hiddens, true, true, null, false, false, 0, false, null, "/PostAjax/", false);
+									}
+									if (s.module.module_type_id == 3)
+									{
+										var sl = s.module.module_items.Where(f => f.foreign_module_id != Guid.Empty && f.foreign_module_id != Model.Module.id && f.module1.module_type_id == 7);
+										if (sl.ToList().Count > 0)
+										{
+											htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtmlMeta(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null);
+
+										}
+										else
+										{
+											htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtml(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null, true);
+
+										}
+
+									}
+
+								}
+
+
+								@Html.Raw(htmlF)
+							</div>
+						</div>
+					</div>
+
+				}
+			}
+		}
+
+
+
+
+	</div>
+ *@
+	@Html.Raw(html)
+</div>
+
+
+
+@section SideBarRight {
+	<div class="sidebar sidebar-end sidebar-expand-xl">
+
+		<!-- Expand button -->
+		<button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+			<i class="ph-caret-left"></i>
+		</button>
+		<!-- /expand button -->
+		<!-- Sidebar content -->
+		<div class="sidebar-content">
+
+
+			<div class="sidebar-section">
+				<div class="sidebar-section-header border-bottom">
+					<span class="fw-semibold">Navigation</span>
+					<div class="ms-auto">
+						<a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+							<i class="ph-caret-down collapsible-indicator"></i>
+						</a>
+					</div>
+				</div>
+
+				<div class="collapse show" id="sidebar-navigation">
+					<ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+						<li class="nav-item-header opacity-50">Maintain Record</li>
+						<li class="nav-item">
+							<a href="#" class="nav-link  text-success">
+								<i class="icon-clippy  me-3"></i>
+								Notes
+							</a>
+						</li>
+
+						<li class="nav-item">
+							<a onclick="deleteAjax('@Model.Module.id.ToString()','@Model.Id','@Model.ReturnUrl');" href="#" class="nav-link btn-danger text-danger">
+								<i class="icon-trash me-3"></i>
+								Delete
+							</a>
+						</li>
+						<li class="nav-item-header opacity-50">Actions</li>
+						@{
+							foreach (var p in Model.Module.module_pages.Where(f => f.type == "MODAL-ACTION"))
+							{
+								<li class="nav-item">
+									<a href="#" class="nav-link">
+										<i class="@p.icon me-3"></i>
+										@p.name
+									</a>
+								</li>
+							}
+						}
+						<li class="nav-item-header opacity-50">Related Records</li>
+						@{
+							foreach (var p in Model.Module.module_items1)
+							{
+								var m = Model.Db.modules.Single(f => f.id == p.module_id);
+								<li class="nav-item">
+									<a onclick="return loadViewAjax('/Ajax/ModuleRelated?id=@m.id&data=@data["id"].ToString()&column=@p.database_column','detail-container');" href="#" class="nav-link">
+										<i class="@m.icon me-3"></i>
+										@m.name
+									</a>
+								</li>
+							}
+						}
+						@{
+							if (Model.AppUser.is_admin == true)
+							{
+								<li class="nav-item-header opacity-50">Developer Option</li>
+								<li class="nav-item">
+									<a target="_blank" href="/Module/Developer/?id=@Model.Module.id" class="nav-link">
+										<i class="ph-robot me-3"></i>
+										Build @Model.Module.name
+									</a>
+								</li>
+							}
+						}
+
+
+					</ul>
+				</div>
+			</div>
+
+			<div class="sidebar-section">
+				<div class="sidebar-section-header border-bottom">
+					<span class="fw-semibold">Latest updates</span>
+					<div class="ms-auto">
+						<a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+							<i class="ph-caret-down collapsible-indicator"></i>
+						</a>
+					</div>
+				</div>
+
+				<div class="collapse show" id="sidebar-updates">
+					<div class="sidebar-section-body">
+						<div class="d-flex mb-3">
+							<div class="me-3">
+								<div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+									<i class="ph-git-pull-request"></i>
+								</div>
+							</div>
+
+							<div class="flex-fill">
+								Drop the IE <a href="#">specific hacks</a> for temporal inputs
+								<div class="fs-sm opacity-50">4 minutes ago</div>
+							</div>
+						</div>
+
+						<div class="d-flex mb-3">
+							<div class="me-3">
+								<div class="bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2">
+									<i class="ph-git-commit"></i>
+								</div>
+							</div>
+
+							<div class="flex-fill">
+								Add full font overrides for popovers and tooltips
+								<div class="fs-sm opacity-50">36 minutes ago</div>
+							</div>
+						</div>
+
+						<div class="d-flex mb-3">
+							<div class="me-3">
+								<div class="bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2">
+									<i class="ph-git-branch"></i>
+								</div>
+							</div>
+
+							<div class="flex-fill">
+								<a href="#">Chris Arney</a> created a new <span class="fw-semibold">Design</span> branch
+								<div class="fs-sm opacity-50">2 hours ago</div>
+							</div>
+						</div>
+
+						<div class="d-flex mb-3">
+							<div class="me-3">
+								<div class="bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2">
+									<i class="ph-git-merge"></i>
+								</div>
+							</div>
+
+							<div class="flex-fill">
+								<a href="#">Eugene Kopyov</a> merged <span class="fw-semibold">Master</span> and <span class="fw-semibold">Dev</span> branches
+								<div class="fs-sm opacity-50">Dec 18, 18:36</div>
+							</div>
+						</div>
+
+						<div class="d-flex">
+							<div class="me-3">
+								<div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+									<i class="ph-git-pull-request"></i>
+								</div>
+							</div>
+
+							<div class="flex-fill">
+								Have Carousel ignore keyboard events
+								<div class="fs-sm opacity-50">Dec 12, 05:46</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- /latest updates -->
+
+		</div>
+		<!-- /sidebar content -->
+
+	</div>
+}
+

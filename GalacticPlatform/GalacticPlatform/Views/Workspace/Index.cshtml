@@ -1,0 +1,198 @@
+﻿@using System.Data;
+@using ThePlatformCore.ViewModel;
+@using Microsoft.AspNetCore.Mvc;
+@using Microsoft.AspNetCore.Identity
+@using BSAB_RegulatGen;
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@model WorkspaceViewModel;
+@{
+    ViewData["Title"] = Model.AppUser.first_name + " Workspace";
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+    BSAB_RegulatGen.module m = (BSAB_RegulatGen.module)ViewBag.Module;
+    BSAB_RegulatGen.module_pages p = (BSAB_RegulatGen.module_pages)ViewBag.Page;
+    DataTable data = (DataTable)ViewBag.Data;
+    // var account = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(Model.Db.modules.Single(f => f.database_table == "accounts")," user = " + Model.AppUser.id.ToString());
+    var entity = Model.Db.modules.Single(f => f.slug == "entities");
+    entity.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+
+    var aacount = BSAB_RegulatGen.Helper.GetModuleData(entity, "id = '" + Model.Session["CURRENT_USER_ENTITY_ID"] + "' ", "", "");
+    DataRow r = null;
+    foreach (DataRow row in aacount.Rows)
+    {
+        r = row;
+    }
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <ul class="nav nav-tabs nav-tabs-vertical nav-tabs-vertical-start wmin-lg-200 me-lg-3 mb-3 mb-lg-0" role="tablist">
+            @{
+                if (Model != null)
+                {
+                    if (Model.Workspaces != null)
+                    {
+                        bool firstTab = true;
+                        foreach (var ws in Model.Workspaces)
+                        {
+                            string icon = ws.Icon;
+                            string label = ws.Label;
+                            if (icon == null || icon == "")
+                            {
+                                icon = ws.WorkspaceModule.icon;
+                            }
+                            if (label == null || label == "")
+                            {
+                                label = ws.WorkspaceModule.name;
+                            }
+
+                            <li class="nav-item" role="presentation">
+                                <a onclick='return loadViewAjax("/Ajax/Workspace/?id=@ws.Id&return_url=@Model.ReturnUrl&tab=vertical-left-tab-@ws.Id","vertical-left-tab-@ws.Id")' href="#vertical-left-tab-@ws.Id" class="nav-link " data-bs-toggle="tab" aria-selected="false" role="tab" tabindex="-1">
+                                    <i class="@icon me-2"></i>
+                                    @label
+                                </a>
+                            </li>
+
+                            
+                        }
+                    }
+                }
+            }
+
+            <li class="nav-item dropdown" role="presentation">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="ph-circles-three-plus me-2"></i>
+                    Manage
+                </a>
+                <div class="dropdown-menu" style="">
+                    <a href="#vertical-left-tab3" class="dropdown-item" data-bs-target="#AddWorkspace" data-bs-toggle="modal" aria-selected="false" tabindex="-1"> <i class="icon-add"></i> Add</a>
+                </div>
+            </li>
+        </ul>
+
+        </div>
+    <div class="col-md-9">
+        <div class="tab-content ">
+            @{
+                if (Model != null)
+                {
+                    if (Model.Workspaces != null)
+                    {
+                        bool firstTab = true;
+                        foreach (var ws in Model.Workspaces)
+                        {
+                            if (firstTab)
+                            {
+                                <div class="tab-pane fade active show" id="vertical-left-tab-@ws.Id" role="tabpanel">
+                                </div>
+                                firstTab = false;
+                            }
+                            else
+                            {
+                                <div class="tab-pane fade" id="vertical-left-tab-@ws.Id" role="tabpanel">
+                                </div>
+                            }
+
+                        }
+                    }
+                }
+            }
+
+
+        </div>
+       
+    </div>
+
+
+
+
+</div>
+
+@Html.Raw(ViewBag.WorkspaceAdd)
+
+
+@section SideBarRight {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Navigation</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-navigation">
+                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                        <li class="nav-item-header opacity-50">Maintain Record</li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link  text-success">
+                                <i class="icon-clippy  me-3"></i>
+                                Notes
+                            </a>
+                        </li>
+
+                        <li class="nav-item-header opacity-50">Visual Maps</li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-share-network me-3"></i>Relationship Map</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-tree-structure me-3"></i>Hierarchy Tree</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-map-pin me-3"></i>Geo Map</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-flow-arrow me-3"></i>Process Flow</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-git-branch me-3"></i>Dependency Map</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-timeline me-3"></i>Timeline Map</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-fire me-3"></i>Heat Map</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link"><i class="ph-grid-four me-3"></i>Matrix View</a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">History</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                
+            </div>
+            <!-- /latest updates -->
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+
+   }
+

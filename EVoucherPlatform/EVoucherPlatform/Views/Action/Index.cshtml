@@ -1,0 +1,871 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = null;
+}
+@{
+    var html = "";
+    if (ViewBag.ActionName == "getModal")
+    {
+        try
+        {
+            Guid pid = Guid.Parse(ViewBag.Page);
+
+            module_pages page = null;
+            if (Model.Excludes.Contains(ViewBag.Slug))
+            {
+                page = Model.SystemDb.module_pages.Single(f => f.id == pid);
+                page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            }
+            else
+            {
+                page = Model.Db.module_pages.Single(f => f.id == pid);
+                page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            }
+
+
+            DataTable row = BSAB_RegulatGen.DatabaseHelp.GetModuleData(page.module, ViewBag.Data);
+            DataRow r = null;
+            if (row != null)
+            {
+                var rows = row.Rows;
+                r = rows[0];
+            }
+            List<FormValue> hiddens = null;
+            if (ViewBag.Hiddens != null)
+            {
+                hiddens = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FormValue>>(Helper.ConvertFromBase64(ViewBag.Hiddens));
+            }
+
+            var autoCols = Convert.ToBoolean(ViewBag.AutoCols);
+            var colSize = Convert.ToInt32(ViewBag.colSize);
+            html = BSAB_RegulatGen.BuilderHelper.Form2html(page, "Edit_" + page.id.ToString() + "_" + ViewBag.Data, Model.ReturnUrl, null, Model.Session, r, hiddens, null, false, null, null, false, false, "/PostAjax/", "", Convert.ToBoolean(ViewBag.SilentSave), Convert.ToBoolean(ViewBag.SilentAdd), autoCols, true, colSize);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+
+    if (ViewBag.ActionName == "get-form")
+    {
+        try
+        {
+            Guid pid = Guid.Parse(ViewBag.Page);
+            module_pages page = null;
+            if (Model.Excludes.Contains(ViewBag.Slug))
+            {
+                page = Model.SystemDb.module_pages.Single(f => f.id == pid);
+                page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            }
+            else
+            {
+                page = Model.Db.module_pages.Single(f => f.id == pid);
+                page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            }
+            DataTable row = BSAB_RegulatGen.DatabaseHelp.GetModuleData(page.module, ViewBag.Data);
+            var autoCols = Boolean.Parse(ViewBag.AutoCols);
+            var r = row.Rows;
+            List<FormValue> hiddens = null;
+            if (ViewBag.Hiddens != null)
+            {
+                hiddens = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FormValue>>(Helper.ConvertFromBase64(ViewBag.Hiddens));
+            }
+            html = BSAB_RegulatGen.BuilderHelper.Form4Html(page, ViewBag.FormID, "Edit_" + page.id.ToString() + "_" + ViewBag.Data, Model.ReturnUrl, Model.Session, Model.Form, r[0], hiddens, null, false, null, null, false, true, "/PostAjax/", "", true, autoCols);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+    if (ViewBag.ActionName == "get-form-add")
+    {
+        try
+        {
+            Guid pid = Guid.Parse(ViewBag.Page);
+            module_pages page = null;
+            if (Model.Excludes.Contains(ViewBag.Slug))
+            {
+                page = Model.SystemDb.module_pages.Single(f => f.id == pid);
+                page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            }
+            else
+            {
+                page = Model.Db.module_pages.Single(f => f.id == pid);
+                page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            }
+            var autoCols = Boolean.Parse(ViewBag.AutoCols);
+            List<FormValue> hiddens = null;
+            if (ViewBag.Hiddens != null)
+            {
+                hiddens = Newtonsoft.Json.JsonConvert.DeserializeObject<List<FormValue>>(Helper.ConvertFromBase64(ViewBag.Hiddens));
+            }
+            // html = BSAB_RegulatGen.BuilderHelper.FormAddHtml(page, ViewBag.Prefix, Model.ReturnUrl, Model.Session, Model.Form, null ,null, false, null, null, false, true, "/PostAjax/","", autoCols);
+            html = BSAB_RegulatGen.BuilderHelper.FormAddHtml(page, ViewBag.Prefix, Model.ReturnUrl, Model.Session, Model.Form, hiddens, null, false, null, null, false, true, "/PostAjax/", "", autoCols);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+    if (ViewBag.ActionName == "load-form-menu")
+    {
+        try
+        {
+            Guid pid = Guid.Parse(ViewBag.Page);
+            var m = Model.Db.modules.Single(f => f.id == pid);
+            m.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            string dataid = Convert.ToString(ViewBag.Data);
+
+
+            // <a class="btn btn-success" href="/Module/Details/?id=@Helper.Getbase64Url(m,dataid)"> <i class="@m.icon"></i> @Html.Raw("&nbsp;") Go to @m.name Record</a>
+
+
+            foreach (var s in Model.Db.module_items.Where(f => f.foreign_module_id == pid))
+            {
+                if (m.database_table != "users" && m.database_table != "entities")
+                {
+                    var datacount = BSAB_RegulatGen.DatabaseHelp.GetQueryValue("SELECT COUNT(*) FROM " + s.module.database_table + " WHERE " + s.database_column + " = '" + ViewBag.Data + "'", Model.Session);
+
+                    <div class="card d-flex align-items-right mb-3 mb-lg-0">
+                        <div class="card-body">
+                            <a type="button" data-bs-toggle="modal" data-bs-target="#LoadMenuContent-@s.module.id.ToString()" href="#" onclick="LoadMenuContent('@s.module.id.ToString()','@s.database_column','@ViewBag.Data','@ViewBag.ReturnUrl')"><i class="@s.module.icon"></i> @Html.Raw("&nbsp;") <span class="text-muted">@s.module.name</span> (@datacount) </a>
+
+                            <div id="LoadMenuContent-@s.module.id.ToString()" class="modal fade" tabindex="-1">
+                                <div class="modal-dialog modal-xl">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary text-white border-0">
+                                            <h6 class="modal-title">@s.module.name</h6>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+
+                                        <div class="modal-body" id="ContentFor-@s.module.id.ToString()">
+                                            <h6 class="fw-semibold">@s.module.name loading, please wait...</h6>
+
+                                        </div>
+
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-link" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    @Html.Raw("&nbsp;")
+
+                }
+
+            }
+
+
+
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+
+    if (ViewBag.ActionName == "load-classifications")
+    {
+        try
+        {
+            Guid pid = Guid.Parse(ViewBag.Page);
+            var m = Model.Db.module_pages.Single(f => f.id == pid);
+            m.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            string dataid = Convert.ToString(ViewBag.Data);
+
+            DataRow row = BSAB_RegulatGen.DatabaseHelp.GetModuleData(m.module, dataid).Rows[0];
+
+
+
+            DataTable classifications = Helper.GetQueryDataTable("SELECT * FROM classifications WHERE is_deleted = 0 ", Helper.GetDataSessionConnectionString(Model.Session));
+            DataTable clearance_levels = Helper.GetQueryDataTable("SELECT * FROM clearance_levels WHERE is_deleted = 0 ORDER BY sort_rank DESC", Helper.GetDataSessionConnectionString(Model.Session));
+            <form action="/PostAjax/" method="post" onsubmit="event.preventDefault(); return postFormAjax(this,'@ViewBag.ReturnUrl');">
+                <input type="hidden" name="page_id" value="@m.id.ToString()" />
+                <input type="hidden" name="data_id" value="@dataid" />
+                <input type="hidden" name="prefix" value="@ViewBag.Prefix" />
+                <input type="hidden" name="return_url" value="@ViewBag.ReturnUrl" />
+                <input type="hidden" name="slug" value="@m.module.database_table" />
+                <div>
+                    <h1>Classification for @row[m.module.alias]</h1>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Classification</label><br /><br />
+                                <select name="classification_@ViewBag.Prefix" class="form-control select2" onchange="">
+                                    <option>Select Classification</option>
+                                    @{
+                                        foreach (DataRow r in classifications.Rows)
+                                        {
+                                            <option value="@r["id"].ToString()">@r["classification_name"]</option>
+
+                                        }
+                                    }
+                                </select>
+
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Clearance Level</label><br /><br />
+                                <select name="clearance_level_@ViewBag.Prefix" class="form-control select2">
+                                    <option value="">Select Minimum Clearance Level</option>
+                                    @{
+                                        foreach (DataRow r in clearance_levels.Rows)
+                                        {
+                                            <option value="@r["id"].ToString()">Level @r["sort_rank"] >> @r["clearance_level_name"]</option>
+
+                                        }
+                                    }
+
+                                </select>
+                            </div>
+
+
+
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label></label><br /><br />
+                                <input class="btn btn-outline-secondary" type="submit" value="Update Classification & Clearance Level" />
+                            </div>
+
+
+
+                        </div>
+                    </div>
+                </div>
+
+
+            </form>
+
+
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+
+    if (ViewBag.ActionName == "load-module-files")
+    {
+        try
+        {
+            Guid pid = Guid.Parse(ViewBag.Page);
+            var m = Model.Db.module_pages.Single(f => f.id == pid);
+            m.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            string dataid = Convert.ToString(ViewBag.Data);
+
+            DataRow row = BSAB_RegulatGen.DatabaseHelp.GetModuleData(m.module, dataid).Rows[0];
+            List<FormValue> h = new List<FormValue>();
+            h.Add(new FormValue("file_type", ViewBag.Param));
+            h.Add(new FormValue("module", m.module.id.ToString()));
+            h.Add(new FormValue("data", ViewBag.Data));
+            module module_file = Model.Db.modules.Single(f => f.slug == "module_files");
+            module_file.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+            var formID = pid.ToString() + "-" + ViewBag.Data;
+            var addForm = BuilderHelper.ModalFormHtml(module_file.module_pages.Single(f => f.page_type_id == 1), "Upload " + ViewBag.Param, formID, Model.Form, Model.Session, formID, Model.ReturnUrl, "Upload", "icon-upload","btn-primary btn-sm",null, h,h, true,false,true,true,"/PostAjax/",false);
+            DataTable ff = Helper.GetQueryDataTable("SELECT * FROM module_files WHERE [module] = '"+ m.module.id.ToString() +"' AND [data] = '"+ViewBag.Data+"' AND is_deleted = 0",Helper.GetDataSessionConnectionString(Model.Session));
+            <p class="" style="text-align: right;">@Html.Raw(addForm)</p>
+            <div class="row">
+                @{
+                    if (ff != null && ViewBag.Param == "Images")
+                    {
+                        foreach (DataRow r in ff.Rows)
+                        {
+                            if (r["file"] != null)
+                            {
+                                string createdOn = "No date";
+                                string title = "No title";
+                                try
+                                {
+                                    createdOn = DateTime.Parse(r["created_on"].ToString()).ToString("dd MMM yyyy") + " at " + DateTime.Parse(r["created_on"].ToString()).ToString("HH:mm");
+
+                                }
+                                catch (Exception ex)
+                                {
+
+                                }
+                                try
+                                {
+                                    title = r["title"].ToString();
+                                }
+                                catch (Exception e)
+                                {
+                                    
+                                }
+
+                                <div class="col-sm-6 col-xl-3">
+                                    <div class="card">
+                                        <div class="card-img-actions mx-1 mt-1">
+                                            <img class="card-img img-fluid" src="/Action/Download?id=@r["file"].ToString()" alt="">
+                                            <div class="card-img-actions-overlay card-img">
+                                                <a href="/Action/Download?id=@r["file"].ToString()" class="btn btn-outline-white btn-icon rounded-pill" data-bs-popup="lightbox" data-gallery="gallery1">
+                                                    <i class="ph-plus"></i>
+                                                </a>
+                                                <a href="#" class="btn btn-outline-white btn-icon rounded-pill ms-2">
+                                                    <i class="ph-link"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-start flex-nowrap">
+                                                <div>
+                                                    <div class="fw-semibold me-2">@title</div>
+                                                    <span class="fs-sm text-muted">Uploaded: @createdOn</span>
+                                                </div>
+
+                                                <div class="d-inline-flex ms-auto">
+                                                    <a href="#" class="text-body"><i class="ph-download-simple"></i></a>
+                                                    <a onclick="return deleteAjax('@module_file.id.ToString()','@r["id"].ToString()','@Model.ReturnUrl');" href="#" class="text-body ms-2"><i class="ph-trash"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+                           
+                        }
+                    }
+                }
+               
+         </div>
+
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+
+    if (ViewBag.ActionName == "AddAppMenu")
+    {
+        try
+        {
+            int module = Convert.ToInt32(ViewBag.Module);
+            int data = Convert.ToInt32(ViewBag.Data);
+
+            //BSAB_RegulatGen.Helper.DeleteModule(Model.Db.modules.Single(x => x.id == module), data);
+        }
+        catch (Exception ex)
+        {
+            html = ex.Message;
+            html += ex.StackTrace;
+        }
+    }
+
+    if (ViewBag.ActionName == "pageDesigner")
+    {
+        var edit_table = Model.Db.module_pages.Single(f => f.name == "Edit Module Page Items Table");
+        edit_table.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        var total = 0;
+        var dataDesigner = BSAB_RegulatGen.DatabaseHelp.GetAllModuleData(edit_table.module, " WHERE module_page_id = '" + ViewBag.Page + "' ", total, " ORDER BY row");
+
+
+
+        html = BSAB_RegulatGen.BuilderHelper.EditTableHtml(edit_table, edit_table.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, dataDesigner);
+    }
+    if (ViewBag.ActionName == "get-related-table")
+    {
+        Guid mid = Guid.Parse(ViewBag.Page);
+        var m = Model.Db.modules.Single(f => f.id == mid);
+        m.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        var page = m.module_pages.Where(f => f.page_type_id == 4).First();
+        var total = 0;
+        DataTable data = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(m, ViewBag.Param + " = '" + ViewBag.Data + "'", Model.Session);
+
+
+        page.layout = "TABLE";
+        html = BuilderHelper.ShowTablehtml(page, "Table_" + page.id.ToString(), ViewBag.ReturnUrl, data, data, Model.Session, Model.Form, null, true, false, "", false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic", "/PostAjax/", false, true, false);
+
+
+    }
+
+
+
+    if (ViewBag.ActionName == "deploy-module")
+    {
+
+        html = ViewBag.Log;
+
+    }
+    if (ViewBag.ActionName == "get-system-modules")
+    {
+
+        <label for="selectControl" class="form-label">Choose source module</label>
+        <select class="form-select" id="selectModule">
+            @{
+                BSABEntities sdb = new BSABEntities(Helper.GetSessionConnectionString(Model.Session).Replace(Model.Session["System"].ToString(), ViewBag.Data));
+                foreach (var m in sdb.modules.Where(f => f.module_type_id != 1).OrderBy(f => f.name))
+                {
+                    <option value="@m.slug">@m.name</option>
+
+                }
+            }
+
+        </select>
+
+    }
+
+    if (ViewBag.ActionName == "get-workflow")
+    {
+        var pm = Model.Db.modules.Single(f => f.slug == "processes");
+        var pdm = Model.Db.modules.Single(f => f.slug == "process_definitions");
+        var ps = Model.Db.modules.Single(f => f.slug == "process_status");
+        var tm = Model.Db.modules.Single(f => f.slug == "tasks");
+        var tdm = Model.Db.modules.Single(f => f.slug == "task_definitions");
+        pm.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        pdm.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        ps.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        tm.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        tdm.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        var rows = DatabaseHelp.GetModuleDataWhereHtml(pm, " id = '" + ViewBag.Data + "'", Model.Session).Rows;
+
+        var data = rows[0];
+        var pdrows = DatabaseHelp.GetModuleDataWhereHtml(pdm, " id = '" + data["process_definition"].ToString() + "'", Model.Session).Rows;
+        var pdr = pdrows[0];
+        var psrows = DatabaseHelp.GetModuleDataWhereHtml(ps, " id = '" + data["status"].ToString() + "'", Model.Session).Rows;
+        var psr = psrows[0];
+        var trow = DatabaseHelp.GetModuleDataWhereHtml(tm, " process = '" + data["id"].ToString() + "'", Model.Session).Rows;
+
+        Guid wfmID = Guid.Parse(pdr["module"].ToString());
+        var workflowModule = Model.Db.modules.Single(f => f.id == wfmID);
+        workflowModule.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        var workflowDataTable = DatabaseHelp.GetModuleDataWhereHtml(workflowModule, " id = '" + data["child_data"].ToString() + "'", Model.Session).Rows;
+        var workflowDataRow = workflowDataTable[0];
+
+        <div class="list-feed">
+            @{
+                foreach (DataRow dataRow in trow)
+                {
+
+                    var tstatus = DatabaseHelp.GetModuleDataWhereHtml(ps, " id = '" + dataRow["status"].ToString() + "'", Model.Session).Rows;
+                    var tstatusrow = tstatus[0];
+
+
+                    var tdefinitions = DatabaseHelp.GetModuleDataWhereHtml(tdm, " id = '" + dataRow["task_definition"].ToString() + "'", Model.Session).Rows;
+                    var tdefinition = tdefinitions[0];
+                    bool readOnly = true;
+                    if (Helper.GetDataRowInt(dataRow, "assigned_to") > 0)
+                    {
+
+
+                        int assigned_to = Helper.GetDataRowInt(dataRow, "assigned_to");
+                        BSAB_RegulatGen.user user = Model.Db.users.Single(f => f.id == assigned_to);
+
+                        if (Model.AppUser.id == assigned_to && dataRow["status"].ToString() == "2")
+                        {
+                            readOnly = false;
+                        }
+
+                        DateTime time = DateTime.Parse(dataRow["date_assigned"].ToString());
+                        <div class="d-flex align-items-start">
+                            @{
+                                if (user.photo != null && user.photo != 0)
+                                {
+                                    <div class="status-indicator-container me-3">
+                                        <img src="/Action/Download/?id=@user.photo" class="rounded-circle" width="40" jeight="40" alt="">
+                                        <span class="status-indicator bg-success"></span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <a href="#" class="d-inline-flex align-items-center justify-content-center bg-teal text-white lh-1 rounded-pill w-40px h-40px me-3">
+                                        <span class="letter-icon">@Helper.GetUserLetters(user)</span>
+                                    </a>
+                                }
+                            }
+
+
+                            <div class="flex-fill">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="fw-muted"><a href="#">@user.first_name <span></span> @user.last_name</a></div>
+                                    <span class="fs-sm text-muted">@Helper.GetTimeAgo(time)</span>
+                                </div>
+
+                                @user.position
+                            </div>
+                        </div>
+                        <br />
+                    }
+                    else
+                    {
+
+                    }
+
+
+                    <div class="card border shadow-none">
+                        <div class="card-header border border-bottom-@tstatusrow["theme"].ToString() border-bottom-width-2 d-flex justify-content-between">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button fw-semibold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsible-card-@dataRow["id"].ToString()" aria-expanded="false">
+                                    @dataRow["name"].ToString()
+                                </button>
+
+                            </h2>
+                            <div class="d-inline-flex ms-auto">
+                                <a class="text-body" data-card-action="fullscreen">
+                                    <i class="ph-corners-out"></i>
+                                </a>
+                            </div>
+
+                        </div>
+
+                        <div id="collapsible-card-@dataRow["id"].ToString()" class="collapse border-top @{
+                    if(!readOnly){ Html.Raw("show"); }
+                        }">
+                            <div class="card-body">
+
+                                @{
+                                    if (tdefinition["module_page"] != null)
+                                    {
+                                        if (tdefinition["module_page"].ToString() != "")
+                                        {
+                                            var pageID = Guid.Parse(tdefinition["module_page"].ToString());
+                                            var page = Model.Db.module_pages.Single(f => f.id == pageID);
+                                            page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+
+                                            if (page.module.id == workflowModule.id)
+                                            {
+                                                var row = DatabaseHelp.GetModuleData(page.module, data["child_data"].ToString()).Rows;
+
+                                                if (page.page_type_id == 2)
+                                                {
+                                                    string htmlPage1 = BuilderHelper.Form2html(page, "Edit_" + page.id.ToString() + "_" + data["child_data"].ToString(), Model.ReturnUrl, null, Model.Session, row[0], null, null, readOnly, null, null, false, false, "/PostAjax/", "", true, true, true);
+
+                                                    @Html.Raw(htmlPage1)
+
+                                                }
+                                            }
+                                            else
+                                            {
+                                                foreach (module_items mi in Model.Db.module_items.Where(f => f.foreign_module_id == workflowModule.id))
+                                                {
+                                                    if (page.module.id == mi.module_id)
+                                                    {
+                                                        if (page.page_type_id == 2)
+                                                        {
+                                                            var TablePage = page.module.module_pages.First(f => f.page_type_id == 4);
+                                                            TablePage.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                                            DataTable dataTable = DatabaseHelp.GetModuleDataWhereHtml(TablePage.module, mi.database_column + " = '" + data["child_data"].ToString() + "'", Model.Session);
+                                                            List<FormValue> hiddens = new List<FormValue>();
+                                                            hiddens.Add(new FormValue(mi.database_column, data["child_data"].ToString()));
+                                                            string htmlPage2 = BuilderHelper.ShowTablehtml(TablePage, "Edit_" + page.id.ToString() + "_" + data["child_data"].ToString(), Model.ReturnUrl, dataTable, dataTable, Model.Session, Model.Form, hiddens, true, readOnly, null, false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic", "/PostAjax/", false, true, false, false, false, page);
+
+                                                            @Html.Raw(htmlPage2)
+                                                        }
+                                                    }
+                                                }
+                                                foreach (module_items mi in workflowModule.module_items)
+                                                {
+                                                    if (page.module.id == mi.foreign_module_id)
+                                                    {
+                                                        if (page.page_type_id == 2)
+                                                        {
+                                                            var dataTable = DatabaseHelp.GetModuleDataWhereHtml(page.module, "id = '" + workflowDataRow[mi.database_column].ToString() + "'", Model.Session).Rows;
+                                                            DataRow wdrow = dataTable[0];
+                                                            List<FormValue> hiddens = new List<FormValue>();
+                                                            hiddens.Add(new FormValue(mi.database_column, workflowDataRow[mi.database_column].ToString()));
+
+
+                                                            string htmlPage1 = BuilderHelper.Form2html(page, "Edit_" + page.id.ToString() + "_" + workflowDataRow[mi.database_column].ToString(), Model.ReturnUrl, null, Model.Session, wdrow, null, null, readOnly, null, null, false, false, "/PostAjax/", "", true, true, true);
+
+                                                            @Html.Raw(htmlPage1)
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+
+
+                                        }
+                                    }
+                                }
+                                @{
+                                    module commentModule = Model.Db.modules.Single(f => f.slug == "task_comments");
+                                    commentModule.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                    DataTable comments = DatabaseHelp.GetModuleDataWhereHtml(commentModule, " task = '" + dataRow["id"].ToString() + "' ", Model.Session);
+
+                                    module timelineModule = Model.Db.modules.Single(f => f.slug == "process_logs");
+                                    timelineModule.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                    DataTable timelines = DatabaseHelp.GetModuleDataWhereHtml(timelineModule, "process = '" + dataRow["process"].ToString() + "' AND task = '" + dataRow["id"].ToString() + "' ", Model.Session);
+                                }
+
+                                <ul class="nav nav-tabs nav-tabs-highlight">
+                                    <li class="nav-item">
+                                        <a href="#tab-review-@dataRow["id"].ToString()" class="nav-link active" data-bs-toggle="tab">
+                                            <i class="icon-terminal"></i>&nbsp;
+                                            Task Review
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#tab-comments-@dataRow["id"].ToString()" class="nav-link" data-bs-toggle="tab">
+                                            <i class="icon-bubbles7 "></i>&nbsp;
+                                            Comments &nbsp;<span class="badge bg-@tstatusrow["theme"].ToString() rounded-pill me-2">@comments.Rows.Count.ToString()</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#tab-timeline-@dataRow["id"].ToString()" class="nav-link" data-bs-toggle="tab">
+                                            <i class="icon-watch2 "></i>&nbsp;
+                                            Timeline
+                                            &nbsp;<span class="badge bg-@tstatusrow["theme"].ToString() rounded-pill me-2">@timelines.Rows.Count.ToString()</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <br />
+                                <div class="tab-content flex-lg-fill">
+                                    <div class="tab-pane fade show active" id="tab-review-@dataRow["id"].ToString()">
+                                        @{
+                                            string reviewHtml = "";
+                                            module_pages reviewPage = Model.Db.module_pages.First(f => f.name == "Task Review");
+                                            reviewPage.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                            reviewHtml = BuilderHelper.Form2html(reviewPage, "Edit_" + reviewPage.id.ToString() + "_" + data["child_data"].ToString(), Model.ReturnUrl, null, Model.Session, dataRow, null, null, readOnly, null, null, false, false, "/PostAjax/", "", false, false, true);
+
+                                        }
+                                        @Html.Raw(reviewHtml)
+                                    </div>
+                                    <div class="tab-pane fade " id="tab-comments-@dataRow["id"].ToString()">
+                                        @{
+
+
+                                            module_pages commentPage = commentModule.module_pages.First(f => f.page_type_id == 1);
+                                            commentPage.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                            List<FormValue> h = new List<FormValue>();
+                                            h.Add(new FormValue("comment_by", Model.AppUser.id.ToString()));
+                                            h.Add(new FormValue("task", dataRow["id"].ToString()));
+                                            h.Add(new FormValue("comment_date", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
+                                            string addCommentHtml = BuilderHelper.ModalFormHtml(commentPage, "Write a comment", "AddComment_" + dataRow["id"].ToString(), null, Model.Session, "AddComment_" + dataRow["id"].ToString(), Model.ReturnUrl, "New Comment", commentPage.icon, "btn btn-flat-primary", null, h, null, true, false, true, true, "/PostAjax/", false);
+
+                                            var pg = Model.Db.modules.Single(f => f.slug == "task_comments").module_pages.First(f => f.page_type_id == 1);
+                                            pg.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+
+
+                                            //string htmlAdd = BSAB_RegulatGen.BuilderHelper.Form2html(pg, "AddComment_" + dataRow["id"].ToString(), Model.ReturnUrl, Model.Form,Model.Session, null, h, null,false, null, null, false, true, "/PostAjax/","", false, false, false);
+                                        }
+                                        @{
+                                            if (dataRow["status"].ToString() == "2")
+                                            {
+                                                <p style="text-align: right;">@Html.Raw(addCommentHtml)</p>
+                                            }
+                                        }
+
+
+                                        <br />
+                                        <br />
+                                        <div class="media-chat-scrollable mb-3">
+                                            <div class="media-chat vstack gap-3">
+                                                @{
+
+                                                    foreach (DataRow c in comments.Rows)
+                                                    {
+                                                        int cid = Helper.GetDataRowInt(c, "comment_by");
+                                                        user u = Model.Db.users.Single(f => f.id == cid);
+                                                        DateTime ctime = DateTime.Parse(c["comment_date"].ToString());
+
+                                                        <div class="media-chat-item @{
+                                                    if(Model.AppUser.id == u.id){ Html.Raw("media-chat-item-reverse"); }
+                                                            } hstack align-items-start gap-3">
+                                                            @{
+
+                                                                if (u.photo != null && u.photo != 0)
+                                                                {
+                                                                    <a href="#" class="d-block status-indicator-container">
+                                                                        <img src="/Action/Download/?param=@u.photo" class="w-40px h-40px rounded-pill" alt="">
+                                                                        <span class="status-indicator bg-success"></span>
+                                                                    </a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="#" class="d-inline-flex align-items-center justify-content-center bg-teal text-white lh-1 rounded-pill w-40px h-40px me-3">
+                                                                        <span class="letter-icon">@Helper.GetUserLetters(u)</span>
+                                                                    </a>
+                                                                }
+                                                            }
+                                                            <div>
+                                                                @{
+                                                                    if (c["comment"].ToString() != "")
+                                                                    {
+                                                                        <div class="media-chat-message">
+                                                                            @Html.Raw(c["comment"].ToString())
+                                                                        </div>
+                                                                    }
+                                                                }
+
+                                                                <div class="fs-sm text-muted mt-2">@ctime.ToString("ddd, dd MMM yyyy") at @ctime.ToString("HH:mm") (@Helper.GetTimeAgo(ctime))</div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                }
+
+
+
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade " id="tab-timeline-@dataRow["id"].ToString()">
+
+                                        @{
+                                            foreach (DataRow t in timelines.Rows)
+                                            {
+                                                int cid = Helper.GetDataRowInt(t, "analyst");
+                                                user u = Model.Db.users.Single(f => f.id == cid);
+                                                int cid2 = Helper.GetDataRowInt(t, "log_user");
+                                                user u2 = Model.Db.users.Single(f => f.id == cid2);
+                                                DateTime time = DateTime.Parse(t["log_time"].ToString());
+                                                <div class="d-flex align-items-start mb-3">
+                                                    <div class="status-indicator-container me-3">
+                                                        @{
+
+                                                            if (u.photo != null && u.photo != 0)
+                                                            {
+                                                                <a href="#" class="d-block status-indicator-container">
+                                                                    <img src="/Action/Download/?param=@u.photo" class="w-40px h-40px rounded-pill" alt="">
+                                                                    <span class="status-indicator bg-success"></span>
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a href="#" class="d-inline-flex align-items-center justify-content-center bg-teal text-white lh-1 rounded-pill w-40px h-40px me-3">
+                                                                    <span class="letter-icon">@Helper.GetUserLetters(u)</span>
+                                                                </a>
+                                                            }
+                                                        }
+                                                    </div>
+
+                                                    <div class="flex-fill">
+                                                        <div class="d-flex justify-content-between">
+                                                            <a href="#">@Helper.GetUsername(u)</a>
+                                                            <span class="fs-sm text-muted">@Helper.GetTimeAgo(time)</span>
+                                                        </div>
+
+                                                        <span class="text-muted">@Html.Raw(u.position)</span>
+                                                        <div class="d-flex align-items-center mb-1"><h6>@Html.Raw(t["title"].ToString())</h6> <span class="text-muted ms-auto">Action performed by <a href="#">@Html.Raw(Helper.GetUsername(u2))</a></span></div>
+                                                        <div class="media-chat-scrollable mb-3">
+                                                            <div class="media-chat vstack gap-3">
+                                                                <div class="media-chat-message">
+                                                                    <p style="white-space: pre-line;">@Html.Raw(t["description"].ToString())</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer border-bottom-0 border border-top-@tstatusrow["theme"].ToString() border-top-width-2 ">
+                            <p>
+                                <span class="text-muted">Status:</span>
+                                <span class="badge bg-light border-start border-width-3 text-body rounded-start-0 border-@tstatusrow["theme"].ToString()">@tstatusrow["name"].ToString()</span>
+
+                                @{
+                                    if (dataRow["date_assigned"] != null && dataRow["date_assigned"].ToString() != "")
+                                    {
+                                        DateTime time = DateTime.Parse(dataRow["date_assigned"].ToString());
+                                        <span class="text-muted">Date Assigned:</span>
+
+                                        <span>@time.ToString("dd MMM yyyy HH:mm") (@Helper.GetTimeAgo(time))</span>
+                                    }
+                                }
+                                @{
+                                    if (dataRow["due_date"] != null && dataRow["due_date"].ToString() != "")
+                                    {
+                                        DateTime time = DateTime.Parse(dataRow["due_date"].ToString());
+                                        <span class="text-muted">Due Date:</span>
+
+                                        <span>@time.ToString("dd MMM yyyy HH:mm") </span>
+                                    }
+                                }
+                                @{
+                                    if (dataRow["completion_date"] != null && dataRow["completion_date"].ToString() != "")
+                                    {
+                                        DateTime time = DateTime.Parse(dataRow["completion_date"].ToString());
+                                        <span class="text-muted">Completion Date:</span>
+
+                                        <span>@time.ToString("dd MMM yyyy HH:mm") </span>
+                                    }
+                                }
+                            </p>
+                            @{
+                                foreach (module_pages p in tm.module_pages.Where(f => f.type == "MODAL-ACTION"))
+                                {
+                                    bool display = false;
+                                    if (p.condition != null && p.condition != "")
+                                    {
+                                        if (Helper.ExecutePageCondition(p, dataRow, Model.Session))
+                                        {
+                                            display = true;
+                                        }
+                                    }
+
+                                    if (display)
+                                    {
+                                        <a href="#" data-bs-toggle='modal' data-bs-target='#Edit_@p.id.ToString()_@dataRow["id"].ToString()' class="@p.style"><i class="@p.icon"></i> &nbsp; @p.label</a>
+                                    }
+
+
+                                }
+
+                            }
+                        </div>
+                        @{
+                            foreach (module_pages p in tm.module_pages.Where(f => f.type == "MODAL-ACTION"))
+                            {
+                                bool display = false;
+                                if (p.condition != null && p.condition != "")
+                                {
+                                    if (Helper.ExecutePageCondition(p, dataRow, Model.Session))
+                                    {
+                                        display = true;
+                                    }
+                                }
+
+                                if (display)
+                                {
+                                    var modalButton = BuilderHelper.ModalFormHtml(p, p.name, "Edit_" + p.id.ToString() + "_" + dataRow["id"].ToString(), Model.Form, Model.Session, "Edit_" + p.id.ToString() + "_" + dataRow["id"].ToString(), Model.ReturnUrl, p.label, p.icon, p.style, dataRow, null, null, false, false, true, true, "/PostAjax/", false);
+
+                                    @Html.Raw(modalButton)
+                                }
+
+
+                            }
+
+                        }
+                    </div>
+                }
+            }
+        </div>
+    }
+
+
+
+
+}
+@Html.Raw(html)
+@* @Html.Raw(ViewBag.ActionName)<br/>
+@Html.Raw(ViewBag.Page)<br/>
+@Html.Raw(ViewBag.Data)<br/> *@

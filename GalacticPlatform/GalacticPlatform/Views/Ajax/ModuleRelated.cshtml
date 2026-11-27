@@ -1,0 +1,27 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = null;
+    
+}
+@Html.Raw(BuilderHelper.ShowTablehtmlSimple(Model.Page, Model.Module.id.ToString(), Model.ReturnUrl, Model.DataTable, Model.DataTable, Model.Session, Model.Form, Model.Hiddens, Model.Defaults, true, true, null, false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic","/PostAjax/",false,true,true,false,true,null,null,false, 1,"xl" ))
+<div class="modal fade" id="module-visual-container-@Model.Module.id.ToString()" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">@Model.Module.name : Visuals</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="module-visual-container-@Model.Module.id.ToString()-body">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

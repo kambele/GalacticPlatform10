@@ -1,0 +1,1259 @@
+﻿@using BSAB_RegulatGen
+@using ThePlatformCore.ViewModel
+@using System.Data
+@model ModuleViewModel
+
+@{
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+    var data = UIHelper.GetModuleData(Model.Id, Model.Session);
+    ViewData["Title"] = "The Developer";
+    if (data != null)
+    {
+        ViewData["SubTitle"] = Model.Module.name;
+    }
+
+    // Resolve Module Builder module once
+    module builder = Model.Db.modules.Single(f => f.name == "Module Builder");
+    builder.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
+
+    var hasModule = !string.IsNullOrEmpty(Model.Id);
+    var builderPortalHtml = hasModule
+        ? UIHelper.ShowBuilderPortal(Guid.Parse(Model.Id), Model.Session, Model.Form, Model.ReturnUrl)
+        : string.Empty;
+}
+
+<style>
+    .developer-command-center {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(15, 23, 42, .08);
+        border-radius: 8px;
+        background: linear-gradient(135deg, #0f172a 0%, #123a5f 54%, #0f766e 100%);
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .18);
+        color: #fff;
+    }
+
+    .developer-command-center:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 18% 20%, rgba(56, 189, 248, .28), transparent 30%), radial-gradient(circle at 85% 10%, rgba(45, 212, 191, .22), transparent 28%);
+        pointer-events: none;
+    }
+
+    .developer-command-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .developer-command-title {
+        min-width: 230px;
+        margin-right: auto;
+    }
+
+    .developer-command-title h4 {
+        margin: 0;
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    .developer-command-title span {
+        display: block;
+        color: rgba(255, 255, 255, .72);
+        font-size: .82rem;
+        margin-top: .2rem;
+    }
+
+    .developer-command-list {
+        gap: .55rem;
+    }
+
+    .developer-command-list .btn,
+    .developer-command-list .nav-link,
+    .developer-command-list a:not(.dropdown-item) {
+        min-height: 40px;
+        border: 1px solid rgba(255, 255, 255, .18) !important;
+        border-radius: 8px !important;
+        background: rgba(255, 255, 255, .12) !important;
+        color: #fff !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 24px rgba(15, 23, 42, .18);
+        backdrop-filter: blur(10px);
+    }
+
+    .developer-command-list .btn:hover,
+    .developer-command-list .nav-link:hover,
+    .developer-command-list a:not(.dropdown-item):hover {
+        background: rgba(255, 255, 255, .2) !important;
+        transform: translateY(-1px);
+    }
+
+    .developer-module-shell {
+        border: 1px solid rgba(15, 23, 42, .08);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, .08);
+    }
+
+    .developer-module-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.15rem;
+        background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+        border-bottom: 1px solid rgba(148, 163, 184, .24);
+        flex-wrap: wrap;
+    }
+
+    .developer-view-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .developer-module-card {
+        border: 1px solid rgba(15, 23, 42, .08);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
+        padding: 1rem;
+        min-width: 0;
+        transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .developer-module-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .14);
+        border-color: rgba(14, 165, 233, .34);
+    }
+
+    .developer-module-card-head {
+        display: flex;
+        align-items: flex-start;
+        gap: .75rem;
+        margin-bottom: .85rem;
+    }
+
+    .developer-module-card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eef6ff;
+        color: #0f6cbd;
+        flex: 0 0 auto;
+        font-size: 1.15rem;
+    }
+
+    .developer-module-card-title {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .developer-module-card-title h6 {
+        margin: 0;
+        font-weight: 700;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .developer-module-card-title span {
+        display: block;
+        color: #64748b;
+        font-size: .76rem;
+        margin-top: .15rem;
+    }
+
+    .developer-module-card-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .55rem;
+        margin-bottom: .85rem;
+    }
+
+    .developer-module-card-meta div {
+        border: 1px solid rgba(148, 163, 184, .22);
+        border-radius: 8px;
+        padding: .58rem;
+        background: #f8fafc;
+    }
+
+    .developer-module-card-meta small {
+        display: block;
+        color: #64748b;
+        text-transform: uppercase;
+        font-weight: 700;
+        font-size: .66rem;
+    }
+
+    .developer-module-card-actions {
+        display: flex;
+        gap: .4rem;
+        flex-wrap: wrap;
+    }
+
+    @@media (max-width: 1199.98px) {
+        .developer-view-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .developer-view-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .developer-view-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="developer-command-center mb-3">
+    <div class="container-fluid developer-command-inner">
+        <div class="developer-command-title">
+            <h4><i class="ph-robot me-2"></i>Module Developer</h4>
+            <span>@(hasModule ? Model.Module.name : "Build, import, deploy and maintain modules")</span>
+        </div>
+        <ul class="nav align-items-center developer-command-list">
+
+            @if (hasModule)
+            {
+                <!-- Build current module -->
+                <li class="nav-item">
+                    <a href="/Module/Developer/?id=@Model.Module.id"
+                       class=" rounded btn btn-outline-primary">
+                        <div class="d-flex align-items-center mx-md-1">
+                            <i class="icon-hammer-wrench"></i>
+                            <span class="d-none d-md-inline-block ms-2">
+                                Build @Model.Module.name
+                            </span>
+                        </div>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="return loadViewAjax('/Ajax/BuilderPermissions?id=@Model.Module.id.ToString()','builder-items-container');"
+                       href="#"
+                       class=" rounded btn btn-outline-primary">
+                        <div class="d-flex align-items-center mx-md-1">
+                            <i class="icon-user-lock"></i>
+                            <span class="d-none d-md-inline-block ms-2">
+                                Permissions
+                            </span>
+                        </div>
+                    </a>
+                </li>
+
+                @if (Helper.IsBaseSystem(Model.Session))
+                {
+                    <!-- Update current module -->
+                    <li class="nav-item ms-1">
+                        <a href="/Action/UpdateSystemModule/?id=@Model.Module.id"
+                           class="navbar-nav-link navbar-nav-link-icon rounded btn btn-outline-primary">
+                            <div class="d-flex align-items-center mx-md-1">
+                                <i class="icon-database-refresh"></i>
+                                <span class="d-none d-md-inline-block ms-2">
+                                    Update @Model.Module.name
+                                </span>
+                            </div>
+                        </a>
+                    </li>
+
+                    <!-- Update all systems -->
+                    <li class="nav-item ms-1">
+                        <a href="/Action/UpdateSystemModules"
+                           class="navbar-nav-link navbar-nav-link-icon rounded btn btn-outline-primary">
+                            <div class="d-flex align-items-center mx-md-1">
+                                <i class="icon-database-refresh"></i>
+                                <span class="d-none d-md-inline-block ms-2">
+                                    Update Systems
+                                </span>
+                            </div>
+                        </a>
+                    </li>
+                }
+            }
+            else
+            {
+                @* No module selected: global actions *@
+
+                @if (Helper.IsBaseSystem(Model.Session))
+                {
+                    <!-- Update all systems -->
+                    <li class="nav-item ms-1">
+                        <a href="/Action/UpdateSystemModules"
+                           class="navbar-nav-link navbar-nav-link-icon rounded btn btn-outline-primary">
+                            <div class="d-flex align-items-center mx-md-1">
+                                <i class="icon-database-refresh"></i>
+                                <span class="d-none d-md-inline-block ms-2">
+                                    Update Systems
+                                </span>
+                            </div>
+                        </a>
+                    </li>
+                }
+
+                <!-- Create new module -->
+                <li class="nav-item ms-1">
+                    <a data-bs-toggle="modal"
+                       data-bs-target="#AddModule"
+                       href="#"
+                       class="navbar-nav-link navbar-nav-link-icon rounded btn btn-outline-primary">
+                        <div class="d-flex align-items-center mx-md-1">
+                            <i class="icon-add"></i>
+                            <span class="d-none d-md-inline-block ms-2">Create a new module</span>
+                        </div>
+                    </a>
+                </li>
+
+                <!-- Import module -->
+                <li class="nav-item ms-1">
+                    <a data-bs-toggle="modal"
+                       data-bs-target="#ImportModule"
+                       href="#"
+                       class="navbar-nav-link navbar-nav-link-icon rounded btn btn-secondary">
+                        <div class="d-flex align-items-center mx-md-1">
+                            <i class="icon-database-insert"></i>
+                            <span class="d-none d-md-inline-block ms-2">Import Module</span>
+                        </div>
+                    </a>
+                </li>
+
+                @if (!Helper.IsBaseSystem(Model.Session))
+                {
+                    <!-- Clear system -->
+                    <li class="nav-item ms-1">
+                        <a onclick="deleteActionMsg('/Action/?actionName=clear-system&return_url=/Module/Developer',
+                                                            'Clear System',
+                                                            'You are about to delete all system modules',
+                                                            'Yes, Delete',
+                                                            'No, Cancel',
+                                                            '/Module/Developer');"
+                           href="#"
+                           class="nav-link text-danger">
+                            <i class="icon-trash me-2"></i>
+                            Clear System
+                        </a>
+                    </li>
+                    <li class="nav-item ms-1">
+                        <a href="#"
+                           class="nav-link"
+                           data-bs-toggle="modal"
+                           data-bs-target="#modal_import_system">
+                            <i class="icon-download4  me-3"></i>
+                            Import System
+                        </a>
+                    </li>
+                    <li class="nav-item ms-1">
+                        <a href="#"
+                           class="nav-link"
+                           data-bs-toggle="modal"
+                           data-bs-target="#modal_import_modules">
+                            <i class="icon-download4  me-3"></i>
+                            Import Modules
+                        </a>
+                    </li>
+                    <li class="nav-item ms-1">
+                        <a href="#"
+                           class="nav-link"
+                           data-bs-toggle="modal"
+                           data-bs-target="#modal_import_module_items">
+                            <i class="icon-download4  me-3"></i>
+                            Import Module Items
+                        </a>
+                    </li>
+                    <li class="nav-item ms-1">
+                        <a href="/Action/DeployAll/?return_url=@Model.ReturnUrl">
+                            <i class="icon-spinner9  me-3"></i>
+                           Deploy All
+                        </a>
+                    </li>
+                    
+                }
+            }
+
+        </ul>
+
+        @* Extra controls if injected *@
+        @Html.Raw(ViewBag.AddModule)
+        <div id="modal_import_system" class="modal fade" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="icon-download4  me-2"></i> Import Module Items
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <h5>Select the import file</h5>
+                        <form method="post" enctype="multipart/form-data" action="/Action/ImportSystemItems">
+                            <div class="control-group">
+                                <input type="file" class="form-control" name="import_file" />
+                            </div>
+                            <input type="hidden" name="actionName" value="import-module-items" />
+                            <input type="hidden" name="return_url" value="@Model.ReturnUrl.ToString()" />
+                            <div class="control-group">
+                                <br />
+                                <input type="submit" class="btn btn-secondary" value="Upload" />
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-link" data-bs-dismiss="modal">
+                            <i class="icon-cross2 font-size-base me-1"></i>Close
+                        </button>
+                        <button class="btn bg-primary">
+                            <i class="icon-checkmark3 font-size-base me-1"></i>Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="modal_import_module_items" class="modal fade" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="icon-download4  me-2"></i> Import Module Items
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <h5>Select the import file</h5>
+                        <form method="post" enctype="multipart/form-data" action="/Action/ImportAllModuleItems">
+                            <div class="control-group">
+                                <input type="file" class="form-control" name="import_file" />
+                            </div>
+                            <input type="hidden" name="actionName" value="import-module-items" />
+                            <input type="hidden" name="return_url" value="@Model.ReturnUrl.ToString()" />
+                            <div class="control-group">
+                                <br />
+                                <input type="submit" class="btn btn-secondary" value="Upload" />
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-link" data-bs-dismiss="modal">
+                            <i class="icon-cross2 font-size-base me-1"></i>Close
+                        </button>
+                        <button class="btn bg-primary">
+                            <i class="icon-checkmark3 font-size-base me-1"></i>Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="modal_import_modules" class="modal fade" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="icon-download4  me-2"></i> Import Modules
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <h5>Select the import file</h5>
+                        <form method="post" enctype="multipart/form-data" action="/Action/ImportAllModules">
+                            <div class="control-group">
+                                <input type="file" class="form-control" name="import_file" />
+                            </div>
+                            <input type="hidden" name="actionName" value="import-module-items" />
+                            <input type="hidden" name="return_url" value="@Model.ReturnUrl.ToString()" />
+                            <div class="control-group">
+                                <br />
+                                <input type="submit" class="btn btn-secondary" value="Upload" />
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-link" data-bs-dismiss="modal">
+                            <i class="icon-cross2 font-size-base me-1"></i>Close
+                        </button>
+                        <button class="btn bg-primary">
+                            <i class="icon-checkmark3 font-size-base me-1"></i>Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@if (!hasModule)
+{
+    <!-- Module list view -->
+    <div class="card developer-module-shell" id="developer-module-view">
+        <div class="developer-module-header">
+            <div>
+                <h5 class="mb-0"><i class="ph-stack me-2 text-primary"></i>Modules</h5>
+                <span class="text-muted fs-sm">Manage and develop system modules</span>
+            </div>
+            <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="Module view mode">
+                <button type="button" class="btn btn-primary active" data-developer-view="table" aria-pressed="true">
+                    <i class="ph-table"></i>&nbsp; Table
+                </button>
+                <button type="button" class="btn btn-light" data-developer-view="grid" aria-pressed="false">
+                    <i class="ph-squares-four"></i>&nbsp; Grid
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive" data-developer-table-view>
+                <table class="table table-striped table-hover table-framed datatable-button-html5-basic mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 160px;">Actions</th>
+                            <th>System Component</th>
+                            <th>Module Name</th>
+                            <th>Type</th>
+                            <th>Icon</th>
+                            <th>Sort Order</th>
+                            <th>Status</th>
+                            @if (BSAB_RegulatGen.Helper.IsBaseSystem(Model.Session))
+                            {
+                                <th>Systems</th>
+                            }
+                            else
+                            {
+                                <th></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var modulesTable = UIHelper.GetModules(Model.Session, Model.Form, Model.ReturnUrl);
+
+                            foreach (DataRow row in modulesTable.Rows)
+                            {
+                                int mtid = Convert.ToInt32(row["module_type_id"]);
+                                Guid mid = Guid.Parse(row["id"].ToString());
+                                module_types mt = Model.Db.module_types.Single(f => f.id == mtid);
+                                module m = Model.Db.modules.Single(f => f.id == mid);
+
+                                var mp = Model.Db.modules.Single(f => f.database_table == "modules")
+                                .module_pages.First(f => f.page_type_id == 2);
+                                mp.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                var dataItem = DatabaseHelp.GetModuleDataRow(mp.module, mid.ToString());
+                                var cmname = "";
+                                if (m.system_component != null)
+                                {
+                                    if (m.system_component > 0)
+                                    {
+                                        try
+                                        {
+                                            var cm = Model.Db.system_components.Single(f => f.id == m.system_component);
+                                            cmname = cm.name;
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            cmname = "No System Component";
+                                        }
+                                        
+                                    }
+                                }
+                                
+                                var hiddens = new List<FormValue>
+                                        {
+                                        new FormValue("id", mp.module_id),
+                                        new FormValue("unique_type", row["unique_type"].ToString()),
+                                        new FormValue("database_table", row["database_table"].ToString())
+                                        };
+
+                                bool show = true;
+                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(Model.Session) && (mt.id == 1 || mt.id == 8))
+                                {
+                                    show = false;
+                                }
+
+                                if (!show) { continue; }
+                                <tr>
+                                    <td class="text-nowrap">
+                                        @Html.Raw(
+                                        BuilderHelper.ModalFormAjaxHtml(
+                                        mp,
+                                        mp.name,
+                                        "EditItem-" + mid,
+                                        null,
+                                        Model.Session,
+                                        "EditItem-" + mid,
+                                        Model.ReturnUrl,
+                                        "",
+                                        "icon-pencil",
+                                        "btn btn-primary btn-sm btn-xm",
+                                        dataItem,
+                                        hiddens,
+                                        null,
+                                        true,
+                                        false,
+                                        false,
+                                        true,
+                                        false,
+                                        true,
+                                        false
+                                        )
+                                                        )
+
+                            <a class="btn btn-primary btn-sm" href="/Module/?name=@m.name">
+                                <i class="icon-stack"></i>
+                            </a>
+                            <a class="btn btn-success btn-sm" href="/Module/Developer/?id=@mid">
+                                <i class="icon-equalizer2"></i>
+                            </a>
+                            <a onclick="deleteActionMsg('/Action/?actionName=delete-module&module=@mid&return_url=/Module/Developer',
+                                                                    'Delete @m.name Module',
+                                                                    'You are about to delete',
+                                                                    'Yes, Delete',
+                                                                    'No, Cancel',
+                                                                    '/Module/Developer');"
+                               href="#" class="btn btn-danger btn-sm">
+                                <i class="icon-trash me-3"></i>
+                            </a>
+                        </td>
+                        <td>@Html.Raw(cmname)</td>
+                        <td>@Html.Raw(row["name"].ToString())</td>
+                        <td>@Html.Raw(mt.module_type_name)</td>
+                        <td>
+                            <a href="#">
+                                <i class="@Html.Raw(row["icon"].ToString())"></i>
+                            </a>
+                        </td>
+                        <td>@Html.Raw(row["sort_order"].ToString())</td>
+                        <td>
+                            @{
+                                            m.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                            bool deploy = BSAB_RegulatGen.BuilderHelper.ReguireDelopyment(m);
+                                            if (!deploy)
+                                            {
+                                                <a href="#" class="btn btn-success btn-sm">
+                                                    <i class="icon-database-check"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <a href="#" class="btn btn-danger btn-sm">
+                                                    <i class="icon-database-remove"></i>
+                                                </a>
+                                                <a href="#" class="btn btn-warning btn-sm">
+                                                    <i class="icon-database-refresh"></i>
+                                                </a>
+                                            }
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (BSAB_RegulatGen.Helper.IsBaseSystem(Model.Session)
+                                                                    && (m.module_type_id == 1 || m.module_type_id == 8))
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-light btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modal_small-@mid">
+                                                Check Status <i class="ph-play-circle ms-2"></i>
+                                            </button>
+
+                                            <div id="modal_small-@mid" class="modal fade" tabindex="-1">
+                                                <div class="modal-dialog modal-sm">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Deployment Status</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+
+                                                        <div class="modal-body text-center">
+                                                            @foreach (var s in Model.platformSystems)
+                                                            {
+                                                                try
+                                                                {
+                                                                    BSABEntities destDB =
+                                                                    new BSABEntities(
+                                                                    Helper.GetSessionConnectionString(Model.Session)
+                                                                    .Replace("SYSTEM", s.AppDb)
+                                                                    );
+
+                                                                    module destModule = destDB.modules.Single(f => f.slug == m.slug);
+
+                                                                    if (BSAB_RegulatGen.Helper.IsUpdateToDate(m, destModule)
+                                                                    || BSAB_RegulatGen.Helper.IsUpdateToDate(destModule, m))
+                                                                    {
+                                                                        <p>
+                                                                            <a class="btn btn-success btn-sm" href="#">
+                                                                                @s.AppName (@s.AppDb)
+                                                                            </a>
+                                                                        </p>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <p>
+                                                                            <a class="btn btn-danger btn-sm" href="#">
+                                                                                @s.AppName (@s.AppDb)
+                                                                            </a>
+                                                                        </p>
+                                                                    }
+                                                                }
+                                                                catch
+                                                                {
+                                                                    <p>
+                                                                        <a class="btn btn-warning btn-sm" href="#">
+                                                                            @s.AppName (@s.AppDb)
+                                                                        </a>
+                                                                    </p>
+                                                                }
+                                                            }
+                                                        </div>
+
+                                                        <div class="modal-footer justify-content-between">
+                                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                                                            <a href="/Action/UpdateSystemModule" class="btn btn-primary">
+                                                                Update Systems
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="developer-view-grid" data-developer-grid-view style="display:none;"></div>
+        </div>
+    </div>
+}
+
+@* Builder portal (when a specific module is selected) *@
+@Html.Raw(builderPortalHtml)
+
+<script>
+    (function () {
+        function cleanActions(cell) {
+            var clone = cell.cloneNode(true);
+            clone.querySelectorAll('.modal').forEach(function (modal) { modal.remove(); });
+            return clone.innerHTML;
+        }
+
+        function text(cell) {
+            return (cell ? cell.textContent : '').replace(/\s+/g, ' ').trim();
+        }
+
+        function buildDeveloperGrid(root) {
+            var table = root.querySelector('[data-developer-table-view] table');
+            var grid = root.querySelector('[data-developer-grid-view]');
+            if (!table || !grid || grid.dataset.ready) return;
+
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                var cells = row.querySelectorAll('td');
+                if (cells.length < 7) return;
+
+                var icon = cells[4].querySelector('i');
+                var iconClass = icon ? icon.className : 'ph-stack';
+                var card = document.createElement('article');
+                card.className = 'developer-module-card';
+                card.innerHTML =
+                    '<div class="developer-module-card-head">' +
+                    '<div class="developer-module-card-icon"><i class="' + iconClass + '"></i></div>' +
+                    '<div class="developer-module-card-title">' +
+                    '<h6>' + text(cells[2]) + '</h6>' +
+                    '<span>' + text(cells[1]) + '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="developer-module-card-meta">' +
+                    '<div><small>Type</small><strong>' + text(cells[3]) + '</strong></div>' +
+                    '<div><small>Sort</small><strong>' + text(cells[5]) + '</strong></div>' +
+                    '<div><small>Status</small><strong>' + cells[6].innerHTML + '</strong></div>' +
+                    '<div><small>Systems</small><strong>' + (cells[7] ? cells[7].innerHTML : '') + '</strong></div>' +
+                    '</div>' +
+                    '<div class="developer-module-card-actions">' + cleanActions(cells[0]) + '</div>';
+                grid.appendChild(card);
+            });
+
+            grid.dataset.ready = 'true';
+        }
+
+        function setDeveloperView(root, mode) {
+            var table = root.querySelector('[data-developer-table-view]');
+            var grid = root.querySelector('[data-developer-grid-view]');
+            buildDeveloperGrid(root);
+            if (table) table.style.display = mode === 'table' ? 'block' : 'none';
+            if (grid) grid.style.display = mode === 'grid' ? 'grid' : 'none';
+            root.querySelectorAll('[data-developer-view]').forEach(function (button) {
+                var active = button.dataset.developerView === mode;
+                button.classList.toggle('active', active);
+                button.classList.toggle('btn-primary', active);
+                button.classList.toggle('btn-light', !active);
+                button.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        }
+
+        document.querySelectorAll('#developer-module-view').forEach(function (root) {
+            root.querySelectorAll('[data-developer-view]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    setDeveloperView(root, button.dataset.developerView || 'table');
+                });
+            });
+            setDeveloperView(root, 'table');
+        });
+    })();
+</script>
+
+@section SideBarRight {
+    @if (hasModule)
+    {
+        <div class="sidebar sidebar-end sidebar-expand-xl">
+            <!-- Expand button -->
+            <button type="button"
+                    class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+                <i class="ph-caret-left"></i>
+            </button>
+
+            <!-- Sidebar content -->
+            <div class="sidebar-content">
+                <!-- Header -->
+                <div class="sidebar-section sidebar-section-body d-flex align-items-center pb-0">
+                    <h5 class="mb-0">Module Tools</h5>
+                    <div class="ms-auto">
+                        <button type="button"
+                                class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-control sidebar-end-toggle d-none d-xl-inline-flex">
+                            <i class="ph-arrows-left-right"></i>
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-mobile-end-toggle d-xl-none">
+                            <i class="ph-x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-header border-bottom">
+                        <span class="fw-semibold">Actions</span>
+                        <div class="ms-auto">
+                            <a href="#sidebar-actions" class="text-reset" data-bs-toggle="collapse">
+                                <i class="ph-caret-down collapsible-indicator"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="collapse show" id="sidebar-actions">
+                        <div class="sidebar-section-body">
+                            <button data-bs-toggle="modal"
+                                    data-bs-target="#Edit_@Model.Id"
+                                    type="button"
+                                    class="btn btn-primary">
+                                <i class="ph-pencil"></i>
+                                Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-header border-bottom">
+                        <span class="fw-semibold">Navigation</span>
+                        <div class="ms-auto">
+                            <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                                <i class="ph-caret-down collapsible-indicator"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="collapse show" id="sidebar-navigation">
+                        <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                            <li class="nav-item-header opacity-50">Actions</li>
+                            <li class="nav-item">
+                                <a href="#"
+                                   class="nav-link"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#modal_add_item">
+                                    <i class="ph-plus-circle me-3"></i>
+                                    Create Item
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a onclick="return loadViewAjax('/Ajax/BuilderItems?id=@Model.Module.id','builder-items-container');"
+                                   href="#"
+                                   class="nav-link">
+                                    <i class="ph-circles-three-plus me-3"></i>
+                                    Module Items
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#"
+                                   class="nav-link"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#modal_import_items">
+                                    <i class="icon-download4  me-3"></i>
+                                    Import Module Items
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a onclick="deleteActionMsg('/Action/?actionName=delete-all-module-items&module=@Model.Module.id&return_url=/Module/Developer/?id=@Model.Module.id.ToString()',
+                                                                            'Delete all @Model.Module.name Module Items',
+                                                                            'You are about to delete',
+                                                                            'Yes, Delete',
+                                                                            'No, Cancel',
+                                                                            '/Module/Developer/?id=@Model.Module.id.ToString()');"
+                                   href="#"
+                                   class="nav-link text-danger">
+                                    <i class="icon-trash me-3"></i>
+                                    Delete All Module Items
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a onclick="deleteActionMsg('/Action/?actionName=delete-module&module=@Model.Module.id&return_url=/Module/Developer',
+                                                                    'Delete @Model.Module.name Module',
+                                                                    'You are about to delete',
+                                                                    'Yes, Delete',
+                                                                    'No, Cancel',
+                                                                    '/Module/Developer');"
+                                   href="#"
+                                   class="nav-link text-danger">
+                                    <i class="icon-trash me-3"></i>
+                                    Delete Module
+                                </a>
+                            </li>
+
+                            @if (!Helper.IsBaseSystem(Model.Session))
+                            {
+                                <li class="nav-item">
+                                    <a onclick="deleteActionMsg('/Action/?actionName=clear-system&return_url=/Module/Developer',
+                                                                            'Clear System',
+                                                                            'You are about to delete all system modules',
+                                                                            'Yes, Delete',
+                                                                            'No, Cancel',
+                                                                            '/Module/Developer');"
+                                       href="#"
+                                       class="nav-link text-danger">
+                                        <i class="icon-trash me-3"></i>
+                                        Clear System
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item-header opacity-50">Data</li>
+                            <li class="nav-item">
+                                <a href="/Module/?name=@Model.Module.slug" class="nav-link">
+                                    <i class="ph-circles-three-plus me-3"></i>
+                                    Browse
+                                </a>
+                            </li>
+
+                            <li class="nav-item-header opacity-50">Module Schema</li>
+                            <li class="nav-item">
+                                <a href="#"
+                                   class="nav-link"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#modal_copy_module_items">
+                                    <i class="icon-copy me-3"></i>
+                                    Copy
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#"
+                                   class="nav-link"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#modal_update_module_items">
+                                    <i class="icon-copy me-3"></i>
+                                    Update
+                                </a>
+                            </li>
+
+                            <li class="nav-item-header opacity-50">Module Pages</li>
+                            <li class="nav-item">
+                                <a href="#"
+                                   class="nav-link"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#AddModulePage_@Model.Id">
+                                    <i class="ph-plus-circle me-3"></i>
+                                    Add Module Page
+                                </a>
+                            </li>
+
+                            @{
+                                var list = Model.Module.module_pages.ToList();
+                                foreach (var p in list.OrderBy(f => f.page_type_id))
+                                {
+                                    <li class="nav-item">
+                                        <a onclick="return loadViewAjax('/Ajax/BuilderPage?id=@p.id','builder-items-container');"
+                                           href="#"
+                                           class="nav-link">
+                                            <i class="@p.icon me-3"></i>
+                                            @p.name
+                                        </a>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@* Edit Module & Add Module Page Modals *@
+@if (hasModule)
+{
+    var row = BSAB_RegulatGen.DatabaseHelp
+        .GetModuleData(builder, Model.Module.id.ToString())
+        .Rows[0];
+
+    var htmlEdit = BSAB_RegulatGen.BuilderHelper.ModalFormHtml(
+        builder.module_pages.First(f => f.page_type_id == 2),
+        builder.module_pages.First(f => f.page_type_id == 2).name,
+        "Edit_" + Model.Id,
+        null,
+        Model.Session,
+        "Edit_" + Model.Id,
+        Model.ReturnUrl,
+        "Edit Module",
+        "btn btn-primary",
+        "",
+        row,
+        null,
+        null,
+        false
+    );
+    @Html.Raw(htmlEdit)
+
+    var hiddensAdd = new List<FormValue>
+    {
+        new FormValue("module_id", Model.Id)
+    };
+
+    var htmlAdd = BSAB_RegulatGen.BuilderHelper.ModalFormHtml(
+        Model.Db.modules.First(f => f.slug == "module_pages").module_pages.First(f => f.page_type_id == 1),
+        Model.Db.modules.First(f => f.slug == "module_pages").module_pages.First(f => f.page_type_id == 1).name,
+        "AddModulePage_" + Model.Id,
+        null,
+        Model.Session,
+        "AddModulePage_" + Model.Id,
+        Model.ReturnUrl,
+        "Add Module Page",
+        "btn btn-primary btn-sm",
+        "",
+        null,
+        hiddensAdd,
+        null,
+        false
+    );
+    @Html.Raw(htmlAdd)
+
+    <!-- Copy Module Schema Modal -->
+    <div id="modal_copy_module_items" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="icon-menu7 me-2"></i> Copy Module Schema
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <select class="form-control" id="module">
+                            <option>-- Select Module to Copy From --</option>
+                            @foreach (var i in Model.Db.modules
+                                                    .Where(f => f.module_types.module_type_name == "Sub Module" && f.is_active && !f.is_deleted)
+                                                    .OrderBy(f => f.name))
+                            {
+                                <option value="@i.id">@i.name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-bs-dismiss="modal">
+                        <i class="icon-cross2 font-size-base me-1"></i>Close
+                    </button>
+                    <button onclick="copyModuleSchema();" class="btn bg-primary">
+                        <i class="icon-checkmark3 font-size-base me-1"></i>Copy Module Schema
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Module Schema Modal -->
+    <div id="modal_update_module_items" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="icon-menu7 me-2"></i> Update Module Schema
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <select class="form-control" id="module2">
+                            <option>-- Select Module to Copy From --</option>
+                            @foreach (var i in Model.Db.modules
+                                                    .Where(f => f.module_types.module_type_name == "Sub Module" && f.is_active && !f.is_deleted)
+                                                    .OrderBy(f => f.name))
+                            {
+                                <option value="@i.id">@i.name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-bs-dismiss="modal">
+                        <i class="icon-cross2 font-size-base me-1"></i>Close
+                    </button>
+                    <button onclick="updateModuleSchema();" class="btn bg-primary">
+                        <i class="icon-checkmark3 font-size-base me-1"></i>Update Module Schema
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Module Item Modal -->
+    <div id="modal_add_item" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="icon-menu7 me-2"></i> Add Module Item
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    @{
+                        var hiddens = new List<FormValue>
+                                {
+                                new FormValue("module_id", Model.Module.id.ToString())
+                                };
+                        module_pages page = Model.SystemDb.modules
+                        .Single(f => f.name == "Module Items")
+                        .module_pages
+                        .Single(f => f.page_type_id == 1);
+
+                        page.module.data_source = Model.Module.data_source;
+                    }
+
+                    @Html.Raw(
+                    BSAB_RegulatGen.BuilderHelper.Form2html(
+                    page,
+                    "_add_item",
+                    Model.ReturnUrl,
+                    Model.Form,
+                    Model.Session,
+                    null,
+                    hiddens,
+                    null,
+                    false,
+                    null,
+                    "",
+                    true,
+                    true,
+                    "/PostAjax/",
+                    "",
+                    true,
+                    true
+                    )
+                                )
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-link" data-bs-dismiss="modal">
+                    <i class="icon-cross2 font-size-base me-1"></i>Close
+                </button>
+                <button class="btn bg-primary">
+                    <i class="icon-checkmark3 font-size-base me-1"></i>Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="modal_import_items" class="modal fade" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="icon-download4  me-2"></i> Import Module Items
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <h5>Select the import file</h5>
+                <form method="post" enctype="multipart/form-data" action="/Action/ImportModuleItems">
+                    <div class="control-group">
+                        <input type="file" class="form-control" name="import_file" />
+                    </div>
+                    <input type="hidden" name="actionName" value="import-module-items" />
+                    <input type="hidden" name="module" value="@Model.Module.id.ToString()" />
+                    <input type="hidden" name="return_url" value="@Model.ReturnUrl.ToString()" />
+                    <div class="control-group">
+                        <br/>
+                        <input type="submit" class="btn btn-secondary" value="Upload" />
+                    </div>                   
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-link" data-bs-dismiss="modal">
+                    <i class="icon-cross2 font-size-base me-1"></i>Close
+                </button>
+                <button class="btn bg-primary">
+                    <i class="icon-checkmark3 font-size-base me-1"></i>Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyModuleSchema() {
+        var src = document.getElementById("module").value;
+        if (!src) return;
+
+        window.location.href =
+            '/Action/?actionName=copy-module-schema'
+            + '&destination=@Model.Module.id'
+            + '&source=' + encodeURIComponent(src)
+            + '&return_url=@(Model.ReturnUrl ?? "/Module/Developer")';
+    }
+
+    function updateModuleSchema() {
+        var src = document.getElementById("module2").value;
+        if (!src) return;
+
+        window.location.href =
+            '/Action/?actionName=update-module-schema'
+            + '&destination=@Model.Module.id'
+            + '&source=' + encodeURIComponent(src)
+            + '&return_url=@(Model.ReturnUrl ?? "/Module/Developer")';
+    }
+</script>
+}

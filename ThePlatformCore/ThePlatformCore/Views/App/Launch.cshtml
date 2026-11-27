@@ -1,0 +1,235 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model AppViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = "_LayoutPlatformLimitless";
+
+
+    ViewData["Title"] = Model.App.app_name;
+    ViewData["SubTitle"] = Model.App.app_name;
+    var appModel = new AppModel();
+    try
+    {
+        appModel = Newtonsoft.Json.JsonConvert.DeserializeObject<AppModel>(Model.App.definition);
+    }
+    catch (Exception ex)
+    {
+
+    }
+    appModel.init();
+    var data = DatabaseHelp.GetModuleData(Model.Module, Model.Id).Rows;
+    var d = data[0];
+    var editAppHtml = BSAB_Regulat.BuilderHelper.Form2html(Model.Module.module_pages.FirstOrDefault(f => f.page_type_id == 2), "Edit-" + Model.Id, Model.ReturnUrl, Model.Form, Model.Session, d);
+
+}
+<style type="text/css">
+    html, body {
+        height: 100%;
+    }
+
+    #content {
+        height height: -moz-calc(100% - 80px);
+        height: -webkit-calc(100% - 80px);
+        height: calc(100% - 80px);
+    }
+
+    .avionics {
+        height height: -moz-calc(100% - 80px);
+        height: -webkit-calc(100% - 80px);
+        height: calc(100%);
+    }
+</style>
+<div id="appView" style="display: block;height: 100%;margin:0;">
+
+
+    <div class="card-body text-center">
+        <div class="d-inline-flex bg-success bg-opacity-10 text-success rounded-pill p-2 mb-3 mt-1">
+            <i class="@Model.App.icon ph-2x m-1"></i>
+        </div>
+        <h1 style="text-align:center;">Loading @Model.App.app_name, please wait...</h1>
+    </div>
+
+
+</div>
+@section SideBarRight {
+    @{
+        if (Model.Id == null)
+        {
+
+        }
+        else
+        {
+            <div class="sidebar sidebar-end sidebar-expand-xl">
+
+                <!-- Expand button -->
+                <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+                    <i class="ph-caret-left"></i>
+                </button>
+                <!-- /expand button -->
+                <!-- Sidebar content -->
+                <div class="sidebar-content">
+
+                    <!-- Header -->
+                    <div class="sidebar-section sidebar-section-body d-flex align-items-center pb-0">
+                        <h5 class="mb-0">Sidebar</h5>
+                        <div class="ms-auto">
+                            <button type="button" class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-control sidebar-end-toggle d-none d-xl-inline-flex">
+                                <i class="ph-arrows-left-right"></i>
+                            </button>
+
+                            <button type="button" class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-mobile-end-toggle d-xl-none">
+                                <i class="ph-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- /header -->
+                    <!-- Sidebar search -->
+                    <!-- /sidebar search -->
+                    <!-- Actions -->
+                    <!-- Actions -->
+                    <div class="sidebar-section">
+                        <div class="sidebar-section-header border-bottom">
+                            <span class="fw-semibold">Actions</span>
+                            <div class="ms-auto">
+                                <a href="#sidebar-actions" class="text-reset" data-bs-toggle="collapse">
+                                    <i class="ph-caret-down collapsible-indicator"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="collapse show" id="sidebar-actions">
+                            <div class="sidebar-section-body">
+                                <button data-bs-toggle="modal" data-bs-target="#Edit_@Model.Id" type="button" class="btn btn-primary">
+                                    <i class="ph-pencil"></i>
+                                    Edit
+                                </button>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- /actions -->
+                    <!-- Sub navigation -->
+                    <div class="sidebar-section">
+                        <div class="sidebar-section-header border-bottom">
+                            <span class="fw-semibold">Navigation</span>
+                            <div class="ms-auto">
+                                <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                                    <i class="ph-caret-down collapsible-indicator"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="collapse show" id="sidebar-navigation">
+                            <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                                <li class="nav-item-header opacity-50">Actions</li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modal_add_item">
+                                        <i class="ph-plus-circle me-3"></i>
+                                        Create Item
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a onclick="return loadViewAjax('/Ajax/BuilderItems?id=@Model.Module.id.ToString()','builder-items-container');" href="#" class="nav-link">
+                                        <i class="ph-circles-three-plus me-3"></i>
+                                        Module Items
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a onclick="deleteActionMsg('/Action/DeleteModule?id=@Model.Module.id.ToString()','Delete @Model.Module.name Module','You are about to delete','Yes, Delete','No, Cancel', '/Module/Developer' );" href="#" class="nav-link text-danger">
+                                        <i class="icon-trash me-3"></i>
+                                        Delete Module
+                                    </a>
+                                </li>
+                                <li class="nav-item-header opacity-50">Data</li>
+                                <li class="nav-item">
+                                    <a href="/Module/?name=@Model.Module.slug" class="nav-link">
+                                        <i class="ph-circles-three-plus me-3"></i>
+                                        Browse
+                                    </a>
+                                </li>
+                                <li class="nav-item-header opacity-50">Module Schema</li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modal_copy_module_items">
+                                        <i class="icon-copy  me-3"></i>
+                                        Copy
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modal_update_module_items">
+                                        <i class="icon-copy  me-3"></i>
+                                        Update
+                                    </a>
+                                </li>
+
+                                <li class="nav-item-header opacity-50">Module Pages</li>
+                                @{
+                                    foreach (var p in Model.Module.module_pages)
+                                    {
+                                        <li class="nav-item">
+                                            <a onclick="return loadViewAjax('/Ajax/BuilderPage?id=@p.id.ToString()','builder-items-container');" href="#" class="nav-link">
+                                                <i class="@p.icon me-3"></i>
+                                                @p.name
+
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- /sub navigation -->
+                    <!-- Online users -->
+
+                </div>
+                <!-- /sidebar content -->
+
+            </div>
+        }
+    }
+
+}
+<script>
+    $(document).ready(function () {
+        RenderApp('@Model.App.id.ToString()', '@Model.Menu.Key',);
+    });
+</script>
+<script>
+    function RenderApp(id, key, dataID) {
+        $.get('/App/Render/?id=' + id + "&key=" + key + "&dataID=" + dataID, function (data, status) {
+            $("#appView").empty().append(data);
+            new DataTable('.table', {
+            });
+            $('select').each(function () {
+                $(this).select2({
+                    dropdownParent: $(this).parent().parent()
+                });
+            });
+            $('.date').each(function () {
+                new Datepicker(this, {
+                    format: 'dd/mm/yyyy',
+                    container: '.content-inner',
+                    buttonClass: 'btn',
+                    prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                    nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                });
+            });
+            $('.datetime').each(function () {
+                new Datepicker(this, {
+                    format: 'dd/mm/yyyy hh:mm',
+                    container: '.content-inner',
+                    buttonClass: 'btn',
+                    prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                    nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                });
+            });
+            $('.summernote').summernote();
+        });
+    }
+</script>

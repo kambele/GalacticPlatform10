@@ -1,0 +1,2135 @@
+﻿@using System.Data
+@using System.Text.Json
+@model ThePlatformCore.ViewModel.WorkspaceViewModel
+
+@functions {
+    public string DataTableToJson(DataTable dt)
+    {
+        if (dt == null || dt.Rows.Count == 0)
+            return "[]";
+
+        var rows = new List<Dictionary<string, object>>();
+
+        foreach (DataRow dr in dt.Rows)
+        {
+            var row = new Dictionary<string, object>();
+
+            foreach (DataColumn col in dt.Columns)
+            {
+                var value = dr[col];
+
+                if (value == DBNull.Value)
+                    row[col.ColumnName] = null;
+                else if (value is DateTime d)
+                    row[col.ColumnName] = d.ToString("yyyy-MM-ddTHH:mm:ss");
+                else
+                    row[col.ColumnName] = value;
+            }
+
+            rows.Add(row);
+        }
+
+        return JsonSerializer.Serialize(rows, new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = null,
+            WriteIndented = false
+        });
+    }
+}
+
+@{
+    Layout = null;
+    var jsonData = DataTableToJson(Model.DataTable);
+    var title = !string.IsNullOrWhiteSpace(Model.Workspace?.Name) ? Model.Workspace.Name : "Dynamic Visual View";
+}
+
+<style>
+    .visual-toolbar .btn {
+        margin: 0 6px 6px 0;
+    }
+
+    .visual-card {
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 .125rem .25rem rgba(0,0,0,.05);
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .visual-card-header {
+        padding: 12px 16px;
+        border-bottom: 1px solid #eee;
+        background: #f8f9fa;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .visual-card-title {
+        min-width: 0;
+        flex: 1 1 auto;
+        white-space: normal;
+    }
+
+    .visual-card-body {
+        padding: 16px;
+    }
+
+    .visual-item {
+        display: block;
+    }
+
+        .visual-item.hidden-by-filter {
+            display: none !important;
+        }
+
+    .visual-canvas-wrap {
+        position: relative;
+        min-height: 340px;
+        height: 340px;
+    }
+
+    .visual-map {
+        height: 360px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #dee2e6;
+    }
+
+    .visual-network,
+    .visual-sankey {
+        height: 360px;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .visual-heatmap-wrap {
+        overflow: auto;
+        max-height: 360px;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+    }
+
+    .visual-heatmap-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+        .visual-heatmap-table th,
+        .visual-heatmap-table td {
+            border: 1px solid #e9ecef;
+            padding: 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+            .visual-heatmap-table th.sticky-top-left {
+                position: sticky;
+                left: 0;
+                z-index: 3;
+                background: #f8f9fa;
+            }
+
+            .visual-heatmap-table td.row-header {
+                position: sticky;
+                left: 0;
+                z-index: 2;
+                background: #fff;
+                font-weight: 600;
+                text-align: left;
+            }
+
+    .metric-pill {
+        display: inline-block;
+        padding: 5px 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 999px;
+        background: #f8f9fa;
+        margin: 0 6px 6px 0;
+        font-size: 12px;
+    }
+
+    #slicerValues,
+    #slicer2Values {
+        min-height: 130px;
+    }
+
+    .export-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .export-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card-summary {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed #dee2e6;
+        color: #495057;
+        font-size: 13px;
+    }
+
+    #visualFullscreenModal .modal-dialog {
+        max-width: 100vw;
+        width: 100vw;
+        margin: 0;
+    }
+
+    #visualFullscreenModal .modal-content {
+        min-height: 100vh;
+        border-radius: 0;
+    }
+
+    #visualFullscreenContainer .fullscreen-host,
+    #visualFullscreenContainer .visual-item {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+
+    #visualFullscreenContainer .visual-card {
+        height: 100%;
+    }
+
+    #visualFullscreenContainer .visual-card-body {
+        min-height: calc(100vh - 120px);
+    }
+
+    #visualFullscreenContainer .visual-canvas-wrap,
+    #visualFullscreenContainer .visual-map,
+    #visualFullscreenContainer .visual-network,
+    #visualFullscreenContainer .visual-sankey,
+    #visualFullscreenContainer .visual-heatmap-wrap {
+        height: calc(100vh - 220px) !important;
+        min-height: 700px;
+        max-height: none;
+    }
+
+    #parametersCollapse .card {
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+    }
+
+    .sankey-link {
+        fill: none;
+        stroke-opacity: .35;
+    }
+
+    .sankey-node rect {
+        stroke: rgba(0,0,0,.15);
+    }
+
+    .sankey-label {
+        font-size: 12px;
+        fill: #212529;
+    }
+</style>
+
+<div class="container-fluid py-3">
+
+    <div id="summaryMetrics" class="mb-3"></div>
+
+    <div class="mb-3">
+        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#parametersCollapse" aria-expanded="false" aria-controls="parametersCollapse">
+            <i class="ph-sliders-horizontal me-1"></i>
+            Parameters
+        </button>
+    </div>
+
+    <div class="collapse mb-3" id="parametersCollapse">
+        <div class="card card-body">
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Group By</label>
+                    <select id="groupBySelect" class="form-select form-select-sm select2"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Value Column</label>
+                    <select id="valueColumnSelect" class="form-select form-select-sm select2"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Date Column</label>
+                    <select id="dateColumnSelect" class="form-select form-select-sm select2"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Series By</label>
+                    <select id="seriesBySelect" class="form-select form-select-sm select2"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Aggregation</label>
+                    <div class="btn-group btn-group-sm d-flex" role="group">
+                        <button type="button" class="btn btn-outline-primary aggregation-btn" data-aggregation="SUM">SUM</button>
+                        <button type="button" class="btn btn-primary aggregation-btn" data-aggregation="COUNT">COUNT</button>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Top N</label>
+                    <input type="number" min="0" step="1" value="10" id="topNInput" class="form-control form-control-sm" />
+                    <div class="form-text">0 = all</div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Category Sort</label>
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" id="sortDescToggle" checked>
+                        <label class="form-check-label" for="sortDescToggle">Sort descending</label>
+                    </div>
+                </div>
+
+                <div class="col-md-3"></div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Slicer 1 Values (multiple select)</label>
+                    <select id="slicerValues" class="form-select form-select-sm select2" multiple></select>
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllSlicerBtn">Select all</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="clearSlicerBtn">Clear</button>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Slicer 2 Field</label>
+                    <select id="slicer2FieldSelect" class="form-select form-select-sm select2"></select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Slicer 2 Values (multiple select)</label>
+                    <select id="slicer2Values" class="form-select form-select-sm select2" multiple></select>
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllSlicer2Btn">Select all</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="clearSlicer2Btn">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <div class="visual-toolbar">
+            <button type="button" class="btn btn-sm btn-primary filter-btn" data-filter="all">All</button>
+            <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="chart">Charts</button>
+            <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="map">Map</button>
+            <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="relation">Relations</button>
+            <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="heatmap">Heatmap</button>
+            <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="flow">Flow</button>
+        </div>
+    </div>
+
+    <div class="row g-3" id="visualGrid">
+        <!-- Comparison -->
+        <div class="col-md-6 visual-item" data-type="chart" id="view-bar">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-bar-title">Bar Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="barChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="barChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="barChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="barChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-bar"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-bar"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="barChart"></canvas></div><div class="small text-muted mt-2" id="barChartStatus"></div><div class="card-summary" id="barChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-horizontal-bar">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-horizontal-bar-title">Horizontal Bar Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="horizontalBarChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="horizontalBarChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="horizontalBarChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="horizontalBarChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-horizontal-bar"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-horizontal-bar"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="horizontalBarChart"></canvas></div><div class="small text-muted mt-2" id="horizontalBarChartStatus"></div><div class="card-summary" id="horizontalBarChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-grouped-bar">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-grouped-bar-title">Grouped Bar Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="groupedBarChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="groupedBarChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="groupedBarChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="groupedBarChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-grouped-bar"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-grouped-bar"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="groupedBarChart"></canvas></div><div class="small text-muted mt-2" id="groupedBarChartStatus"></div><div class="card-summary" id="groupedBarChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-stacked-bar">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-stacked-bar-title">Stacked Bar Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="stackedBarChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="stackedBarChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="stackedBarChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="stackedBarChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-stacked-bar"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-stacked-bar"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="stackedBarChart"></canvas></div><div class="small text-muted mt-2" id="stackedBarChartStatus"></div><div class="card-summary" id="stackedBarChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="heatmap" id="view-heatmap">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-heatmap-title">Heatmap</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="heatmapContainer"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="heatmapContainer"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="heatmapContainer"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="heatmapContainer"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-heatmap"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-heatmap"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div id="heatmapContainer" class="visual-heatmap-wrap"></div><div class="small text-muted mt-2" id="heatmapStatus"></div><div class="card-summary" id="heatmapSummary"></div></div></div>
+        </div>
+
+        <!-- Trends -->
+        <div class="col-md-6 visual-item" data-type="chart" id="view-line">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-line-title">Line Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="lineChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="lineChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="lineChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="lineChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-line"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-line"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="lineChart"></canvas></div><div class="small text-muted mt-2" id="lineChartStatus"></div><div class="card-summary" id="lineChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-area">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-area-title">Area Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="areaChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="areaChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="areaChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="areaChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-area"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-area"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="areaChart"></canvas></div><div class="small text-muted mt-2" id="areaChartStatus"></div><div class="card-summary" id="areaChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-multiline">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-multiline-title">Multi-Series Line Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="multiLineChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="multiLineChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="multiLineChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="multiLineChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-multiline"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-multiline"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="multiLineChart"></canvas></div><div class="small text-muted mt-2" id="multiLineChartStatus"></div><div class="card-summary" id="multiLineChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-stacked-area">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-stacked-area-title">Stacked Area Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="stackedAreaChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="stackedAreaChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="stackedAreaChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="stackedAreaChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-stacked-area"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-stacked-area"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="stackedAreaChart"></canvas></div><div class="small text-muted mt-2" id="stackedAreaChartStatus"></div><div class="card-summary" id="stackedAreaChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-spline">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-spline-title">Smoothed Trend Line</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="splineChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="splineChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="splineChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="splineChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-spline"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-spline"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="splineChart"></canvas></div><div class="small text-muted mt-2" id="splineChartStatus"></div><div class="card-summary" id="splineChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-combo">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-combo-title">Combo Bar and Line Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="comboChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="comboChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="comboChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="comboChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-combo"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-combo"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="comboChart"></canvas></div><div class="small text-muted mt-2" id="comboChartStatus"></div><div class="card-summary" id="comboChartSummary"></div></div></div>
+        </div>
+
+        <!-- Advanced analytics -->
+        <div class="col-md-6 visual-item" data-type="chart" id="view-histogram">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-histogram-title">Histogram</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="histogramChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="histogramChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="histogramChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="histogramChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-histogram"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-histogram"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="histogramChart"></canvas></div><div class="small text-muted mt-2" id="histogramChartStatus"></div><div class="card-summary" id="histogramChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-boxplot">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-boxplot-title">Box Plot</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="boxPlotChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="boxPlotChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="boxPlotChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="boxPlotChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-boxplot"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-boxplot"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="boxPlotChart"></canvas></div><div class="small text-muted mt-2" id="boxPlotChartStatus"></div><div class="card-summary" id="boxPlotChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-forecast">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-forecast-title">Forecast Trend</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="forecastChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="forecastChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="forecastChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="forecastChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-forecast"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-forecast"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="forecastChart"></canvas></div><div class="small text-muted mt-2" id="forecastChartStatus"></div><div class="card-summary" id="forecastChartSummary"></div></div></div>
+        </div>
+
+        <!-- Distributions -->
+        <div class="col-md-6 visual-item" data-type="chart" id="view-pie">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-pie-title">Pie Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="pieChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="pieChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="pieChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="pieChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-pie"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-pie"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="pieChart"></canvas></div><div class="small text-muted mt-2" id="pieChartStatus"></div><div class="card-summary" id="pieChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-doughnut">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-doughnut-title">Doughnut Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="doughnutChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="doughnutChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="doughnutChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="doughnutChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-doughnut"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-doughnut"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="doughnutChart"></canvas></div><div class="small text-muted mt-2" id="doughnutChartStatus"></div><div class="card-summary" id="doughnutChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-radar">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-radar-title">Radar Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="radarChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="radarChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="radarChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="radarChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-radar"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-radar"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="radarChart"></canvas></div><div class="small text-muted mt-2" id="radarChartStatus"></div><div class="card-summary" id="radarChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-polar">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-polar-title">Polar Area Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="polarAreaChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="polarAreaChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="polarAreaChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="polarAreaChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-polar"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-polar"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="polarAreaChart"></canvas></div><div class="small text-muted mt-2" id="polarAreaChartStatus"></div><div class="card-summary" id="polarAreaChartSummary"></div></div></div>
+        </div>
+
+        <!-- Relations -->
+        <div class="col-md-6 visual-item" data-type="chart" id="view-scatter">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-scatter-title">Scatter Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="scatterChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="scatterChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="scatterChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="scatterChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-scatter"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-scatter"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="scatterChart"></canvas></div><div class="small text-muted mt-2" id="scatterChartStatus"></div><div class="card-summary" id="scatterChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="chart" id="view-bubble">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-bubble-title">Bubble Chart</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="bubbleChart"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="bubbleChart"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="bubbleChart"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="bubbleChart"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-bubble"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-bubble"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div class="visual-canvas-wrap"><canvas id="bubbleChart"></canvas></div><div class="small text-muted mt-2" id="bubbleChartStatus"></div><div class="card-summary" id="bubbleChartSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="relation" id="view-relations">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-relations-title">Relationship Map</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="networkMap"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="networkMap"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="networkMap"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="networkMap"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-relations"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-relations"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div id="networkMap" class="visual-network"></div><div class="small text-muted mt-2" id="networkStatus"></div><div class="card-summary" id="networkSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="flow" id="view-sankey">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-sankey-title">Sankey Flow</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="sankeyMap"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="sankeyMap"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="sankeyMap"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="sankeyMap"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-sankey"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-sankey"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div id="sankeyMap" class="visual-sankey"></div><div class="small text-muted mt-2" id="sankeyStatus"></div><div class="card-summary" id="sankeySummary"></div></div></div>
+        </div>
+
+        <!-- Maps -->
+        <div class="col-md-6 visual-item" data-type="map" id="view-map">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-map-title">Geo Map</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="geoMap"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="geoMap"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="geoMap"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="geoMap"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-map"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-map"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div id="geoMap" class="visual-map"></div><div class="small text-muted mt-2" id="mapStatus"></div><div class="card-summary" id="mapSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="map" id="view-cluster-map">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-cluster-map-title">Cluster Map</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="clusterMap"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="clusterMap"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="clusterMap"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="clusterMap"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-cluster-map"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-cluster-map"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div id="clusterMap" class="visual-map"></div><div class="small text-muted mt-2" id="clusterMapStatus"></div><div class="card-summary" id="clusterMapSummary"></div></div></div>
+        </div>
+
+        <div class="col-md-6 visual-item" data-type="map" id="view-choropleth">
+            <div class="visual-card"><div class="visual-card-header"><span class="visual-card-title" id="view-choropleth-title">Choropleth Map</span><div class="export-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PNG" data-export="png" data-target="choroplethMap"><i class="ph-image"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JPG" data-export="jpg" data-target="choroplethMap"><i class="ph-file-jpg"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="SVG" data-export="svg" data-target="choroplethMap"><i class="ph-vector-three"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="PDF" data-export="pdf" data-target="choroplethMap"><i class="ph-file-pdf"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="CSV" data-export="csv" data-view="view-choropleth"><i class="ph-file-csv"></i></button><button type="button" class="btn btn-sm btn-outline-secondary export-btn" title="JSON" data-export="json" data-view="view-choropleth"><i class="ph-file-code"></i></button><button type="button" class="btn btn-sm btn-outline-secondary fullscreen-toggle" title="Fullscreen"><i class="ph-corners-out"></i></button></div></div><div class="visual-card-body"><div id="choroplethMap" class="visual-map"></div><div class="small text-muted mt-2" id="choroplethStatus"></div><div class="card-summary" id="choroplethSummary"></div></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="visualFullscreenModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="visualFullscreenModalTitle">Fullscreen View</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body bg-light">
+                <div id="visualFullscreenContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const rawData = @Html.Raw(jsonData);
+</script>
+
+<script>
+    (function () {
+        const rows = Array.isArray(rawData) ? rawData : [];
+        const columns = rows.length ? Object.keys(rows[0]) : [];
+        let aggregationMode = 'COUNT';
+
+        let selectedGroupBy = null;
+        let selectedValueColumn = null;
+        let selectedDateColumn = null;
+        let selectedSeriesBy = null;
+        let selectedSlicerValues = [];
+        let selectedSlicer2Field = null;
+        let selectedSlicer2Values = [];
+        let topN = 10;
+        let sortDescending = true;
+
+        let chartRefs = {};
+        let geoMapRef = null;
+        let geoMapMarkersLayer = null;
+        let clusterMapRef = null;
+        let clusterMapMarkersLayer = null;
+        let choroplethMapRef = null;
+        let choroplethLayer = null;
+        let networkRef = null;
+        let exportDataStore = {};
+
+        const baseCanvasIds = [
+            'barChart','horizontalBarChart','groupedBarChart','stackedBarChart',
+            'lineChart','areaChart','multiLineChart','stackedAreaChart',
+            'splineChart','comboChart','histogramChart','boxPlotChart',
+            'forecastChart','pieChart','doughnutChart','radarChart',
+            'polarAreaChart','scatterChart','bubbleChart'
+        ];
+
+        function normalize(s) { return (s || '').toString().trim().toLowerCase(); }
+        function prettify(s) {
+            if (!s) return '';
+            return String(s)
+                .replace(/_/g, ' ')
+                .replace(/([a-z])([A-Z])/g, '$1 $2')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        function isNumericValue(v) {
+            if (v === null || v === undefined || v === '') return false;
+            return !isNaN(parseFloat(v)) && isFinite(v);
+        }
+
+        function isDateValue(v) {
+            if (!v) return false;
+            const d = new Date(v);
+            return !isNaN(d.getTime());
+        }
+
+        function getColumnByCandidates(candidates) {
+            return columns.find(c => candidates.includes(normalize(c))) || null;
+        }
+
+        function getNumericColumns() {
+            return columns.filter(col => rows.some(r => isNumericValue(r[col])));
+        }
+
+        function getDateColumns() {
+            return columns.filter(col => rows.some(r => isDateValue(r[col])));
+        }
+
+        function getTextColumns() {
+            return columns.filter(col => rows.some(r => !isNumericValue(r[col]) && r[col] != null && r[col] !== ''));
+        }
+
+        function detectGeoColumns() {
+            return {
+                latCol: getColumnByCandidates(['gps_latitude','gps latitude','latitude','lat','gpslat','y']),
+                lngCol: getColumnByCandidates(['gps_longitude','gps longitude','longitude','lng','lon','gpslon','gpslng','x'])
+            };
+        }
+
+        function detectRegionColumn() {
+            return getColumnByCandidates(['region','district','area','name','constituency','location','province']);
+        }
+
+        function detectRelationshipColumns() {
+            return {
+                sourceCol: getColumnByCandidates(['source', 'from', 'parent', 'origin', 'fromid', 'parentid']),
+                targetCol: getColumnByCandidates(['target', 'to', 'child', 'destination', 'toid', 'childid']),
+                labelCol: getColumnByCandidates(['label', 'relation', 'type', 'name', 'title']),
+                valueCol: getColumnByCandidates(['value', 'amount', 'weight', 'count', 'total'])
+            };
+        }
+
+        function detectCategoryColumns() {
+            const textCols = getTextColumns();
+            const numericCols = getNumericColumns();
+
+            const labelCol =
+                selectedGroupBy ||
+                getColumnByCandidates(['name', 'label', 'title', 'category', 'type', 'status']) ||
+                textCols[0] ||
+                columns[0] ||
+                null;
+
+            const valueCol = selectedValueColumn || numericCols[0] || null;
+            return { labelCol, valueCol };
+        }
+
+        function detectTimeSeriesColumns() {
+            const dateCols = getDateColumns();
+            const numericCols = getNumericColumns();
+
+            return {
+                dateCol: selectedDateColumn || dateCols[0] || null,
+                valueCol: selectedValueColumn || numericCols[0] || null
+            };
+        }
+
+        function getSeriesFieldCandidates() {
+            return getTextColumns().filter(c => c !== selectedGroupBy && c !== selectedSlicer2Field);
+        }
+
+        function detectSeriesField() {
+            const candidates = getSeriesFieldCandidates();
+            return selectedSeriesBy || (candidates.length ? candidates[0] : null);
+        }
+
+        function getFilteredRows() {
+            let result = [...rows];
+            const { labelCol } = detectCategoryColumns();
+
+            if (labelCol && selectedSlicerValues.length) {
+                result = result.filter(r => selectedSlicerValues.includes(String(r[labelCol] ?? '')));
+            }
+
+            if (selectedSlicer2Field && selectedSlicer2Values.length) {
+                result = result.filter(r => selectedSlicer2Values.includes(String(r[selectedSlicer2Field] ?? '')));
+            }
+
+            return result;
+        }
+
+        function setStatus(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text || '';
+        }
+
+        function setCardTitle(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text || '';
+        }
+
+        function setSummary(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text || '';
+        }
+
+        function metricLabel() {
+            return aggregationMode === 'COUNT' ? 'Number of Records' : `Total ${prettify(selectedValueColumn)}`;
+        }
+
+        function buildCategoryTitle(groupBy) {
+            if (aggregationMode === 'COUNT') return `Number of Records by ${prettify(groupBy)}`;
+            return `Total ${prettify(selectedValueColumn)} by ${prettify(groupBy)}`;
+        }
+
+        function buildTimeTitle(dateCol) {
+            if (aggregationMode === 'COUNT') return `Trend of Number of Records by ${prettify(dateCol)}`;
+            return `Trend of Total ${prettify(selectedValueColumn)} by ${prettify(dateCol)}`;
+        }
+
+        function hideView(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+        function showView(id) { const el = document.getElementById(id); if (el) el.style.display = ''; }
+
+        function destroyChartByCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || typeof Chart === 'undefined' || !Chart.getChart) return;
+            const existingChart = Chart.getChart(canvas);
+            if (existingChart) existingChart.destroy();
+        }
+
+        function destroyChart(key, canvasId) {
+            if (canvasId) destroyChartByCanvas(canvasId);
+            if (chartRefs[key]) {
+                try { chartRefs[key].destroy(); } catch (e) {}
+                chartRefs[key] = null;
+            }
+        }
+
+        function applyTopNSort(data) {
+            let result = [...data];
+            result.sort((a, b) => sortDescending ? b.value - a.value : a.value - b.value);
+            if (topN > 0) result = result.slice(0, topN);
+            return result;
+        }
+
+        function quantile(sorted, q) {
+            const pos = (sorted.length - 1) * q;
+            const base = Math.floor(pos);
+            const rest = pos - base;
+            if (sorted[base + 1] !== undefined) return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
+            return sorted[base];
+        }
+
+        function aggregateCategorySeries() {
+            const baseRows = getFilteredRows();
+            const { labelCol, valueCol } = detectCategoryColumns();
+            if (!labelCol) return null;
+
+            const grouped = {};
+            baseRows.forEach(r => {
+                const label = r[labelCol];
+                if (label == null || label === '') return;
+                if (!grouped[label]) grouped[label] = 0;
+                if (aggregationMode === 'COUNT') grouped[label] += 1;
+                else {
+                    if (!valueCol || !isNumericValue(r[valueCol])) return;
+                    grouped[label] += Number(r[valueCol] || 0);
+                }
+            });
+
+            let data = Object.keys(grouped).map(k => ({ label: k, value: grouped[k] }));
+            if (!data.length) return null;
+            data = applyTopNSort(data);
+
+            return {
+                labels: data.map(x => x.label),
+                values: data.map(x => x.value),
+                labelCol,
+                valueCol: aggregationMode === 'COUNT' ? 'Count' : valueCol,
+                title: buildCategoryTitle(labelCol),
+                rows: data
+            };
+        }
+
+        function aggregateTimeSeries() {
+            const baseRows = getFilteredRows();
+            const { dateCol, valueCol } = detectTimeSeriesColumns();
+            if (!dateCol) return null;
+
+            const grouped = {};
+            baseRows.forEach(r => {
+                if (!isDateValue(r[dateCol])) return;
+                const key = new Date(r[dateCol]).toLocaleDateString();
+                if (!grouped[key]) grouped[key] = 0;
+
+                if (aggregationMode === 'COUNT') grouped[key] += 1;
+                else {
+                    if (!valueCol || !isNumericValue(r[valueCol])) return;
+                    grouped[key] += Number(r[valueCol] || 0);
+                }
+            });
+
+            const labels = Object.keys(grouped);
+            if (!labels.length) return null;
+            labels.sort((a, b) => new Date(a) - new Date(b));
+
+            return {
+                labels,
+                values: labels.map(l => grouped[l]),
+                dateCol,
+                valueCol: aggregationMode === 'COUNT' ? 'Count' : valueCol,
+                title: buildTimeTitle(dateCol),
+                rows: labels.map(l => ({ label: l, value: grouped[l] }))
+            };
+        }
+
+        function buildGroupedCategorySeries() {
+            const baseRows = getFilteredRows();
+            const { labelCol, valueCol } = detectCategoryColumns();
+            const seriesField = detectSeriesField();
+            if (!labelCol || !seriesField) return null;
+
+            const matrix = {};
+            const xLabelSet = new Set();
+            const seriesSet = new Set();
+
+            baseRows.forEach(r => {
+                const x = String(r[labelCol] ?? '');
+                const s = String(r[seriesField] ?? '');
+                if (!x || !s) return;
+
+                xLabelSet.add(x);
+                seriesSet.add(s);
+
+                if (!matrix[s]) matrix[s] = {};
+                if (!matrix[s][x]) matrix[s][x] = 0;
+
+                if (aggregationMode === 'COUNT') matrix[s][x] += 1;
+                else {
+                    if (!valueCol || !isNumericValue(r[valueCol])) return;
+                    matrix[s][x] += Number(r[valueCol] || 0);
+                }
+            });
+
+            let xLabels = Array.from(xLabelSet);
+            const seriesLabels = Array.from(seriesSet);
+            if (!xLabels.length || !seriesLabels.length) return null;
+
+            const xTotals = xLabels.map(x => ({
+                label: x,
+                value: seriesLabels.reduce((sum, s) => sum + (matrix[s]?.[x] || 0), 0)
+            }));
+
+            const ordered = applyTopNSort(xTotals);
+            xLabels = ordered.map(x => x.label);
+
+            return {
+                xLabels,
+                seriesLabels,
+                datasets: seriesLabels.map(s => ({
+                    label: s,
+                    data: xLabels.map(x => matrix[s]?.[x] || 0)
+                })),
+                labelCol,
+                seriesField,
+                title: `${aggregationMode === 'COUNT' ? 'Number of Records' : 'Total ' + prettify(selectedValueColumn)} by ${prettify(labelCol)} and ${prettify(seriesField)}`,
+                rows: seriesLabels.flatMap(s => xLabels.map(x => ({ series: s, label: x, value: matrix[s]?.[x] || 0 })))
+            };
+        }
+
+        function buildHeatmapData() {
+            const baseRows = getFilteredRows();
+            const { labelCol, valueCol } = detectCategoryColumns();
+            const seriesField = detectSeriesField();
+            if (!labelCol || !seriesField) return null;
+
+            const matrix = {};
+            const xSet = new Set();
+            const ySet = new Set();
+
+            baseRows.forEach(r => {
+                const x = String(r[labelCol] ?? '');
+                const y = String(r[seriesField] ?? '');
+                if (!x || !y) return;
+
+                xSet.add(x);
+                ySet.add(y);
+
+                if (!matrix[y]) matrix[y] = {};
+                if (!matrix[y][x]) matrix[y][x] = 0;
+
+                if (aggregationMode === 'COUNT') matrix[y][x] += 1;
+                else {
+                    if (!valueCol || !isNumericValue(r[valueCol])) return;
+                    matrix[y][x] += Number(r[valueCol] || 0);
+                }
+            });
+
+            let xLabels = Array.from(xSet);
+            const yLabels = Array.from(ySet);
+            if (!xLabels.length || !yLabels.length) return null;
+
+            const xTotals = xLabels.map(x => ({
+                label: x,
+                value: yLabels.reduce((sum, y) => sum + (matrix[y]?.[x] || 0), 0)
+            }));
+
+            const ordered = applyTopNSort(xTotals);
+            xLabels = ordered.map(x => x.label);
+
+            const matrixRows = yLabels.map(y => ({ row: y, values: xLabels.map(x => matrix[y]?.[x] || 0) }));
+            const flatValues = matrixRows.flatMap(r => r.values);
+            const maxValue = Math.max(...flatValues, 0);
+
+            return {
+                xLabels, yLabels, matrixRows, maxValue,
+                labelCol, seriesField,
+                title: `${aggregationMode === 'COUNT' ? 'Heatmap of Number of Records' : 'Heatmap of Total ' + prettify(selectedValueColumn)} by ${prettify(labelCol)} and ${prettify(seriesField)}`,
+                rows: yLabels.flatMap(y => xLabels.map(x => ({ row: y, column: x, value: matrix[y]?.[x] || 0 })))
+            };
+        }
+
+        function buildMultiSeriesTimeSeries() {
+            const baseRows = getFilteredRows();
+            const { dateCol, valueCol } = detectTimeSeriesColumns();
+            const seriesField = detectSeriesField();
+            if (!dateCol || !seriesField) return null;
+
+            const labelsSet = new Set();
+            const seriesMap = {};
+
+            baseRows.forEach(r => {
+                if (!isDateValue(r[dateCol])) return;
+                const dateKey = new Date(r[dateCol]).toLocaleDateString();
+                const seriesKey = String(r[seriesField] ?? '');
+                if (!seriesKey) return;
+
+                labelsSet.add(dateKey);
+                if (!seriesMap[seriesKey]) seriesMap[seriesKey] = {};
+                if (!seriesMap[seriesKey][dateKey]) seriesMap[seriesKey][dateKey] = 0;
+
+                if (aggregationMode === 'COUNT') seriesMap[seriesKey][dateKey] += 1;
+                else {
+                    if (!valueCol || !isNumericValue(r[valueCol])) return;
+                    seriesMap[seriesKey][dateKey] += Number(r[valueCol] || 0);
+                }
+            });
+
+            const labels = Array.from(labelsSet);
+            if (!labels.length) return null;
+            labels.sort((a, b) => new Date(a) - new Date(b));
+
+            const seriesNames = Object.keys(seriesMap);
+            if (!seriesNames.length) return null;
+
+            const datasets = seriesNames.map(name => ({
+                label: name,
+                data: labels.map(l => seriesMap[name][l] || 0)
+            }));
+
+            return {
+                labels,
+                datasets,
+                dateCol,
+                seriesField,
+                title: `${aggregationMode === 'COUNT' ? 'Number of Records' : 'Total ' + prettify(selectedValueColumn)} by ${prettify(dateCol)} and ${prettify(seriesField)}`,
+                rows: seriesNames.flatMap(name => labels.map(label => ({ series: name, label: label, value: seriesMap[name][label] || 0 })))
+            };
+        }
+
+        function buildHistogramSeries() {
+            const baseRows = getFilteredRows();
+            const numericCols = getNumericColumns();
+            const valueCol = selectedValueColumn || numericCols[0];
+            if (!valueCol) return null;
+
+            const values = baseRows.map(r => Number(r[valueCol])).filter(v => !isNaN(v) && isFinite(v));
+            if (!values.length) return null;
+
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+
+            if (min === max) {
+                return {
+                    labels: [`${min}`],
+                    values: [values.length],
+                    valueCol,
+                    title: `Distribution of ${prettify(valueCol)}`,
+                    rows: [{ bin: `${min}`, value: values.length }]
+                };
+            }
+
+            const binCount = Math.min(12, Math.max(5, Math.round(Math.sqrt(values.length))));
+            const binSize = (max - min) / binCount;
+            const bins = Array.from({ length: binCount }, (_, i) => ({
+                start: min + i * binSize,
+                end: i === binCount - 1 ? max : min + (i + 1) * binSize,
+                count: 0
+            }));
+
+            values.forEach(v => {
+                let idx = Math.floor((v - min) / binSize);
+                if (idx >= binCount) idx = binCount - 1;
+                bins[idx].count += 1;
+            });
+
+            return {
+                labels: bins.map(b => `${b.start.toFixed(2)} - ${b.end.toFixed(2)}`),
+                values: bins.map(b => b.count),
+                valueCol,
+                title: `Distribution of ${prettify(valueCol)}`,
+                rows: bins.map(b => ({ bin_start: b.start, bin_end: b.end, value: b.count }))
+            };
+        }
+
+        function buildBoxPlotSeries() {
+            const baseRows = getFilteredRows();
+            const numericCols = getNumericColumns();
+            const valueCol = selectedValueColumn || numericCols[0];
+            if (!valueCol) return null;
+
+            const values = baseRows.map(r => Number(r[valueCol])).filter(v => !isNaN(v) && isFinite(v)).sort((a, b) => a - b);
+            if (!values.length) return null;
+
+            const min = values[0];
+            const max = values[values.length - 1];
+            const q1 = quantile(values, 0.25);
+            const median = quantile(values, 0.50);
+            const q3 = quantile(values, 0.75);
+            const mean = values.reduce((a, b) => a + b, 0) / values.length;
+
+            return {
+                valueCol,
+                title: `Box Plot of ${prettify(valueCol)}`,
+                min, q1, median, q3, max, mean,
+                rows: [{ metric: valueCol, min, q1, median, q3, max, mean }]
+            };
+        }
+
+        function buildForecastSeries() {
+            const series = aggregateTimeSeries();
+            if (!series || !series.labels.length || series.labels.length < 2) return null;
+
+            const y = series.values;
+            const n = y.length;
+            const x = Array.from({ length: n }, (_, i) => i + 1);
+
+            const sumX = x.reduce((a, b) => a + b, 0);
+            const sumY = y.reduce((a, b) => a + b, 0);
+            const sumXY = x.reduce((acc, xi, i) => acc + xi * y[i], 0);
+            const sumXX = x.reduce((acc, xi) => acc + xi * xi, 0);
+
+            const denominator = (n * sumXX - sumX * sumX);
+            if (denominator === 0) return null;
+
+            const slope = (n * sumXY - sumX * sumY) / denominator;
+            const intercept = (sumY - slope * sumX) / n;
+
+            const forecastPoints = Math.min(3, Math.max(1, Math.floor(n / 3)));
+            const forecastLabels = [];
+            const forecastValues = [];
+
+            for (let i = 1; i <= forecastPoints; i++) {
+                const nextIndex = n + i;
+                forecastLabels.push(`Forecast ${i}`);
+                forecastValues.push(intercept + slope * nextIndex);
+            }
+
+            return {
+                actualLabels: series.labels,
+                actualValues: series.values,
+                forecastLabels,
+                forecastValues,
+                allLabels: [...series.labels, ...forecastLabels],
+                actualPadded: [...series.values, ...Array(forecastPoints).fill(null)],
+                forecastPadded: [...Array(series.values.length - 1).fill(null), series.values[series.values.length - 1], ...forecastValues],
+                title: `Forecast of ${series.title}`,
+                dateCol: series.dateCol,
+                rows: [
+                    ...series.labels.map((l, i) => ({ label: l, type: 'Actual', value: series.values[i] })),
+                    ...forecastLabels.map((l, i) => ({ label: l, type: 'Forecast', value: forecastValues[i] }))
+                ]
+            };
+        }
+
+        function buildScatterSeries() {
+            const baseRows = getFilteredRows();
+            const numericCols = getNumericColumns();
+            if (numericCols.length < 2) return null;
+
+            const xCol = numericCols[0];
+            const yCol = numericCols[1];
+
+            const points = baseRows
+                .filter(r => isNumericValue(r[xCol]) && isNumericValue(r[yCol]))
+                .map(r => ({ x: Number(r[xCol]), y: Number(r[yCol]) }));
+
+            if (!points.length) return null;
+            return { xCol, yCol, points, title: `${prettify(yCol)} by ${prettify(xCol)}`, rows: points };
+        }
+
+        function buildBubbleSeries() {
+            const baseRows = getFilteredRows();
+            const numericCols = getNumericColumns();
+            if (numericCols.length < 3) return null;
+
+            const xCol = numericCols[0];
+            const yCol = numericCols[1];
+            const rCol = numericCols[2];
+
+            const points = baseRows
+                .filter(r => isNumericValue(r[xCol]) && isNumericValue(r[yCol]) && isNumericValue(r[rCol]))
+                .map(r => ({ x: Number(r[xCol]), y: Number(r[yCol]), r: Math.max(3, Number(r[rCol]) / 5) }));
+
+            if (!points.length) return null;
+            return { xCol, yCol, rCol, points, title: `${prettify(yCol)} by ${prettify(xCol)} sized by ${prettify(rCol)}`, rows: points };
+        }
+
+        function buildChoroplethData() {
+            const geojson = window.dynamicChoroplethGeoJson;
+            const regionCol = detectRegionColumn();
+            const { valueCol } = detectCategoryColumns();
+            const baseRows = getFilteredRows();
+
+            if (!geojson || !regionCol) return null;
+
+            const grouped = {};
+            baseRows.forEach(r => {
+                const region = String(r[regionCol] ?? '').trim();
+                if (!region) return;
+
+                if (!grouped[region]) grouped[region] = 0;
+                if (aggregationMode === 'COUNT') grouped[region] += 1;
+                else {
+                    if (!valueCol || !isNumericValue(r[valueCol])) return;
+                    grouped[region] += Number(r[valueCol] || 0);
+                }
+            });
+
+            const rowsOut = Object.keys(grouped).map(k => ({ region: k, value: grouped[k] }));
+            if (!rowsOut.length) return null;
+
+            const max = Math.max(...rowsOut.map(x => x.value), 0);
+
+            return {
+                geojson,
+                regionCol,
+                valueCol: aggregationMode === 'COUNT' ? 'Count' : valueCol,
+                grouped,
+                max,
+                title: `${aggregationMode === 'COUNT' ? 'Number of Records' : 'Total ' + prettify(valueCol)} by ${prettify(regionCol)}`,
+                rows: rowsOut
+            };
+        }
+
+        function buildSankeyData() {
+            const baseRows = getFilteredRows();
+            const rel = detectRelationshipColumns();
+            if (!rel.sourceCol || !rel.targetCol) return null;
+
+            const linkMap = {};
+            baseRows.forEach(r => {
+                const source = String(r[rel.sourceCol] ?? '').trim();
+                const target = String(r[rel.targetCol] ?? '').trim();
+                if (!source || !target) return;
+
+                const key = `${source}|||${target}`;
+                if (!linkMap[key]) linkMap[key] = 0;
+
+                if (aggregationMode === 'COUNT') linkMap[key] += 1;
+                else {
+                    const valField = selectedValueColumn || rel.valueCol;
+                    if (!valField || !isNumericValue(r[valField])) return;
+                    linkMap[key] += Number(r[valField] || 0);
+                }
+            });
+
+            const links = Object.keys(linkMap).map(k => {
+                const parts = k.split('|||');
+                return { source: parts[0], target: parts[1], value: linkMap[k] };
+            });
+
+            if (!links.length) return null;
+
+            const nodeNames = [...new Set(links.flatMap(l => [l.source, l.target]))];
+            return {
+                nodes: nodeNames.map(n => ({ name: n })),
+                links,
+                title: `${aggregationMode === 'COUNT' ? 'Flow of Number of Records' : 'Flow of Values'} from ${prettify(rel.sourceCol)} to ${prettify(rel.targetCol)}`,
+                rows: links
+            };
+        }
+
+        function buildCategorySummary(series) {
+            if (!series || !series.labels.length) return 'No records were available for this visual.';
+            return `${series.title}. ${series.labels.length} categories are shown. The leading category is ${series.labels[0]} with a value of ${series.values[0]}.`;
+        }
+
+        function buildTimeSummary(series) {
+            if (!series || !series.labels.length) return 'No time-based data was available for this visual.';
+            return `${series.title}. The displayed period runs from ${series.labels[0]} to ${series.labels[series.labels.length - 1]} across ${series.labels.length} time points.`;
+        }
+
+        function buildMultiSeriesSummary(series) {
+            if (!series || !series.datasets || !series.datasets.length) return 'No series data was available for this visual.';
+            return `${series.title}. ${series.datasets.length} series are shown across ${series.labels.length} points.`;
+        }
+
+        function buildHistogramSummary(series) {
+            if (!series || !series.labels.length) return 'No numeric distribution data was available.';
+            return `${series.title}. ${series.labels.length} bins were generated from ${prettify(series.valueCol)}.`;
+        }
+
+        function buildBoxPlotSummary(series) {
+            if (!series) return 'No numeric spread data was available.';
+            return `${series.title}. Median is ${series.median.toFixed(2)}, Q1 is ${series.q1.toFixed(2)}, and Q3 is ${series.q3.toFixed(2)}.`;
+        }
+
+        function buildForecastSummary(series) {
+            if (!series) return 'No forecast data was available.';
+            return `${series.title}. ${series.forecastLabels.length} forward projection points were generated from the time trend.`;
+        }
+
+        function buildHeatmapSummary(data) {
+            if (!data || !data.matrixRows || !data.matrixRows.length || !data.xLabels.length) return 'No matrix data was available for the heatmap.';
+            return `${data.title}. ${data.matrixRows.length} row groups and ${data.xLabels.length} column groups are displayed.`;
+        }
+
+        function buildScatterSummary(series) {
+            if (!series || !series.points.length) return 'No numeric pairs were available for this visual.';
+            return `${series.title}. ${series.points.length} points are plotted using ${prettify(series.xCol)} on the x-axis and ${prettify(series.yCol)} on the y-axis.`;
+        }
+
+        function buildBubbleSummary(series) {
+            if (!series || !series.points.length) return 'No numeric triples were available for this visual.';
+            return `${series.title}. ${series.points.length} bubbles are shown using ${prettify(series.xCol)} and ${prettify(series.yCol)}, with bubble size based on ${prettify(series.rCol)}.`;
+        }
+
+        function buildMapSummary(mapRows, latCol, lngCol) {
+            if (!mapRows || !mapRows.length) return 'No geographic coordinates were available for this map.';
+            return `Map of Records by Location. ${mapRows.length} points are displayed using ${prettify(latCol)} and ${prettify(lngCol)} coordinates.`;
+        }
+
+        function buildRelationSummary(edges, sourceCol, targetCol) {
+            if (!edges || !edges.length) return 'No relationships were available for this map.';
+            return `Relationship Map of ${prettify(sourceCol)} and ${prettify(targetCol)}. ${edges.length} relationships are displayed.`;
+        }
+
+        function buildChoroplethSummary(data) {
+            if (!data || !data.rows || !data.rows.length) return 'No choropleth region data was available.';
+            return `${data.title}. ${data.rows.length} mapped regions are available against the supplied GeoJSON.`;
+        }
+
+        function buildSankeySummary(data) {
+            if (!data || !data.links || !data.links.length) return 'No flow data was available for the Sankey diagram.';
+            return `${data.title}. ${data.nodes.length} nodes and ${data.links.length} flow links are displayed.`;
+        }
+
+        function populateDropdowns() {
+            const textCols = getTextColumns();
+            const numericCols = getNumericColumns();
+            const dateCols = getDateColumns();
+            const seriesCols = getSeriesFieldCandidates();
+
+            $('#groupBySelect').html(textCols.map(c => `<option value="${c}">${prettify(c)}</option>`).join(''));
+            $('#valueColumnSelect').html(`<option value="">Auto</option>` + numericCols.map(c => `<option value="${c}">${prettify(c)}</option>`).join(''));
+            $('#dateColumnSelect').html(`<option value="">Auto</option>` + dateCols.map(c => `<option value="${c}">${prettify(c)}</option>`).join(''));
+            $('#seriesBySelect').html(`<option value="">Auto</option>` + seriesCols.map(c => `<option value="${c}">${prettify(c)}</option>`).join(''));
+
+            if (textCols.length) selectedGroupBy = textCols[0];
+            selectedValueColumn = '';
+            selectedDateColumn = '';
+            selectedSeriesBy = '';
+
+            $('#groupBySelect').val(selectedGroupBy).trigger('change.select2');
+            $('#valueColumnSelect').val(selectedValueColumn).trigger('change.select2');
+            $('#dateColumnSelect').val(selectedDateColumn).trigger('change.select2');
+            $('#seriesBySelect').val(selectedSeriesBy).trigger('change.select2');
+        }
+
+        function populateSeriesByDropdown() {
+            const seriesCols = getSeriesFieldCandidates();
+            $('#seriesBySelect').html(`<option value="">Auto</option>` + seriesCols.map(c => `<option value="${c}">${prettify(c)}</option>`).join(''));
+            if (!selectedSeriesBy || !seriesCols.includes(selectedSeriesBy)) selectedSeriesBy = '';
+            $('#seriesBySelect').val(selectedSeriesBy).trigger('change.select2');
+        }
+
+        function populateSlicerValues() {
+            const { labelCol } = detectCategoryColumns();
+            if (!labelCol) {
+                $('#slicerValues').html('').val([]).trigger('change.select2');
+                selectedSlicerValues = [];
+                return;
+            }
+
+            const values = [...new Set(rows.map(r => String(r[labelCol] ?? '')).filter(x => x !== ''))].sort();
+            $('#slicerValues').html(values.map(v => `<option value="${v}">${v}</option>`).join(''));
+            if (!selectedSlicerValues.length) selectedSlicerValues = values;
+            $('#slicerValues').val(selectedSlicerValues).trigger('change.select2');
+        }
+
+        function populateSlicer2FieldDropdown() {
+            const textCols = getTextColumns().filter(c => c !== selectedGroupBy);
+            $('#slicer2FieldSelect').html(`<option value="">None</option>` + textCols.map(c => `<option value="${c}">${prettify(c)}</option>`).join(''));
+            if (!selectedSlicer2Field || !textCols.includes(selectedSlicer2Field)) selectedSlicer2Field = '';
+            $('#slicer2FieldSelect').val(selectedSlicer2Field).trigger('change.select2');
+        }
+
+        function populateSlicer2Values() {
+            if (!selectedSlicer2Field) {
+                $('#slicer2Values').html('').val([]).trigger('change.select2');
+                selectedSlicer2Values = [];
+                return;
+            }
+
+            const values = [...new Set(rows.map(r => String(r[selectedSlicer2Field] ?? '')).filter(x => x !== ''))].sort();
+            $('#slicer2Values').html(values.map(v => `<option value="${v}">${v}</option>`).join(''));
+            if (!selectedSlicer2Values.length) selectedSlicer2Values = values;
+            $('#slicer2Values').val(selectedSlicer2Values).trigger('change.select2');
+        }
+
+        function wireDropdowns() {
+            $(document).off('change.visuals', '#groupBySelect').on('change.visuals', '#groupBySelect', function () {
+                selectedGroupBy = $(this).val() || null;
+                selectedSlicerValues = [];
+                populateSeriesByDropdown();
+                populateSlicerValues();
+                populateSlicer2FieldDropdown();
+                populateSlicer2Values();
+                rerenderVisuals();
+            });
+
+            $(document).off('change.visuals', '#valueColumnSelect').on('change.visuals', '#valueColumnSelect', function () {
+                selectedValueColumn = $(this).val() || null;
+                rerenderVisuals();
+            });
+
+            $(document).off('change.visuals', '#dateColumnSelect').on('change.visuals', '#dateColumnSelect', function () {
+                selectedDateColumn = $(this).val() || null;
+                rerenderVisuals();
+            });
+
+            $(document).off('change.visuals', '#seriesBySelect').on('change.visuals', '#seriesBySelect', function () {
+                selectedSeriesBy = $(this).val() || '';
+                rerenderVisuals();
+            });
+
+            $(document).off('input.visuals', '#topNInput').on('input.visuals', '#topNInput', function () {
+                topN = Math.max(0, parseInt($(this).val() || '0', 10));
+                rerenderVisuals();
+            });
+
+            $(document).off('change.visuals', '#sortDescToggle').on('change.visuals', '#sortDescToggle', function () {
+                sortDescending = $(this).is(':checked');
+                rerenderVisuals();
+            });
+
+            $(document).off('change.visuals', '#slicerValues').on('change.visuals', '#slicerValues', function () {
+                selectedSlicerValues = ($(this).val() || []);
+                rerenderVisuals();
+            });
+
+            $(document).off('click.visuals', '#selectAllSlicerBtn').on('click.visuals', '#selectAllSlicerBtn', function () {
+                const $slicer = $('#slicerValues');
+                const vals = $slicer.find('option').map(function () { return this.value; }).get();
+                $slicer.val(vals).trigger('change');
+            });
+
+            $(document).off('click.visuals', '#clearSlicerBtn').on('click.visuals', '#clearSlicerBtn', function () {
+                $('#slicerValues').val([]).trigger('change');
+            });
+
+            $(document).off('change.visuals', '#slicer2FieldSelect').on('change.visuals', '#slicer2FieldSelect', function () {
+                selectedSlicer2Field = $(this).val() || '';
+                selectedSlicer2Values = [];
+                populateSlicer2Values();
+                rerenderVisuals();
+            });
+
+            $(document).off('change.visuals', '#slicer2Values').on('change.visuals', '#slicer2Values', function () {
+                selectedSlicer2Values = ($(this).val() || []);
+                rerenderVisuals();
+            });
+
+            $(document).off('click.visuals', '#selectAllSlicer2Btn').on('click.visuals', '#selectAllSlicer2Btn', function () {
+                const $slicer = $('#slicer2Values');
+                const vals = $slicer.find('option').map(function () { return this.value; }).get();
+                $slicer.val(vals).trigger('change');
+            });
+
+            $(document).off('click.visuals', '#clearSlicer2Btn').on('click.visuals', '#clearSlicer2Btn', function () {
+                $('#slicer2Values').val([]).trigger('change');
+            });
+        }
+
+        function makeChart(canvasId, chartKey, config) {
+            destroyChart(chartKey, canvasId);
+            chartRefs[chartKey] = new Chart(document.getElementById(canvasId), config);
+        }
+
+        function renderBarChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} grouped by ${prettify(s.labelCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildCategorySummary(s));
+            makeChart(canvasId, chartKey, { type: 'bar', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderHorizontalBarChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} grouped by ${prettify(s.labelCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildCategorySummary(s));
+            makeChart(canvasId, chartKey, { type: 'bar', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values }] }, options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y' } });
+        }
+
+        function renderGroupedBarChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildGroupedCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `Grouped comparison using ${prettify(s.labelCol)} and ${prettify(s.seriesField)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildMultiSeriesSummary({ title: s.title, datasets: s.datasets, labels: s.xLabels }));
+            makeChart(canvasId, chartKey, { type: 'bar', data: { labels: s.xLabels, datasets: s.datasets }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderStackedBarChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildGroupedCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, `Stacked ${s.title}`);
+            setStatus(statusId, `Stacked comparison using ${prettify(s.labelCol)} and ${prettify(s.seriesField)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildMultiSeriesSummary({ title: `Stacked ${s.title}`, datasets: s.datasets, labels: s.xLabels }));
+            makeChart(canvasId, chartKey, { type: 'bar', data: { labels: s.xLabels, datasets: s.datasets }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } } });
+        }
+
+        function renderHeatmapTo(containerId, statusId, rootViewId, titleId) {
+            const data = buildHeatmapData();
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            if (!data) { if (rootViewId) hideView(rootViewId); return; }
+
+            exportDataStore[rootViewId || containerId] = data.rows;
+            setCardTitle(titleId, data.title);
+            setStatus(statusId, `Heatmap using ${prettify(data.labelCol)} and ${prettify(data.seriesField)}`);
+            setSummary(containerId.replace('_fullscreen','') === 'heatmapContainer' ? 'heatmapSummary' : 'heatmapSummary_fullscreen', buildHeatmapSummary(data));
+
+            const max = data.maxValue || 1;
+            let html = `<table class="visual-heatmap-table"><thead><tr><th class="sticky-top-left">${prettify(data.seriesField)} \\ ${prettify(data.labelCol)}</th>${data.xLabels.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>`;
+            data.matrixRows.forEach(row => {
+                html += `<tr><td class="row-header">${row.row}</td>`;
+                row.values.forEach(val => {
+                    const ratio = max === 0 ? 0 : (val / max);
+                    const alpha = Math.max(0.08, ratio);
+                    html += `<td style="background: rgba(13,110,253,${alpha}); color:${ratio > 0.55 ? '#fff' : '#212529'};">${val}</td>`;
+                });
+                html += `</tr>`;
+            });
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function renderLineChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateTimeSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} over time using ${prettify(s.dateCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildTimeSummary(s));
+            makeChart(canvasId, chartKey, { type: 'line', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values, tension: 0.25 }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderAreaChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateTimeSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} over time using ${prettify(s.dateCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildTimeSummary(s));
+            makeChart(canvasId, chartKey, { type: 'line', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values, tension: 0.25, fill: true }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderMultiLineChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildMultiSeriesTimeSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `Multi-series trend using ${prettify(s.dateCol)} and ${prettify(s.seriesField)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildMultiSeriesSummary(s));
+            makeChart(canvasId, chartKey, { type: 'line', data: { labels: s.labels, datasets: s.datasets.map(ds => ({ label: ds.label, data: ds.data, tension: 0.25 })) }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderStackedAreaChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildMultiSeriesTimeSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, `Stacked ${s.title}`);
+            setStatus(statusId, `Stacked area using ${prettify(s.dateCol)} and ${prettify(s.seriesField)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildMultiSeriesSummary(s));
+            makeChart(canvasId, chartKey, { type: 'line', data: { labels: s.labels, datasets: s.datasets.map(ds => ({ label: ds.label, data: ds.data, fill: true, tension: 0.25 })) }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { stacked: true }, x: { stacked: true } } } });
+        }
+
+        function renderSplineChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateTimeSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, `Smoothed ${s.title}`);
+            setStatus(statusId, `Smoothed trend using ${prettify(s.dateCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildTimeSummary(s));
+            makeChart(canvasId, chartKey, { type: 'line', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values, tension: 0.45 }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderComboChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, `Combo ${s.title}`);
+            setStatus(statusId, `Bar and line combination by ${prettify(s.labelCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildCategorySummary(s));
+            makeChart(canvasId, chartKey, { data: { labels: s.labels, datasets: [{ type: 'bar', label: s.valueCol, data: s.values }, { type: 'line', label: `${s.valueCol} Trend`, data: s.values, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderHistogramTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildHistogramSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `Histogram using ${prettify(s.valueCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildHistogramSummary(s));
+            makeChart(canvasId, chartKey, { type: 'bar', data: { labels: s.labels, datasets: [{ label: 'Frequency', data: s.values, barPercentage: 1, categoryPercentage: 1 }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderBoxPlotTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildBoxPlotSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `Box plot approximation using ${prettify(s.valueCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildBoxPlotSummary(s));
+            makeChart(canvasId, chartKey, { type: 'bar', data: { labels: ['Min', 'Q1', 'Median', 'Q3', 'Max', 'Mean'], datasets: [{ label: prettify(s.valueCol), data: [s.min, s.q1, s.median, s.q3, s.max, s.mean] }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderForecastTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildForecastSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `Forecast generated from ${prettify(s.dateCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildForecastSummary(s));
+            makeChart(canvasId, chartKey, { type: 'line', data: { labels: s.allLabels, datasets: [{ label: 'Actual', data: s.actualPadded, tension: 0.25 }, { label: 'Forecast', data: s.forecastPadded, tension: 0.25, borderDash: [6,4] }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderPieChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} distribution by ${prettify(s.labelCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildCategorySummary(s));
+            makeChart(canvasId, chartKey, { type: 'pie', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderDoughnutChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} distribution by ${prettify(s.labelCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildCategorySummary(s));
+            makeChart(canvasId, chartKey, { type: 'doughnut', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderRadarChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} grouped by ${prettify(s.labelCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildCategorySummary(s));
+            makeChart(canvasId, chartKey, { type: 'radar', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderPolarChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = aggregateCategorySeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${metricLabel()} distribution by ${prettify(s.labelCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildCategorySummary(s));
+            makeChart(canvasId, chartKey, { type: 'polarArea', data: { labels: s.labels, datasets: [{ label: s.valueCol, data: s.values }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderScatterChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildScatterSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `${prettify(s.yCol)} against ${prettify(s.xCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildScatterSummary(s));
+            makeChart(canvasId, chartKey, { type: 'scatter', data: { datasets: [{ label: `${s.xCol} vs ${s.yCol}`, data: s.points }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function renderBubbleChartTo(canvasId, statusId, chartKey, rootViewId, titleId) {
+            const s = buildBubbleSeries();
+            if (!s) { if (rootViewId) hideView(rootViewId); return; }
+            exportDataStore[rootViewId || chartKey] = s.rows;
+            setCardTitle(titleId, s.title);
+            setStatus(statusId, `Bubble size from ${prettify(s.rCol)}`);
+            setSummary(canvasId.replace('_fullscreen','') + 'Summary', buildBubbleSummary(s));
+            makeChart(canvasId, chartKey, { type: 'bubble', data: { datasets: [{ label: `${s.xCol}/${s.yCol}/${s.rCol}`, data: s.points }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        function getPopupHtml(r) {
+            return columns.map(c => `<div><strong>${c}:</strong> ${r[c] ?? ''}</div>`).join('');
+        }
+
+        function renderGeoMapTo(mapId, statusId, rootViewId, titleId) {
+            const baseRows = getFilteredRows();
+            const { latCol, lngCol } = detectGeoColumns();
+            if (!latCol || !lngCol) { if (rootViewId) hideView(rootViewId); return; }
+
+            const mapRows = baseRows.filter(r => isNumericValue(r[latCol]) && isNumericValue(r[lngCol]));
+            if (!mapRows.length) { if (rootViewId) hideView(rootViewId); return; }
+
+            exportDataStore[rootViewId || mapId] = mapRows;
+            setCardTitle(titleId, `Map of Records by Location`);
+            setStatus(statusId, `Using ${prettify(latCol)} / ${prettify(lngCol)}`);
+            setSummary(mapId.replace('_fullscreen','') === 'geoMap' ? 'mapSummary' : 'mapSummary_fullscreen', buildMapSummary(mapRows, latCol, lngCol));
+
+            let mapRef = mapId.endsWith('_fullscreen') ? window.geoMapRefFullscreen : geoMapRef;
+            let markersLayer = mapId.endsWith('_fullscreen') ? window.geoMapMarkersLayerFullscreen : geoMapMarkersLayer;
+
+            if (!mapRef) {
+                mapRef = L.map(mapId);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(mapRef);
+                if (mapId.endsWith('_fullscreen')) window.geoMapRefFullscreen = mapRef; else geoMapRef = mapRef;
+            }
+
+            if (markersLayer) mapRef.removeLayer(markersLayer);
+            markersLayer = L.layerGroup().addTo(mapRef);
+            if (mapId.endsWith('_fullscreen')) window.geoMapMarkersLayerFullscreen = markersLayer; else geoMapMarkersLayer = markersLayer;
+
+            const bounds = [];
+            const titleCol = getColumnByCandidates(['name', 'title', 'label', 'location']) || columns[0];
+
+            mapRows.forEach(r => {
+                const lat = Number(r[latCol]), lng = Number(r[lngCol]);
+                L.marker([lat, lng]).addTo(markersLayer).bindPopup(`<div><strong>${r[titleCol] ?? 'Point'}</strong></div>${getPopupHtml(r)}`);
+                bounds.push([lat, lng]);
+            });
+
+            if (bounds.length === 1) mapRef.setView(bounds[0], 10); else mapRef.fitBounds(bounds, { padding: [20, 20] });
+            setTimeout(() => mapRef.invalidateSize(), 200);
+        }
+
+        function renderClusterMapTo(mapId, statusId, rootViewId, titleId) {
+            const baseRows = getFilteredRows();
+            const { latCol, lngCol } = detectGeoColumns();
+            if (!latCol || !lngCol) { if (rootViewId) hideView(rootViewId); return; }
+
+            const mapRows = baseRows.filter(r => isNumericValue(r[latCol]) && isNumericValue(r[lngCol]));
+            if (!mapRows.length) { if (rootViewId) hideView(rootViewId); return; }
+
+            exportDataStore[rootViewId || mapId] = mapRows;
+            setCardTitle(titleId, `Cluster Map of Records`);
+            setStatus(statusId, `Using ${prettify(latCol)} / ${prettify(lngCol)}${window.L && L.markerClusterGroup ? ' with clustering' : ' (cluster plugin not found, fallback markers)'}`);
+            setSummary(mapId.replace('_fullscreen','') === 'clusterMap' ? 'clusterMapSummary' : 'clusterMapSummary_fullscreen', buildMapSummary(mapRows, latCol, lngCol));
+
+            let mapRef = mapId.endsWith('_fullscreen') ? window.clusterMapRefFullscreen : clusterMapRef;
+            let markersLayer = mapId.endsWith('_fullscreen') ? window.clusterMapMarkersLayerFullscreen : clusterMapMarkersLayer;
+
+            if (!mapRef) {
+                mapRef = L.map(mapId);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(mapRef);
+                if (mapId.endsWith('_fullscreen')) window.clusterMapRefFullscreen = mapRef; else clusterMapRef = mapRef;
+            }
+
+            if (markersLayer) mapRef.removeLayer(markersLayer);
+
+            markersLayer = (window.L && L.markerClusterGroup) ? L.markerClusterGroup() : L.layerGroup();
+            markersLayer.addTo(mapRef);
+
+            if (mapId.endsWith('_fullscreen')) window.clusterMapMarkersLayerFullscreen = markersLayer; else clusterMapMarkersLayer = markersLayer;
+
+            const bounds = [];
+            const titleCol = getColumnByCandidates(['name', 'title', 'label', 'location']) || columns[0];
+
+            mapRows.forEach(r => {
+                const lat = Number(r[latCol]), lng = Number(r[lngCol]);
+                markersLayer.addLayer(L.marker([lat, lng]).bindPopup(`<div><strong>${r[titleCol] ?? 'Point'}</strong></div>${getPopupHtml(r)}`));
+                bounds.push([lat, lng]);
+            });
+
+            if (bounds.length === 1) mapRef.setView(bounds[0], 10); else mapRef.fitBounds(bounds, { padding: [20, 20] });
+            setTimeout(() => mapRef.invalidateSize(), 200);
+        }
+
+        function getFeatureRegionName(feature) {
+            const p = feature?.properties || {};
+            return String(p.name || p.NAME || p.region || p.district || p.area || '').trim();
+        }
+
+        function renderChoroplethTo(mapId, statusId, rootViewId, titleId) {
+            const data = buildChoroplethData();
+            if (!data) { if (rootViewId) hideView(rootViewId); return; }
+
+            exportDataStore[rootViewId || mapId] = data.rows;
+            setCardTitle(titleId, data.title);
+            setStatus(statusId, `Matched against GeoJSON regions using ${prettify(data.regionCol)}`);
+            setSummary(mapId.replace('_fullscreen','') === 'choroplethMap' ? 'choroplethSummary' : 'choroplethSummary_fullscreen', buildChoroplethSummary(data));
+
+            let mapRef = mapId.endsWith('_fullscreen') ? window.choroplethMapRefFullscreen : choroplethMapRef;
+            let layerRef = mapId.endsWith('_fullscreen') ? window.choroplethLayerFullscreen : choroplethLayer;
+
+            if (!mapRef) {
+                mapRef = L.map(mapId);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(mapRef);
+                if (mapId.endsWith('_fullscreen')) window.choroplethMapRefFullscreen = mapRef; else choroplethMapRef = mapRef;
+            }
+
+            if (layerRef) mapRef.removeLayer(layerRef);
+
+            const max = data.max || 1;
+            function getFill(v) {
+                const ratio = max === 0 ? 0 : v / max;
+                if (ratio > 0.85) return '#084594';
+                if (ratio > 0.65) return '#2171b5';
+                if (ratio > 0.45) return '#4292c6';
+                if (ratio > 0.25) return '#6baed6';
+                if (ratio > 0.10) return '#9ecae1';
+                return '#deebf7';
+            }
+
+            layerRef = L.geoJSON(data.geojson, {
+                style: function (feature) {
+                    const region = getFeatureRegionName(feature);
+                    const value = data.grouped[region] || 0;
+                    return {
+                        color: '#6c757d',
+                        weight: 1,
+                        fillColor: getFill(value),
+                        fillOpacity: 0.8
+                    };
+                },
+                onEachFeature: function (feature, layer) {
+                    const region = getFeatureRegionName(feature);
+                    const value = data.grouped[region] || 0;
+                    layer.bindPopup(`<div><strong>${region || 'Region'}</strong></div><div><strong>Value:</strong> ${value}</div>`);
+                }
+            }).addTo(mapRef);
+
+            if (mapId.endsWith('_fullscreen')) window.choroplethLayerFullscreen = layerRef; else choroplethLayer = layerRef;
+
+            const bounds = layerRef.getBounds();
+            if (bounds.isValid()) mapRef.fitBounds(bounds, { padding: [20, 20] });
+            setTimeout(() => mapRef.invalidateSize(), 200);
+        }
+
+        function renderRelationsTo(containerId, statusId, rootViewId, titleId) {
+            const relationRows = getFilteredRows();
+            const rel = detectRelationshipColumns();
+            if (!rel.sourceCol || !rel.targetCol) { if (rootViewId) hideView(rootViewId); return; }
+
+            const nodeMap = new Map();
+            const edges = [];
+
+            relationRows.forEach(r => {
+                const from = r[rel.sourceCol];
+                const to = r[rel.targetCol];
+                if (!from || !to) return;
+
+                if (!nodeMap.has(String(from))) nodeMap.set(String(from), { id: String(from), label: String(from) });
+                if (!nodeMap.has(String(to))) nodeMap.set(String(to), { id: String(to), label: String(to) });
+
+                edges.push({
+                    from: String(from),
+                    to: String(to),
+                    label: rel.labelCol && r[rel.labelCol] ? String(r[rel.labelCol]) : ''
+                });
+            });
+
+            if (!edges.length) { if (rootViewId) hideView(rootViewId); return; }
+
+            exportDataStore[rootViewId || containerId] = edges;
+            setCardTitle(titleId, `Relationship Map of ${prettify(rel.sourceCol)} and ${prettify(rel.targetCol)}`);
+            setStatus(statusId, `Using ${prettify(rel.sourceCol)} -> ${prettify(rel.targetCol)}`);
+            setSummary(containerId.replace('_fullscreen','') === 'networkMap' ? 'networkSummary' : 'networkSummary_fullscreen', buildRelationSummary(edges, rel.sourceCol, rel.targetCol));
+
+            const network = new vis.Network(
+                document.getElementById(containerId),
+                { nodes: new vis.DataSet(Array.from(nodeMap.values())), edges: new vis.DataSet(edges) },
+                { autoResize: true, interaction: { hover: true }, physics: { stabilization: true }, edges: { arrows: { to: { enabled: true } }, smooth: true } }
+            );
+
+            if (containerId.endsWith('_fullscreen')) {
+                if (window.networkRefFullscreen) window.networkRefFullscreen.destroy();
+                window.networkRefFullscreen = network;
+            } else {
+                if (networkRef) networkRef.destroy();
+                networkRef = network;
+            }
+        }
+
+        function renderSankeyTo(containerId, statusId, rootViewId, titleId) {
+            const data = buildSankeyData();
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            if (!data || !window.d3 || !d3.sankey) {
+                if (rootViewId) hideView(rootViewId);
+                return;
+            }
+
+            exportDataStore[rootViewId || containerId] = data.rows;
+            setCardTitle(titleId, data.title);
+            setStatus(statusId, `Flow diagram from detected source/target fields`);
+            setSummary(containerId.replace('_fullscreen','') === 'sankeyMap' ? 'sankeySummary' : 'sankeySummary_fullscreen', buildSankeySummary(data));
+
+            container.innerHTML = '';
+            const width = container.clientWidth || 800;
+            const height = container.clientHeight || 360;
+
+            const svg = d3.select(container)
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+
+            const sankey = d3.sankey()
+                .nodeWidth(18)
+                .nodePadding(14)
+                .extent([[1, 1], [width - 1, height - 6]]);
+
+            const graph = sankey({
+                nodes: data.nodes.map(d => Object.assign({}, d)),
+                links: data.links.map(d => Object.assign({}, d))
+            });
+
+            svg.append('g')
+                .selectAll('path')
+                .data(graph.links)
+                .join('path')
+                .attr('class', 'sankey-link')
+                .attr('d', d3.sankeyLinkHorizontal())
+                .attr('stroke', '#0d6efd')
+                .attr('stroke-width', d => Math.max(1, d.width))
+                .append('title')
+                .text(d => `${d.source.name} → ${d.target.name}: ${d.value}`);
+
+            const node = svg.append('g')
+                .selectAll('g')
+                .data(graph.nodes)
+                .join('g')
+                .attr('class', 'sankey-node');
+
+            node.append('rect')
+                .attr('x', d => d.x0)
+                .attr('y', d => d.y0)
+                .attr('height', d => Math.max(1, d.y1 - d.y0))
+                .attr('width', d => d.x1 - d.x0)
+                .attr('fill', '#6baed6')
+                .append('title')
+                .text(d => `${d.name}: ${d.value}`);
+
+            node.append('text')
+                .attr('class', 'sankey-label')
+                .attr('x', d => d.x0 < width / 2 ? d.x1 + 6 : d.x0 - 6)
+                .attr('y', d => (d.y1 + d.y0) / 2)
+                .attr('dy', '0.35em')
+                .attr('text-anchor', d => d.x0 < width / 2 ? 'start' : 'end')
+                .text(d => d.name);
+        }
+
+        function renderBarChart() { showView('view-bar'); renderBarChartTo('barChart', 'barChartStatus', 'bar', 'view-bar', 'view-bar-title'); }
+        function renderHorizontalBarChart() { showView('view-horizontal-bar'); renderHorizontalBarChartTo('horizontalBarChart', 'horizontalBarChartStatus', 'horizontalBar', 'view-horizontal-bar', 'view-horizontal-bar-title'); }
+        function renderGroupedBarChart() { showView('view-grouped-bar'); renderGroupedBarChartTo('groupedBarChart', 'groupedBarChartStatus', 'groupedBar', 'view-grouped-bar', 'view-grouped-bar-title'); }
+        function renderStackedBarChart() { showView('view-stacked-bar'); renderStackedBarChartTo('stackedBarChart', 'stackedBarChartStatus', 'stackedBar', 'view-stacked-bar', 'view-stacked-bar-title'); }
+        function renderHeatmap() { showView('view-heatmap'); renderHeatmapTo('heatmapContainer', 'heatmapStatus', 'view-heatmap', 'view-heatmap-title'); }
+        function renderLineChart() { showView('view-line'); renderLineChartTo('lineChart', 'lineChartStatus', 'line', 'view-line', 'view-line-title'); }
+        function renderAreaChart() { showView('view-area'); renderAreaChartTo('areaChart', 'areaChartStatus', 'area', 'view-area', 'view-area-title'); }
+        function renderMultiLineChart() { showView('view-multiline'); renderMultiLineChartTo('multiLineChart', 'multiLineChartStatus', 'multiline', 'view-multiline', 'view-multiline-title'); }
+        function renderStackedAreaChart() { showView('view-stacked-area'); renderStackedAreaChartTo('stackedAreaChart', 'stackedAreaChartStatus', 'stackedarea', 'view-stacked-area', 'view-stacked-area-title'); }
+        function renderSplineChart() { showView('view-spline'); renderSplineChartTo('splineChart', 'splineChartStatus', 'spline', 'view-spline', 'view-spline-title'); }
+        function renderComboChart() { showView('view-combo'); renderComboChartTo('comboChart', 'comboChartStatus', 'combo', 'view-combo', 'view-combo-title'); }
+        function renderHistogram() { showView('view-histogram'); renderHistogramTo('histogramChart', 'histogramChartStatus', 'histogram', 'view-histogram', 'view-histogram-title'); }
+        function renderBoxPlot() { showView('view-boxplot'); renderBoxPlotTo('boxPlotChart', 'boxPlotChartStatus', 'boxplot', 'view-boxplot', 'view-boxplot-title'); }
+        function renderForecast() { showView('view-forecast'); renderForecastTo('forecastChart', 'forecastChartStatus', 'forecast', 'view-forecast', 'view-forecast-title'); }
+        function renderPieChart() { showView('view-pie'); renderPieChartTo('pieChart', 'pieChartStatus', 'pie', 'view-pie', 'view-pie-title'); }
+        function renderDoughnutChart() { showView('view-doughnut'); renderDoughnutChartTo('doughnutChart', 'doughnutChartStatus', 'doughnut', 'view-doughnut', 'view-doughnut-title'); }
+        function renderRadarChart() { showView('view-radar'); renderRadarChartTo('radarChart', 'radarChartStatus', 'radar', 'view-radar', 'view-radar-title'); }
+        function renderPolarChart() { showView('view-polar'); renderPolarChartTo('polarAreaChart', 'polarAreaChartStatus', 'polar', 'view-polar', 'view-polar-title'); }
+        function renderScatterChart() { showView('view-scatter'); renderScatterChartTo('scatterChart', 'scatterChartStatus', 'scatter', 'view-scatter', 'view-scatter-title'); }
+        function renderBubbleChart() { showView('view-bubble'); renderBubbleChartTo('bubbleChart', 'bubbleChartStatus', 'bubble', 'view-bubble', 'view-bubble-title'); }
+        function renderGeoMap() { showView('view-map'); renderGeoMapTo('geoMap', 'mapStatus', 'view-map', 'view-map-title'); }
+        function renderClusterMap() { showView('view-cluster-map'); renderClusterMapTo('clusterMap', 'clusterMapStatus', 'view-cluster-map', 'view-cluster-map-title'); }
+        function renderChoropleth() { showView('view-choropleth'); renderChoroplethTo('choroplethMap', 'choroplethStatus', 'view-choropleth', 'view-choropleth-title'); }
+        function renderRelations() { showView('view-relations'); renderRelationsTo('networkMap', 'networkStatus', 'view-relations', 'view-relations-title'); }
+        function renderSankey() { showView('view-sankey'); renderSankeyTo('sankeyMap', 'sankeyStatus', 'view-sankey', 'view-sankey-title'); }
+
+        function renderSummary() {
+            const numericCols = getNumericColumns();
+            const dateCols = getDateColumns();
+            const geo = detectGeoColumns();
+            const rel = detectRelationshipColumns();
+
+            document.getElementById('summaryMetrics').innerHTML = `
+                <span class="metric-pill">Rows: <strong>${rows.length}</strong></span>
+                <span class="metric-pill">Visible Rows: <strong>${getFilteredRows().length}</strong></span>
+                <span class="metric-pill">Columns: <strong>${columns.length}</strong></span>
+                <span class="metric-pill">Group By: <strong>${prettify(selectedGroupBy)}</strong></span>
+                <span class="metric-pill">Value Column: <strong>${selectedValueColumn ? prettify(selectedValueColumn) : 'Auto'}</strong></span>
+                <span class="metric-pill">Date Column: <strong>${selectedDateColumn ? prettify(selectedDateColumn) : 'Auto'}</strong></span>
+                <span class="metric-pill">Series By: <strong>${selectedSeriesBy ? prettify(selectedSeriesBy) : 'Auto'}</strong></span>
+                <span class="metric-pill">Slicer 1: <strong>${selectedSlicerValues.length ? selectedSlicerValues.length + ' selected' : 'None'}</strong></span>
+                <span class="metric-pill">Slicer 2 Field: <strong>${selectedSlicer2Field ? prettify(selectedSlicer2Field) : 'None'}</strong></span>
+                <span class="metric-pill">Slicer 2 Values: <strong>${selectedSlicer2Values.length ? selectedSlicer2Values.length + ' selected' : 'None'}</strong></span>
+                <span class="metric-pill">Aggregation: <strong>${aggregationMode}</strong></span>
+                <span class="metric-pill">Top N: <strong>${topN === 0 ? 'All' : topN}</strong></span>
+                <span class="metric-pill">Sort: <strong>${sortDescending ? 'Descending' : 'Ascending'}</strong></span>
+                <span class="metric-pill">Numeric columns: <strong>${numericCols.length}</strong></span>
+                <span class="metric-pill">Date columns: <strong>${dateCols.length}</strong></span>
+                <span class="metric-pill">Geo map: <strong>${geo.latCol && geo.lngCol ? 'Yes' : 'No'}</strong></span>
+                <span class="metric-pill">Relations: <strong>${rel.sourceCol && rel.targetCol ? 'Yes' : 'No'}</strong></span>
+                <span class="metric-pill">Choropleth GeoJSON: <strong>${window.dynamicChoroplethGeoJson ? 'Loaded' : 'Not loaded'}</strong></span>
+            `;
+        }
+
+        function renderAllVisuals() {
+            renderSummary();
+            renderBarChart();
+            renderHorizontalBarChart();
+            renderGroupedBarChart();
+            renderStackedBarChart();
+            renderHeatmap();
+            renderLineChart();
+            renderAreaChart();
+            renderMultiLineChart();
+            renderStackedAreaChart();
+            renderSplineChart();
+            renderComboChart();
+            renderHistogram();
+            renderBoxPlot();
+            renderForecast();
+            renderPieChart();
+            renderDoughnutChart();
+            renderRadarChart();
+            renderPolarChart();
+            renderScatterChart();
+            renderBubbleChart();
+            renderGeoMap();
+            renderClusterMap();
+            renderChoropleth();
+            renderRelations();
+            renderSankey();
+        }
+
+        function rerenderVisuals() {
+            renderAllVisuals();
+            applyFilter(document.querySelector('.filter-btn.btn-primary')?.dataset.filter || 'all');
+        }
+
+        function applyFilter(type) {
+            document.querySelectorAll('.visual-item').forEach(el => {
+                if (type === 'all') el.classList.remove('hidden-by-filter');
+                else if (el.dataset.type === type) el.classList.remove('hidden-by-filter');
+                else el.classList.add('hidden-by-filter');
+            });
+
+            setTimeout(() => {
+                if (geoMapRef) geoMapRef.invalidateSize();
+                if (clusterMapRef) clusterMapRef.invalidateSize();
+                if (choroplethMapRef) choroplethMapRef.invalidateSize();
+                if (networkRef) networkRef.fit();
+                Object.values(chartRefs).forEach(ch => { if (ch) ch.resize(); });
+            }, 250);
+        }
+
+        function wireFilters() {
+            $(document).off('click.visuals', '.filter-btn').on('click.visuals', '.filter-btn', function () {
+                const type = $(this).data('filter');
+                $('.filter-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+                applyFilter(type);
+            });
+        }
+
+        function wireAggregationToggle() {
+            $(document).off('click.visuals', '.aggregation-btn').on('click.visuals', '.aggregation-btn', function () {
+                aggregationMode = $(this).data('aggregation');
+                $('.aggregation-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+                rerenderVisuals();
+            });
+        }
+
+        function downloadBlob(content, fileName, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportRowsAsCsv(rows, fileName) {
+            if (!rows || !rows.length) { downloadBlob('', fileName, 'text/csv;charset=utf-8;'); return; }
+            const headers = Object.keys(rows[0]);
+            const escapeCsv = (v) => `"${(v ?? '').toString().replace(/"/g, '""')}"`;
+            const csv = [headers.map(escapeCsv).join(','), ...rows.map(r => headers.map(h => escapeCsv(r[h])).join(','))].join('\n');
+            downloadBlob(csv, fileName, 'text/csv;charset=utf-8;');
+        }
+
+        function exportRowsAsJson(rows, fileName) {
+            downloadBlob(JSON.stringify(rows || [], null, 2), fileName, 'application/json;charset=utf-8;');
+        }
+
+        function exportCanvasImage(canvas, type, fileName) {
+            if (!canvas) return;
+            const mime = type === 'jpg' ? 'image/jpeg' : 'image/png';
+            const dataUrl = canvas.toDataURL(mime, 1.0);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = fileName;
+            a.click();
+        }
+
+        function exportCanvasSvg(canvas, fileName) {
+            if (!canvas) return;
+            const pngData = canvas.toDataURL('image/png');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><image href="${pngData}" width="${canvas.width}" height="${canvas.height}" /></svg>`;
+            downloadBlob(svg, fileName, 'image/svg+xml;charset=utf-8;');
+        }
+
+        function exportCanvasPdf(canvas, fileName) {
+            if (!canvas) return;
+            const img = canvas.toDataURL('image/png');
+            const html = `<html><head><title>${fileName}</title></head><body style="margin:0;text-align:center;"><img src="${img}" style="max-width:100%;height:auto;" /><script>window.print();<\/script></body></html>`;
+            const w = window.open('', '_blank');
+            w.document.write(html);
+            w.document.close();
+        }
+
+        function svgToDataUrl(svgText) {
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+        }
+
+        function exportDomAsImage(targetId, type, fileName) {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+
+            const rect = el.getBoundingClientRect();
+            const cloned = el.cloneNode(true);
+            cloned.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+
+            const wrapper = document.createElement('div');
+            wrapper.appendChild(cloned);
+            const html = wrapper.innerHTML;
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(rect.width)}" height="${Math.ceil(rect.height)}"><foreignObject width="100%" height="100%">${html}</foreignObject></svg>`;
+
+            const img = new Image();
+            img.onload = function () {
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.ceil(rect.width);
+                canvas.height = Math.ceil(rect.height);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+
+                if (type === 'svg') downloadBlob(svg, fileName, 'image/svg+xml;charset=utf-8;');
+                else if (type === 'pdf') exportCanvasPdf(canvas, fileName);
+                else exportCanvasImage(canvas, type, fileName);
+            };
+            img.src = svgToDataUrl(svg);
+        }
+
+        function wireExports() {
+            $(document).off('click.visuals', '.export-btn').on('click.visuals', '.export-btn', function () {
+                const format = $(this).data('export');
+                const target = $(this).data('target');
+                const view = $(this).data('view');
+
+                if (format === 'csv') { exportRowsAsCsv(exportDataStore[view] || [], `${view}.csv`); return; }
+                if (format === 'json') { exportRowsAsJson(exportDataStore[view] || [], `${view}.json`); return; }
+
+                const targetEl = document.getElementById(target);
+                if (!targetEl) return;
+
+                if (targetEl.tagName && targetEl.tagName.toLowerCase() === 'canvas') {
+                    if (format === 'svg') exportCanvasSvg(targetEl, `${target}.${format}`);
+                    else if (format === 'pdf') exportCanvasPdf(targetEl, `${target}.pdf`);
+                    else exportCanvasImage(targetEl, format, `${target}.${format}`);
+                } else {
+                    exportDomAsImage(target, format, `${target}.${format === 'pdf' ? 'pdf' : format}`);
+                }
+            });
+        }
+
+        function destroyFullscreenCharts() {
+            [
+                'barChart_fullscreen','horizontalBarChart_fullscreen','groupedBarChart_fullscreen','stackedBarChart_fullscreen',
+                'lineChart_fullscreen','areaChart_fullscreen','multiLineChart_fullscreen','stackedAreaChart_fullscreen',
+                'splineChart_fullscreen','comboChart_fullscreen','histogramChart_fullscreen','boxPlotChart_fullscreen',
+                'forecastChart_fullscreen','pieChart_fullscreen','doughnutChart_fullscreen','radarChart_fullscreen',
+                'polarAreaChart_fullscreen','scatterChart_fullscreen','bubbleChart_fullscreen'
+            ].forEach(destroyChartByCanvas);
+
+            Object.keys(chartRefs).forEach(key => {
+                if (key.endsWith('_fullscreen') && chartRefs[key]) {
+                    try { chartRefs[key].destroy(); } catch (e) {}
+                    chartRefs[key] = null;
+                }
+            });
+
+            if (window.geoMapRefFullscreen) { window.geoMapRefFullscreen.remove(); window.geoMapRefFullscreen = null; }
+            if (window.clusterMapRefFullscreen) { window.clusterMapRefFullscreen.remove(); window.clusterMapRefFullscreen = null; }
+            if (window.choroplethMapRefFullscreen) { window.choroplethMapRefFullscreen.remove(); window.choroplethMapRefFullscreen = null; }
+            if (window.networkRefFullscreen) { window.networkRefFullscreen.destroy(); window.networkRefFullscreen = null; }
+        }
+
+        function renderFullscreenVisual(panelId) {
+            destroyFullscreenCharts();
+
+            switch (panelId) {
+                case 'view-bar': renderBarChartTo('barChart_fullscreen', 'barChartStatus_fullscreen', 'bar_fullscreen', null, 'view-bar-title_fullscreen'); break;
+                case 'view-horizontal-bar': renderHorizontalBarChartTo('horizontalBarChart_fullscreen', 'horizontalBarChartStatus_fullscreen', 'horizontalBar_fullscreen', null, 'view-horizontal-bar-title_fullscreen'); break;
+                case 'view-grouped-bar': renderGroupedBarChartTo('groupedBarChart_fullscreen', 'groupedBarChartStatus_fullscreen', 'groupedBar_fullscreen', null, 'view-grouped-bar-title_fullscreen'); break;
+                case 'view-stacked-bar': renderStackedBarChartTo('stackedBarChart_fullscreen', 'stackedBarChartStatus_fullscreen', 'stackedBar_fullscreen', null, 'view-stacked-bar-title_fullscreen'); break;
+                case 'view-heatmap': renderHeatmapTo('heatmapContainer_fullscreen', 'heatmapStatus_fullscreen', null, 'view-heatmap-title_fullscreen'); break;
+                case 'view-line': renderLineChartTo('lineChart_fullscreen', 'lineChartStatus_fullscreen', 'line_fullscreen', null, 'view-line-title_fullscreen'); break;
+                case 'view-area': renderAreaChartTo('areaChart_fullscreen', 'areaChartStatus_fullscreen', 'area_fullscreen', null, 'view-area-title_fullscreen'); break;
+                case 'view-multiline': renderMultiLineChartTo('multiLineChart_fullscreen', 'multiLineChartStatus_fullscreen', 'multiline_fullscreen', null, 'view-multiline-title_fullscreen'); break;
+                case 'view-stacked-area': renderStackedAreaChartTo('stackedAreaChart_fullscreen', 'stackedAreaChartStatus_fullscreen', 'stackedarea_fullscreen', null, 'view-stacked-area-title_fullscreen'); break;
+                case 'view-spline': renderSplineChartTo('splineChart_fullscreen', 'splineChartStatus_fullscreen', 'spline_fullscreen', null, 'view-spline-title_fullscreen'); break;
+                case 'view-combo': renderComboChartTo('comboChart_fullscreen', 'comboChartStatus_fullscreen', 'combo_fullscreen', null, 'view-combo-title_fullscreen'); break;
+                case 'view-histogram': renderHistogramTo('histogramChart_fullscreen', 'histogramChartStatus_fullscreen', 'histogram_fullscreen', null, 'view-histogram-title_fullscreen'); break;
+                case 'view-boxplot': renderBoxPlotTo('boxPlotChart_fullscreen', 'boxPlotChartStatus_fullscreen', 'boxplot_fullscreen', null, 'view-boxplot-title_fullscreen'); break;
+                case 'view-forecast': renderForecastTo('forecastChart_fullscreen', 'forecastChartStatus_fullscreen', 'forecast_fullscreen', null, 'view-forecast-title_fullscreen'); break;
+                case 'view-pie': renderPieChartTo('pieChart_fullscreen', 'pieChartStatus_fullscreen', 'pie_fullscreen', null, 'view-pie-title_fullscreen'); break;
+                case 'view-doughnut': renderDoughnutChartTo('doughnutChart_fullscreen', 'doughnutChartStatus_fullscreen', 'doughnut_fullscreen', null, 'view-doughnut-title_fullscreen'); break;
+                case 'view-radar': renderRadarChartTo('radarChart_fullscreen', 'radarChartStatus_fullscreen', 'radar_fullscreen', null, 'view-radar-title_fullscreen'); break;
+                case 'view-polar': renderPolarChartTo('polarAreaChart_fullscreen', 'polarAreaChartStatus_fullscreen', 'polar_fullscreen', null, 'view-polar-title_fullscreen'); break;
+                case 'view-scatter': renderScatterChartTo('scatterChart_fullscreen', 'scatterChartStatus_fullscreen', 'scatter_fullscreen', null, 'view-scatter-title_fullscreen'); break;
+                case 'view-bubble': renderBubbleChartTo('bubbleChart_fullscreen', 'bubbleChartStatus_fullscreen', 'bubble_fullscreen', null, 'view-bubble-title_fullscreen'); break;
+                case 'view-map': renderGeoMapTo('geoMap_fullscreen', 'mapStatus_fullscreen', null, 'view-map-title_fullscreen'); break;
+                case 'view-cluster-map': renderClusterMapTo('clusterMap_fullscreen', 'clusterMapStatus_fullscreen', null, 'view-cluster-map-title_fullscreen'); break;
+                case 'view-choropleth': renderChoroplethTo('choroplethMap_fullscreen', 'choroplethStatus_fullscreen', null, 'view-choropleth-title_fullscreen'); break;
+                case 'view-relations': renderRelationsTo('networkMap_fullscreen', 'networkStatus_fullscreen', null, 'view-relations-title_fullscreen'); break;
+                case 'view-sankey': renderSankeyTo('sankeyMap_fullscreen', 'sankeyStatus_fullscreen', null, 'view-sankey-title_fullscreen'); break;
+            }
+        }
+
+        function wireFullscreen() {
+            $(document).off('click.visuals', '.fullscreen-toggle').on('click.visuals', '.fullscreen-toggle', function () {
+                const panel = $(this).closest('.visual-item')[0];
+                if (!panel) return;
+
+                const panelId = panel.id;
+                const titleText = $(panel).find('.visual-card-title').first().text() || 'Fullscreen View';
+                const container = document.getElementById('visualFullscreenContainer');
+                const title = document.getElementById('visualFullscreenModalTitle');
+
+                title.textContent = titleText;
+                container.innerHTML = '';
+
+                const clone = panel.cloneNode(true);
+                clone.classList.remove('col-md-6');
+                clone.classList.add('fullscreen-host');
+
+                const fsBtn = clone.querySelector('.fullscreen-toggle');
+                if (fsBtn) fsBtn.remove();
+
+                clone.querySelectorAll('[id]').forEach(el => { el.id = el.id + '_fullscreen'; });
+                container.appendChild(clone);
+
+                const modalEl = document.getElementById('visualFullscreenModal');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+
+                modalEl.addEventListener('shown.bs.modal', function onShown() {
+                    modalEl.removeEventListener('shown.bs.modal', onShown);
+                    renderFullscreenVisual(panelId);
+                }, { once: true });
+
+                modalEl.addEventListener('hidden.bs.modal', function onHidden() {
+                    modalEl.removeEventListener('hidden.bs.modal', onHidden);
+                    destroyFullscreenCharts();
+                    container.innerHTML = '';
+                }, { once: true });
+            });
+        }
+
+        function init() {
+            baseCanvasIds.forEach(destroyChartByCanvas);
+
+            wireDropdowns();
+            wireFilters();
+            wireAggregationToggle();
+            wireFullscreen();
+            wireExports();
+
+            populateDropdowns();
+            populateSeriesByDropdown();
+            populateSlicerValues();
+            populateSlicer2FieldDropdown();
+            populateSlicer2Values();
+
+            renderAllVisuals();
+            applyFilter('all');
+        }
+
+        init();
+    })();
+</script>

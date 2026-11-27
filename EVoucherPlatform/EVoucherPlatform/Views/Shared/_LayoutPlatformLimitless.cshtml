@@ -1,0 +1,3130 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using System.Data;
+@using ThePlatformCore.ViewModel;
+
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+
+    Dictionary<string, object> sessions = new Dictionary<string, object>();
+    if (HttpContextAccessor.HttpContext.Session != null)
+    {
+        foreach (var s in HttpContextAccessor.HttpContext.Session.Keys)
+        {
+            sessions.Add(s, HttpContextAccessor.HttpContext.Session.GetString(s));
+        }
+    }
+    if (!sessions.ContainsKey("ConnectionString"))
+    {
+        HttpContextAccessor.HttpContext.Response.Redirect("/identity/Account/SelectApp");
+    }
+
+
+
+    var db = new BSAB_RegulatGen.BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
+    var system = db.system_setting.FirstOrDefault();
+    var portal_module = db.modules.Where(f => f.module_types.module_type_name == "Form Module" && f.is_active && f.is_show).ToList();
+
+    var settings = BSAB_RegulatGen.Helper.GetQueryDataTable("select * from system_setting WHERE id = 1", BSAB_RegulatGen.Helper.GetDataSessionConnectionString(sessions));
+    DataRow setting = null;
+    if (settings != null)
+    {
+        if (settings.Rows != null)
+        {
+            var s = settings.Rows;
+            setting = s[0];
+        }
+        else
+        {
+            HttpContextAccessor.HttpContext.Response.Redirect("/identity/Account/SelectApp");
+        }
+    }
+    else
+    {
+        HttpContextAccessor.HttpContext.Response.Redirect("/identity/Account/SelectApp");
+    }
+
+    BSAB_RegulatGen.user appUser = new BSAB_RegulatGen.user();
+    var profiles = new List<Profile>();
+    Profile selectedProfile = null;
+
+    if (ViewData["ReturnUrl"] == null)
+    {
+        ViewData["ReturnUrl"] = "/";
+    }
+    if (SignInManager.IsSignedIn(User))
+    {
+        if (User.Identity != null)
+        {
+            try
+            {
+                appUser = db.users.Single(f => f.username == User.Identity.Name);
+
+
+                foreach (var p in db.user_profiles.Where(f => f.user == appUser.id))
+                {
+                    var profile = new Profile();
+                    profile.UserProfile = p;
+                    profile.User = appUser;
+                    profile.Entity = db.entities.Single(f => f.id == p.entity);
+                    profiles.Add(profile);
+                }
+
+                if (profiles.Count > 0)
+                {
+                    if (profiles.Count == 1)
+                    {
+                        selectedProfile = profiles[0];
+                    }
+                    else
+                    {
+                        if (HttpContextAccessor.HttpContext.Session.GetString("CURRENT_USER_PROFILE_ID") != null)
+                        {
+                            var profileID = Convert.ToInt32(HttpContextAccessor.HttpContext.Session.GetString("CURRENT_USER_PROFILE_ID"));
+                            foreach (var p in profiles)
+                            {
+                                if (p.UserProfile.id == profileID)
+                                {
+                                    selectedProfile = p;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            selectedProfile = profiles[0];
+                            HttpContextAccessor.HttpContext.Session.SetString("CURRENT_USER_PROFILE_ID", selectedProfile.UserProfile.id.ToString());
+                        }
+                    }
+                }
+
+
+            }
+            catch (Exception e)
+            {
+            }
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <title>@ViewData["Title"] - @BSAB_RegulatGen.Helper.getSystemSetting("application_name", sessions)</title>
+
+    <link href="~/assets/fonts/inter/inter.css" rel="stylesheet" type="text/css">
+    <link href="~/assets/icons/phosphor/styles.min.css" rel="stylesheet" type="text/css">
+    <link href="~/assets/icons/icomoon/styles.min.css" rel="stylesheet" type="text/css">
+    <link href="~/assets/icons/fontawesome/styles.min.css" rel="stylesheet" type="text/css">
+    <link href="~/assets/icons/material/styles.min.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link href='http://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>
+
+    <link href="~/assets/css/ltr/all.min.full.css" id="stylesheet" rel="stylesheet" type="text/css">
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote.min.css" rel="stylesheet">
+    <script src="~/assets/jquery.min.js"></script>
+    <script src="~/assets/steps.min.js"></script>
+    <script src="~/assets/validate.min.js"></script>
+    <script src="~/assets/fileinput.min.js"></script>
+    <script src="~/assets/sortable.min.js"></script>
+    <script src="~/assets/form_wizard.js"></script>
+    <script src="~/assets/js/vendor/trees/fancytree_all.min.js"></script>
+    <script src="~/assets/js/vendor/trees/fancytree_childcounter.js"></script>
+    <script src="~/assets/js/vendor/media/glightbox.min.js"></script>
+    <script src="~/assets/js/vendor/trees/fancytree.dnd5.js"></script>
+    <script src="~/assets/js/plugins/editors/ace/ace.js"></script>
+    <script src="~/assets/js/vendor/pickers/color/spectrum.js"></script>
+    <script src="~/assets/demo/demo_configurator.js"></script>
+    <script src="~/assets/js/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/js/vendor/visualization/echarts/echarts.min.js"></script>
+    <script src="~/assets/js/vendor/maps/echarts/world.js"></script>
+    <script src="~/assets/demo/charts/pages/dashboard_6/area_gradient.js"></script>
+    <script src="~/assets/demo/charts/pages/dashboard_6/map_europe_effect.js"></script>
+    <script src="~/assets/demo/charts/pages/dashboard_6/progress_sortable.js"></script>
+    <script src="~/assets/demo/charts/pages/dashboard_6/bars_grouped.js"></script>
+    <script src="~/assets/demo/charts/pages/dashboard_6/line_label_marks.js"></script>
+    <script src="~/assets/demo/pages/gallery.js"></script>
+    <link href="https://cdn.datatables.net/2.0.1/css/dataTables.dataTables.css" rel="stylesheet">
+    <script src="https://cdn.datatables.net/2.0.1/js/dataTables.js"></script> 
+    <script src="https://cdn.jsdelivr.net/gh/xcash/bootstrap-autocomplete@v2.3.7/dist/latest/bootstrap-autocomplete.min.js"></script>
+
+
+    <!-- /theme JS files -->
+    <style type="text/css">
+        /* Custom styles for responsive table */
+        @Html.Raw("@")media (max-width: 767.98px) {
+        .table-responsive-stack thead
+
+        {
+        display: none;
+        }
+
+        .table-responsive-stack tr {
+        display: block;
+        margin-bottom: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+        padding: 0.5rem;
+        width: 100%;
+        }
+
+        .table-responsive-stack td {
+        display: block;
+        width: 100%;
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+        }
+
+        .table-responsive-stack td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        width: 50%;
+        padding-left: 0.5rem;
+        font-weight: bold;
+        text-align: left;
+        }
+
+        }
+    </style>
+    <style type="text/css">
+        .loading-widget {
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        }
+
+        .select2-container {
+        width: 100% !important
+        }
+
+        .styled-table {
+        border-collapse: collapse;
+        margin: 25px 0;
+        font-size: 0.9em;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-width: 400px;
+        width: 100%;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .styled-table thead tr {
+        background-color: #009879;
+        color: #ffffff;
+        text-align: left;
+        }
+
+        .styled-table th,
+        .styled-table td {
+        padding: 12px 15px;
+        }
+
+        .styled-table tbody tr {
+        border-bottom: 1px solid #dddddd;
+        }
+
+        .styled-table tbody tr:nth-of-type(even) {
+        background-color: #f3f3f3;
+        }
+
+        .styled-table tbody tr:hover {
+        background-color: #f1f1f1;
+        }
+
+        .styled-table tbody tr:last-of-type {
+        border-bottom: 2px solid #009879;
+        }
+    </style>
+    <script type="text/javascript">
+        function display_c() {
+        var refresh = 1000; // Refresh rate in milli seconds
+        mytime = setTimeout('display_ct()', refresh)
+        }
+        function display_ct() {
+        var x = new Date()
+        document.getElementById('ct').innerHTML = x;
+        display_c();
+        }
+        function getModal(page, id, container, modalID, return_url, autoCols, hiddens, silentSave, silentAdd, slug, colSize) {
+        $.get("/Action?actionName=getModal&page=" + page + "&data=" + id + "&modalID=" + modalID + "&return_url=" + return_url + "&hiddens=" + hiddens + "&autoCols=" + autoCols + "&silentSave=" + silentSave + "&silentAdd=" + silentAdd + "&slug=" + slug + "&colSize=" + colSize, function (data, status) {
+        $("#" + container).empty().append(data);
+        $('.date').each(function () {
+        new Datepicker(this, {
+        format: 'dd/mm/yyyy',
+        container: '.content-inner',
+        buttonClass: 'btn',
+        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+        });
+        });
+        $('.datetime').each(function () {
+        new Datepicker(this, {
+        format: 'dd/mm/yyyy HH:mm',
+        container: '.content-inner',
+        buttonClass: 'btn',
+        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+        });
+        });
+        $('.select2').each(function () {
+        $(this).select2({
+        dropdownParent: $(this).parent().parent()
+        });
+        });
+        $(".summernote").summernote();
+        $('.colorpicker').spectrum({
+        flat: false,
+        showInitial: true
+        });
+
+        const previewZoomButtonClasses = {
+        rotate: 'btn btn-light btn-icon btn-sm',
+        toggleheader: 'btn btn-light btn-icon btn-header-toggle btn-sm',
+        fullscreen: 'btn btn-light btn-icon btn-sm',
+        borderless: 'btn btn-light btn-icon btn-sm',
+        close: 'btn btn-light btn-icon btn-sm'
+        };
+
+        // Icons inside zoom modal classes
+        const previewZoomButtonIcons = {
+        prev: document.dir == 'rtl' ? '<i class="ph-arrow-right"></i>' : '<i class="ph-arrow-left"></i>',
+        next: document.dir == 'rtl' ? '<i class="ph-arrow-left"></i>' : '<i class="ph-arrow-right"></i>',
+        rotate: '<i class="ph-arrow-clockwise"></i>',
+        toggleheader: '<i class="ph-arrows-down-up"></i>',
+        fullscreen: '<i class="ph-corners-out"></i>',
+        borderless: '<i class="ph-frame-corners"></i>',
+        close: '<i class="ph-x"></i>'
+        };
+
+        // File actions
+        const fileActionSettings = {
+        zoomClass: '',
+        zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+        dragClass: 'p-2',
+        dragIcon: '<i class="ph-dots-six"></i>',
+        removeClass: '',
+        removeErrorClass: 'text-danger',
+        removeIcon: '<i class="ph-trash"></i>',
+        indicatorNew: '<i class="ph-file-plus text-success"></i>',
+        indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+        indicatorError: '<i class="ph-x text-danger"></i>',
+        indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>'
+        };
+
+
+        //
+        // Basic example
+        //
+
+        $('.file-input').fileinput({
+        browseLabel: 'Browse',
+        uploadUrl: "http://localhost", // server upload action
+        uploadAsync: true,
+        maxFileCount: 5,
+        initialPreview: [],
+        browseIcon: '<i class="ph-file-plus me-2"></i>',
+        uploadIcon: '<i class="ph-file-arrow-up me-2"></i>',
+        removeIcon: '<i class="ph-x fs-base me-2"></i>',
+        fileActionSettings: {
+        removeIcon: '<i class="ph-trash"></i>',
+        removeClass: '',
+        uploadIcon: '<i class="ph-upload-simple"></i>',
+        uploadClass: '',
+        zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+        zoomClass: '',
+        indicatorNew: '<i class="ph-file-plus text-success"></i>',
+        indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+        indicatorError: '<i class="ph-x text-danger"></i>',
+        indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>',
+        },
+        layoutTemplates: {
+        icon: '<i class="ph-check"></i>'
+        },
+        uploadClass: 'btn btn-light',
+        removeClass: 'btn btn-light',
+        initialCaption: 'No file selected',
+        previewZoomButtonClasses: previewZoomButtonClasses,
+        previewZoomButtonIcons: previewZoomButtonIcons
+        });
+        });
+        }
+        function getWorkflow(id,return_url) {
+        $("#workflow-container").empty().append("<h3 style='text-align:center;'>Loading, Please wait...</h3>");
+        $.get("/Action?actionName=get-workflow&data=" + id + "&return_url=" + return_url , function (data, status) {
+        $("#workflow-container").empty().append(data);
+        $('.date').each(function () {
+        new Datepicker(this, {
+        format: 'dd/mm/yyyy',
+        container: '.content-inner',
+        buttonClass: 'btn',
+        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+        });
+        });
+        $('.datetime').each(function () {
+        new Datepicker(this, {
+        format: 'dd/mm/yyyy HH:mm',
+        container: '.content-inner',
+        buttonClass: 'btn',
+        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+        });
+        });
+        $('.select2').each(function () {
+        $(this).select2({
+        dropdownParent: $(this).parent().parent()
+        });
+        });
+        $(".summernote").summernote();
+        $('.colorpicker').spectrum({
+        flat: false,
+        showInitial: true
+        });
+
+        const previewZoomButtonClasses = {
+        rotate: 'btn btn-light btn-icon btn-sm',
+        toggleheader: 'btn btn-light btn-icon btn-header-toggle btn-sm',
+        fullscreen: 'btn btn-light btn-icon btn-sm',
+        borderless: 'btn btn-light btn-icon btn-sm',
+        close: 'btn btn-light btn-icon btn-sm'
+        };
+
+        // Icons inside zoom modal classes
+        const previewZoomButtonIcons = {
+        prev: document.dir == 'rtl' ? '<i class="ph-arrow-right"></i>' : '<i class="ph-arrow-left"></i>',
+        next: document.dir == 'rtl' ? '<i class="ph-arrow-left"></i>' : '<i class="ph-arrow-right"></i>',
+        rotate: '<i class="ph-arrow-clockwise"></i>',
+        toggleheader: '<i class="ph-arrows-down-up"></i>',
+        fullscreen: '<i class="ph-corners-out"></i>',
+        borderless: '<i class="ph-frame-corners"></i>',
+        close: '<i class="ph-x"></i>'
+        };
+
+        // File actions
+        const fileActionSettings = {
+        zoomClass: '',
+        zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+        dragClass: 'p-2',
+        dragIcon: '<i class="ph-dots-six"></i>',
+        removeClass: '',
+        removeErrorClass: 'text-danger',
+        removeIcon: '<i class="ph-trash"></i>',
+        indicatorNew: '<i class="ph-file-plus text-success"></i>',
+        indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+        indicatorError: '<i class="ph-x text-danger"></i>',
+        indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>'
+        };
+
+
+        //
+        // Basic example
+        //
+
+        $('.file-input').fileinput({
+        browseLabel: 'Browse',
+        uploadUrl: "http://localhost", // server upload action
+        uploadAsync: true,
+        maxFileCount: 5,
+        initialPreview: [],
+        browseIcon: '<i class="ph-file-plus me-2"></i>',
+        uploadIcon: '<i class="ph-file-arrow-up me-2"></i>',
+        removeIcon: '<i class="ph-x fs-base me-2"></i>',
+        fileActionSettings: {
+        removeIcon: '<i class="ph-trash"></i>',
+        removeClass: '',
+        uploadIcon: '<i class="ph-upload-simple"></i>',
+        uploadClass: '',
+        zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+        zoomClass: '',
+        indicatorNew: '<i class="ph-file-plus text-success"></i>',
+        indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+        indicatorError: '<i class="ph-x text-danger"></i>',
+        indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>',
+        },
+        layoutTemplates: {
+        icon: '<i class="ph-check"></i>'
+        },
+        uploadClass: 'btn btn-light',
+        removeClass: 'btn btn-light',
+        initialCaption: 'No file selected',
+        previewZoomButtonClasses: previewZoomButtonClasses,
+        previewZoomButtonIcons: previewZoomButtonIcons
+        });
+        });
+        }
+        function loadViewAjax(url, container) {
+
+        var view = document.getElementById("more-records");
+        if (view != null) {
+        view.style.display = "block";
+        }
+
+
+        $("#" + container).empty().append('<div class="loading-widget"><h1>Loading, Please wait....</h1></div>');
+
+        $.get(url, function (data, status) {
+        $("#" + container).empty().append(data);
+
+        $('.select2').each(function () {
+        $(this).select2({
+        dropdownParent: $(this).parent().parent()
+        });
+        });
+        $('.date').each(function () {
+        new Datepicker(this, {
+        format: 'dd/mm/yyyy',
+        container: '.content-inner',
+        buttonClass: 'btn',
+        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+        });
+        });
+        $('.datetime').each(function () {
+        new Datepicker(this, {
+        format: 'dd/mm/yyyy HH:mm',
+        container: '.content-inner',
+        buttonClass: 'btn',
+        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+        });
+        });
+        $(".summernote").summernote();
+        $('.colorpicker').spectrum({
+        flat: false,
+        showInitial: true
+        });
+        new DataTable('.table', {
+        destroy: true
+        });
+        const previewZoomButtonClasses = {
+        rotate: 'btn btn-light btn-icon btn-sm',
+        toggleheader: 'btn btn-light btn-icon btn-header-toggle btn-sm',
+        fullscreen: 'btn btn-light btn-icon btn-sm',
+        borderless: 'btn btn-light btn-icon btn-sm',
+        close: 'btn btn-light btn-icon btn-sm'
+        };
+
+        // Icons inside zoom modal classes
+        const previewZoomButtonIcons = {
+        prev: document.dir == 'rtl' ? '<i class="ph-arrow-right"></i>' : '<i class="ph-arrow-left"></i>',
+        next: document.dir == 'rtl' ? '<i class="ph-arrow-left"></i>' : '<i class="ph-arrow-right"></i>',
+        rotate: '<i class="ph-arrow-clockwise"></i>',
+        toggleheader: '<i class="ph-arrows-down-up"></i>',
+        fullscreen: '<i class="ph-corners-out"></i>',
+        borderless: '<i class="ph-frame-corners"></i>',
+        close: '<i class="ph-x"></i>'
+        };
+
+        // File actions
+        const fileActionSettings = {
+        zoomClass: '',
+        zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+        dragClass: 'p-2',
+        dragIcon: '<i class="ph-dots-six"></i>',
+        removeClass: '',
+        removeErrorClass: 'text-danger',
+        removeIcon: '<i class="ph-trash"></i>',
+        indicatorNew: '<i class="ph-file-plus text-success"></i>',
+        indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+        indicatorError: '<i class="ph-x text-danger"></i>',
+        indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>'
+        };
+
+        // Image lightbox
+        const lightbox = GLightbox({
+            selector: '[data-bs-popup="lightbox"]',
+            loop: true,
+            svg: {
+                next: document.dir == "rtl" ? '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 477.175 477.175" xml:space="preserve"><g><path d="M145.188,238.575l215.5-215.5c5.3-5.3,5.3-13.8,0-19.1s-13.8-5.3-19.1,0l-225.1,225.1c-5.3,5.3-5.3,13.8,0,19.1l225.1,225c2.6,2.6,6.1,4,9.5,4s6.9-1.3,9.5-4c5.3-5.3,5.3-13.8,0-19.1L145.188,238.575z"/></g></svg>' : '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 477.175 477.175" xml:space="preserve"> <g><path d="M360.731,229.075l-225.1-225.1c-5.3-5.3-13.8-5.3-19.1,0s-5.3,13.8,0,19.1l215.5,215.5l-215.5,215.5c-5.3,5.3-5.3,13.8,0,19.1c2.6,2.6,6.1,4,9.5,4c3.4,0,6.9-1.3,9.5-4l225.1-225.1C365.931,242.875,365.931,234.275,360.731,229.075z"/></g></svg>',
+                prev: document.dir == "rtl" ? '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 477.175 477.175" xml:space="preserve"><g><path d="M360.731,229.075l-225.1-225.1c-5.3-5.3-13.8-5.3-19.1,0s-5.3,13.8,0,19.1l215.5,215.5l-215.5,215.5c-5.3,5.3-5.3,13.8,0,19.1c2.6,2.6,6.1,4,9.5,4c3.4,0,6.9-1.3,9.5-4l225.1-225.1C365.931,242.875,365.931,234.275,360.731,229.075z"/></g></svg>' : '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 477.175 477.175" xml:space="preserve"><g><path d="M145.188,238.575l215.5-215.5c5.3-5.3,5.3-13.8,0-19.1s-13.8-5.3-19.1,0l-225.1,225.1c-5.3,5.3-5.3,13.8,0,19.1l225.1,225c2.6,2.6,6.1,4,9.5,4s6.9-1.3,9.5-4c5.3-5.3,5.3-13.8,0-19.1L145.188,238.575z"/></g></svg>'
+            }
+        });
+
+        //
+        // Basic example
+        //
+
+        $('.file-input').fileinput({
+        browseLabel: 'Browse',
+        uploadUrl: "http://localhost", // server upload action
+        uploadAsync: true,
+        maxFileCount: 5,
+        initialPreview: [],
+        browseIcon: '<i class="ph-file-plus me-2"></i>',
+        uploadIcon: '<i class="ph-file-arrow-up me-2"></i>',
+        removeIcon: '<i class="ph-x fs-base me-2"></i>',
+        fileActionSettings: {
+        removeIcon: '<i class="ph-trash"></i>',
+        removeClass: '',
+        uploadIcon: '<i class="ph-upload-simple"></i>',
+        uploadClass: '',
+        zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+        zoomClass: '',
+        indicatorNew: '<i class="ph-file-plus text-success"></i>',
+        indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+        indicatorError: '<i class="ph-x text-danger"></i>',
+        indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>',
+        },
+        layoutTemplates: {
+        icon: '<i class="ph-check"></i>'
+        },
+        uploadClass: 'btn btn-light',
+        removeClass: 'btn btn-light',
+        initialCaption: 'No file selected',
+        previewZoomButtonClasses: previewZoomButtonClasses,
+        previewZoomButtonIcons: previewZoomButtonIcons
+        });
+        });
+        }
+
+        function ShowFormMenu(m, dataID) {
+
+        $("#MenuSection").empty().append('Loading, Please wait...');
+
+        $.get("/Action/?ActionName=load-form-menu&page=" + m + "&data=" + dataID, function (data, status) {
+        $("#MenuSection").empty().append(data);
+
+        });
+        }
+        function LoadMenuContent(m, colum, dataID, return_url) {
+
+        // $("#MenuSection").empty().append('Loading, Please wait...');
+
+        $.get("/Action/?ActionName=get-related-table&page=" + m + "&data=" + dataID + "&return_url=" + return_url + "&param=" + colum, function (data, status) {
+        $("#ContentFor-" + m).empty().append(data);
+        new DataTable('.table', {
+        destroy: true
+        });
+
+        });
+        }
+
+        function emptyMenuBar() {
+        $("#MenuSection").empty();
+        }
+        function getEnumModal(item, id, name, values, container, key, value, a) {
+        $.get("Action?action=getEnumModal&item=" + item + "&id=" + id + "&name=" + name + "&values=" + values + "&container=" + container + "&key=" + key + "&value=" + value + "&a=" + a, function (data, status) {
+        $("#" + container).empty().append(data);
+        });
+        }
+    </script>
+    @{
+        if (system != null)
+        {
+            if (system.base_color != null)
+            {
+                <style type="text/css">
+                    :root {
+                    --bg-opacity: 1;
+                    --primary: @system?.base_color;
+                    --text-primary: @system?.base_color;
+                    --bg-primary: @system?.base_color;
+                    --component-active-bg: @system?.base_color;
+                    --bg-primary-rgb: @system?.base_color;
+                    --btn-color: @system?.base_color;
+                    --btn-border-color: @system?.base_color;
+                    --btn-hover-color: #fff;
+                    --btn-hover-bg: @system?.base_color;
+                    --btn-hover-border-color: @system?.base_color;
+                    --btn-focus-shadow-rgb: 12,131,255;
+                    --btn-active-color: #fff;
+                    --btn-active-bg: @system?.base_color;
+                    --btn-active-border-color: @system?.base_color;
+                    --btn-active-shadow: inset 0 0 0 0 transparent;
+                    --btn-disabled-color: @system?.base_color;
+                    --btn-disabled-bg: transparent;
+                    --gradient: none;
+                    --modal-zindex: 1055;
+                    @{
+                        try
+                        {
+                            if (setting["body_font_family"] != null && setting["body_font_family"].ToString() != "")
+                            {
+                                @Html.Raw("--body-font-family: " + setting["body_font_family"] + ";" + Environment.NewLine)
+                            }
+                            if (setting["body_font_size"] != null && setting["body_font_size"].ToString() != "")
+                            {
+                                @Html.Raw("--body-font-size: " + setting["body_font_size"] + ";" + Environment.NewLine)
+                            }
+                            if (setting["body_font_weight"] != null && setting["body_font_weight"].ToString() != "")
+                            {
+                                @Html.Raw("--body-font-weight: " + setting["body_font_weight"] + ";" + Environment.NewLine)
+                            }
+                            if (setting["body_line_height"] != null && setting["body_line_height"].ToString() != "")
+                            {
+                                @Html.Raw("--body-line-height: " + setting["body_line_height"] + ";" + Environment.NewLine)
+                            }
+                            if (setting["body_color"] != null && setting["body_color"].ToString() != "")
+                            {
+                                @Html.Raw("--body-color: " + setting["body_color"] + ";" + Environment.NewLine) @Html.Raw("--input-color: " + setting["body_color"] + ";" + Environment.NewLine)
+                            }
+                            if (setting["body_background"] != null && setting["body_background"].ToString() != "")
+                            {
+                                @Html.Raw("--body-bg: " + setting["body_background"] + ";" + Environment.NewLine)
+                            }
+                            if (setting["link_color"] != null && setting["link_color"].ToString() != "")
+                            {
+                                @Html.Raw("--link-color: " + setting["link_color"] + ";" + Environment.NewLine)
+                            }
+                            if (setting["link_color_hover"] != null && setting["link_color_hover"].ToString() != "")
+                            {
+                                @Html.Raw("--link-color-hover: " + setting["linK_color_hover"] + ";" + Environment.NewLine)
+                            }
+                        }
+                        catch (Exception ex) { }
+                    }
+                    }
+
+                    .bg-primary {
+                    background-color: @system?.base_color;
+                    }
+
+                    .btn-outline-primary {
+                    }
+
+                    .datepicker-dropdown {
+                    z-index: 1056;
+                    }
+
+
+                    .select2-close-mask {
+                    z-index: 2099;
+                    }
+
+                    .select2-dropdown {
+                    z-index: 3051;
+                    }
+
+                </style>
+            }
+        }
+
+    }
+
+</head>
+<body>
+    <!-- Main navbar -->
+    <div class="navbar navbar-expand-xl navbar-static shadow">
+        <div class="container-fluid">
+            <div class="d-flex d-xl-none me-2">
+                <button type="button" class="navbar-toggler sidebar-mobile-main-toggle rounded-pill">
+                    <i class="ph-list"></i>
+                </button>
+                <button type="button" class="navbar-toggler sidebar-mobile-end-toggle rounded-pill">
+                    <i class="ph-arrow-right"></i>
+                </button>
+            </div>
+            <div class="navbar-brand ">
+                <a href="/" class="d-inline-flex align-items-center">
+                    <img src="/Action/Download?id=@system?.logo" alt="">
+                </a>
+                @* <a href="/" class="d-inline-flex align-items-center">
+                <img src="https://www.namfisa.com.na/wp-content/uploads/2020/08/cropped-NAMFISA_Logo.png" alt="">
+                </a> *@
+            </div>
+            @{
+                if (profiles.Count > 0)
+                {
+                    <ul class="nav gap-1 flex-lg-1 justify-content-start order-0 order-lg-1">
+                        <li class="nav-item nav-item-dropdown-xl dropdown">
+                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-scrollable-sm wmin-xl-600 p-0">
+
+
+                                <div class="row row-cols-1 row-cols-sm-2 g-0">
+                                    <div class="col">
+                                        <button type="button" class="dropdown-item text-wrap h-100 align-items-start border-end-sm border-bottom p-3">
+                                            <div>
+                                                <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/1.svg" class="h-40px mb-2" alt="">
+                                                <div class="fw-semibold my-1">Customer data platform</div>
+                                                <div class="text-muted">Unify customer data from multiple sources</div>
+                                            </div>
+                                        </button>
+                                    </div>
+
+                                    <div class="col">
+                                        <button type="button" class="dropdown-item text-wrap h-100 align-items-start border-bottom p-3">
+                                            <div>
+                                                <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/2.svg" class="h-40px mb-2" alt="">
+                                                <div class="fw-semibold my-1">Data catalog</div>
+                                                <div class="text-muted">Discover, inventory, and organize data assets</div>
+                                            </div>
+                                        </button>
+                                    </div>
+
+                                    <div class="col">
+                                        <button type="button" class="dropdown-item text-wrap h-100 align-items-start border-end-sm border-bottom border-bottom-sm-0 rounded-bottom-start p-3">
+                                            <div>
+                                                <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/3.svg" class="h-40px mb-2" alt="">
+                                                <div class="fw-semibold my-1">Data governance</div>
+                                                <div class="text-muted">The collaboration hub and data marketplace</div>
+                                            </div>
+                                        </button>
+                                    </div>
+
+                                    <div class="col">
+                                        <button type="button" class="dropdown-item text-wrap h-100 align-items-start rounded-bottom-end p-3">
+                                            <div>
+                                                <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/4.svg" class="h-40px mb-2" alt="">
+                                                <div class="fw-semibold my-1">Data privacy</div>
+                                                <div class="text-muted">Automated provisioning of non-production datasets</div>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+
+                            <li class="nav-item nav-item-dropdown-xl dropdown">
+                                @{
+                                    if (selectedProfile != null)
+                                    {
+                                        <a href="#" class="navbar-nav-link align-items-center rounded-pill p-1" data-bs-toggle="dropdown">
+                                            <div class="status-indicator-container">
+                                                <img src="/Action/Download?id=@selectedProfile.Entity.logo" class="w-32px h-32px rounded-pill" alt="">
+                                                <span class="status-indicator bg-success"></span>
+                                            </div>
+                                            <span class="d-none d-md-inline-block mx-md-2">@selectedProfile.Entity.entity_name</span>
+                                        </a>
+                                    }
+                                }
+
+                                @{
+                                    if (profiles != null)
+                                    {
+                                        if (profiles.Count > 1)
+                                        {
+                                            <div class="dropdown-menu dropdown-menu-end">
+                                                <a href="#" class="dropdown-item">
+                                                    <i class="ph-user-circle me-2"></i>
+                                                    Switch Profile
+                                                </a>
+                                                <div class="dropdown-divider"></div>
+                                                @{
+                                                    foreach (var p in profiles)
+                                                    {
+                                                        if (p.UserProfile.id != selectedProfile.UserProfile.id)
+                                                        {
+                                                            <a href="/Account/SetProfile/?profileID=@p.UserProfile.id.ToString()&return_url=@ViewData["ReturnUrl"]" class="dropdown-item">
+                                                                <div class="status-indicator-container">
+                                                                    <img src="/Action/Download?id=@p.Entity.logo" class="w-32px h-32px rounded-pill" alt="">
+                                                                    <span class="status-indicator bg-default"></span>
+                                                                </div>
+                                                                <span class="d-none d-md-inline-block mx-md-2">@p.Entity.entity_name</span>
+                                                            </a>
+                                                        }
+
+                                                    }
+                                                }
+
+                                            </div>
+                                        }
+                                    }
+                                }
+
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
+                            </li>
+                        }
+
+
+                    </ul>
+                }
+            }
+
+            <div class="navbar-collapse justify-content-center flex-lg-1 order-2 order-lg-1 collapse" id="navbar_search">
+                <div class="navbar-search flex-fill position-relative mt-2 mt-lg-0 mx-lg-3">
+                    <div class="form-control-feedback form-control-feedback-start flex-grow-1" >
+                        <input type="text" class="form-control bg-transparent rounded-pill" placeholder="Search" data-bs-toggle="dropdown">
+                        <div class="form-control-feedback-icon">
+                            <i class="ph-magnifying-glass"></i>
+                        </div>
+                    </div>
+
+                    <a href="#" class="navbar-nav-link align-items-center justify-content-center w-40px h-32px rounded-pill position-absolute end-0 top-50 translate-middle-y p-0 me-1" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                        <i class="ph-faders-horizontal"></i>
+                    </a>
+
+                    <div class="dropdown-menu w-100 p-3">
+                        <div class="d-flex align-items-center mb-3">
+                            <h6 class="mb-0">Search options</h6>
+                            <a href="#" class="text-body rounded-pill ms-auto">
+                                <i class="ph-clock-counter-clockwise"></i>
+                            </a>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="d-block form-label">Category</label>
+                            @{
+                                foreach (var m in db.modules.Where(f => f.module_type_id == 2).OrderBy(f => f.name))
+                                {
+                                    <label class="form-check form-check-inline">
+                                        <input name="search_@m.id.ToString()" type="checkbox" class="form-check-input" checked>
+                                        <span class="form-check-label">@m.name</span>
+                                    </label>
+                                }
+                            }
+                            
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Addition</label>
+                            <div class="input-group">
+                                <select class="form-select w-auto flex-grow-0">
+                                    <option value="1" selected>has</option>
+                                    <option value="2">has not</option>
+                                </select>
+                                <input type="text" class="form-control" placeholder="Enter the word(s)">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <div class="input-group">
+                                <select class="form-select w-auto flex-grow-0">
+                                    <option value="1" selected>is</option>
+                                    <option value="2">is not</option>
+                                </select>
+                                <select class="form-select">
+                                    <option value="1" selected>Active</option>
+                                    <option value="2">Inactive</option>
+                                    <option value="3">New</option>
+                                    <option value="4">Expired</option>
+                                    <option value="5">Pending</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <button type="button" class="btn btn-light">Reset</button>
+
+                            <div class="ms-auto">
+                                <button type="button" class="btn btn-light">Cancel</button>
+                                <button type="button" class="btn btn-primary ms-2">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <ul class="nav gap-1 flex-xl-1 justify-content-end order-0 order-xl-1">
+                <li class="nav-item nav-item-dropdown-xl dropdown">
+                    <a href="#" class="navbar-nav-link navbar-nav-link-icon rounded-pill" data-bs-toggle="dropdown">
+                        <i class="ph-squares-four"></i>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-scrollable-sm wmin-xl-600 p-0">
+                        <div class="d-flex align-items-center border-bottom p-3">
+                            <h6 class="mb-0">Browse apps</h6>
+                            <a href="#" class="ms-auto">
+                                View all
+                                <i class="ph-arrow-circle-right ms-1"></i>
+                            </a>
+                        </div>
+
+                        <div class="row row-cols-1 row-cols-sm-2 g-0">
+                            <div class="col">
+                                <button type="button" class="dropdown-item text-wrap h-100 align-items-start border-end-sm border-bottom p-3">
+                                    <div>
+                                        <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/1.svg" class="h-40px mb-2" alt="">
+                                        <div class="fw-semibold my-1">Customer data platform</div>
+                                        <div class="text-muted">Unify customer data from multiple sources</div>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <div class="col">
+                                <button type="button" class="dropdown-item text-wrap h-100 align-items-start border-bottom p-3">
+                                    <div>
+                                        <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/2.svg" class="h-40px mb-2" alt="">
+                                        <div class="fw-semibold my-1">Data catalog</div>
+                                        <div class="text-muted">Discover, inventory, and organize data assets</div>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <div class="col">
+                                <button type="button" class="dropdown-item text-wrap h-100 align-items-start border-end-sm border-bottom border-bottom-sm-0 rounded-bottom-start p-3">
+                                    <div>
+                                        <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/3.svg" class="h-40px mb-2" alt="">
+                                        <div class="fw-semibold my-1">Data governance</div>
+                                        <div class="text-muted">The collaboration hub and data marketplace</div>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <div class="col">
+                                <button type="button" class="dropdown-item text-wrap h-100 align-items-start rounded-bottom-end p-3">
+                                    <div>
+                                        <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/demo/logos/4.svg" class="h-40px mb-2" alt="">
+                                        <div class="fw-semibold my-1">Data privacy</div>
+                                        <div class="text-muted">Automated provisioning of non-production datasets</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="navbar-nav-link navbar-nav-link-icon rounded-pill" data-bs-toggle="offcanvas" data-bs-target="#notifications">
+                        <i class="ph-bell"></i>
+                        <span class="badge bg-yellow text-black position-absolute top-0 end-0 translate-middle-top zindex-1 rounded-pill mt-1 me-1">2</span>
+                    </a>
+                </li>
+
+                @if (SignInManager.IsSignedIn(User))
+                {
+
+                    <li class="nav-item nav-item-dropdown-xl dropdown">
+                        <a href="#" class="navbar-nav-link align-items-center rounded-pill p-1" data-bs-toggle="dropdown">
+                            <div class="status-indicator-container">
+                                <img src="/Action/Download?id=@appUser?.photo" class="w-32px h-32px rounded-pill" alt="">
+                                <span class="status-indicator bg-success"></span>
+                            </div>
+                            <span class="d-none d-md-inline-block mx-md-2">@User.Identity?.Name!</span>
+                        </a>
+
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a href="/Account/ManageProfile" class="dropdown-item">
+                                <i class="ph-user-circle me-2"></i>
+                                Manage Profile
+                            </a>
+                            @{
+                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && (BSAB_RegulatGen.Helper.IsEntityUserIndividual(sessions) || appUser.is_admin == true))
+                                {
+                                    <a href="/Forms/MySubmissions" class="dropdown-item">
+                                        <i class="ph-airplane-takeoff  me-2"></i>
+                                        My Submissions
+                                    </a>
+                                }
+                            }
+                            @{
+                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
+                                {
+                                    <a href="/Account/Subscriptions" class="dropdown-item">
+                                        <i class="ph-user-switch   me-2"></i>
+                                        My Subscriptions
+                                    </a>
+                                }
+                            }
+                            @{
+                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
+                                {
+                                    <a href="/Forms/MyForms" class="dropdown-item">
+                                        <i class="ph-chalkboard  me-2"></i>
+                                        My Forms
+                                    </a>
+                                }
+                            }
+                            @{
+                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
+                                {
+                                    <a href="/Forms/Submissions" class="dropdown-item">
+                                        <i class="icon-stack   me-2"></i>
+                                        Submissions
+                                    </a>
+                                }
+                            }
+
+                            @{
+                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
+                                {
+                                    <a href="/Identity/Account/Manage/ChangePassword" class="dropdown-item">
+                                        <i class="ph-lock-key  me-2"></i>
+                                        Change Password
+                                    </a>
+                                }
+                            }
+
+
+                            <div class="dropdown-divider"></div>
+
+                            @{
+                                if (appUser.is_admin == true && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
+                                {
+                                    <a href="/Account/SystemSetting" class="dropdown-item">
+                                        <i class="ph-gear me-2"></i>
+                                        System settings
+                                    </a>
+                                    <a href="/Module/Developer" class="dropdown-item">
+                                        <i class="ph-robot  me-2"></i>
+                                        Developer
+                                    </a>
+
+                                    <a href="/Workflow/Builder" class="dropdown-item">
+                                        <i class="icon-sort-time-asc   me-2"></i>
+                                        Workflow Builder
+                                    </a>
+                                    <a href="/ApiBuilder" class="dropdown-item">
+                                        <i class="ph-rocket-launch   me-2"></i>
+                                        API Builder
+                                    </a>
+
+                                    <a href="/App" class="dropdown-item">
+                                        <i class="ph-robot  me-2"></i>
+                                        App Builder
+                                    </a>
+                                    <a href="/Module/?name=system_notifications" class="dropdown-item">
+                                        <i class="ph-envelope  me-2"></i>
+                                        System Notifications
+                                    </a>
+                                    <a href="/Module/?name=system_logs" class="dropdown-item">
+                                        <i class="icon-list-unordered  me-2"></i>
+                                        System Logs
+                                    </a>
+                                    <a href="/Action/?actionName=clear-logs&return_url=/" class="dropdown-item">
+                                        <i class="icon-database-refresh  me-2"></i>
+                                        Clear Logs
+                                    </a>
+                                }
+                            }
+                            @{
+                                if (appUser.is_admin == true && BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
+                                {
+                                    <a href="/Account/SystemSetting" class="dropdown-item">
+                                        <i class="ph-gear me-2"></i>
+                                        System settings
+                                    </a>
+                                    <a href="/Module/Developer" class="dropdown-item">
+                                        <i class="ph-robot  me-2"></i>
+                                        Developer
+                                    </a>
+                                }
+                            }
+
+                            <div class="dropdown-divider"></div>
+                            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/LandingPage">
+                                <button type="submit" class="dropdown-item"><i class="ph-sign-out me-2"></i> Logout</button>
+                            </form>
+
+                        </div>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
+                    </li>
+                }
+
+
+            </ul>
+        </div>
+    </div>
+    <!-- /main navbar -->
+    <!-- Page content -->
+    <div class="page-content">
+
+        <!-- Main sidebar -->
+        <div class="sidebar sidebar-main sidebar-expand-xl">
+
+            <!-- Sidebar content -->
+            <div class="sidebar-content">
+
+                <!-- Sidebar header -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-body d-flex justify-content-center pb-1">
+                        <h5 class="sidebar-resize-hide flex-grow-1 my-auto">Navigation</h5>
+
+                        <div>
+                            <button type="button" class="btn btn-light btn-icon btn-sm rounded-pill border-transparent sidebar-control sidebar-main-resize d-none d-xl-inline-flex">
+                                <i class="ph-arrows-left-right"></i>
+                            </button>
+
+                            <button type="button" class="btn btn-light btn-icon btn-sm rounded-pill border-transparent sidebar-mobile-main-toggle d-xl-none">
+                                <i class="ph-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- /sidebar header -->
+                <!-- Main navigation -->
+                <div class="sidebar-section">
+                    <ul class="nav nav-sidebar" data-nav-type="accordion">
+
+                        <!-- Main -->
+                        <li class="nav-item-header">
+                            <div class="text-uppercase fs-sm lh-sm opacity-50 sidebar-resize-hide">Main</div>
+                            <i class="ph-dots-three sidebar-resize-show"></i>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/Home" class="nav-link">
+                                <i class="icon-home"></i>
+                                <span>
+                                    Home
+                                    <span class="d-block fw-normal opacity-50">Welcome @appUser.first_name</span>
+                                </span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/LandingPage" class="nav-link">
+                                <i class="ph-dots-three-vertical "></i>
+                                <span>
+                                    Navigation
+
+                                </span>
+                            </a>
+                        </li>
+                        @{
+                            if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
+                            {
+                                <li class="nav-item nav-item-submenu">
+                                    <a href="#" class="nav-link">
+                                        <i class="ph-circles-three-plus "></i>
+                                        <span>Workflow</span>
+                                    </a>
+                                    <ul class="nav-group-sub collapse">
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="@Url.Action("My","Workflow")">
+                                                <i class="ph-user "></i>  My WorkItems
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="@Url.Action("Index","Workflow")">
+                                                <i class="ph-users-four  "></i>  All WorkItems
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                        }
+
+
+                        @{
+                            foreach (var m in db.system_menus.Where(f => f.parent_menu == null).OrderBy(f => f.sort_order))
+                            {
+                                var md = db.modules.Single(f => f.id == m.route_module);
+                                if (selectedProfile != null)
+                                {
+                                    if (BSAB_RegulatGen.Helper.IsSubscribed(selectedProfile.Entity, md, db))
+                                    {
+                                        @Html.Raw(BSAB_RegulatGen.UIHelper.RenderMenu(m, sessions, null, db))
+                                    }
+                                }
+
+
+                            }
+                        }
+
+
+                        <li class="nav-item">
+                            <a href="/Forms" class="nav-link">
+                                <i class="icon-graph"></i>
+                                <span>
+                                    Online Forms
+
+                                </span>
+                            </a>
+                        </li>
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link">
+                                <i class="icon-tree7"></i>
+                                <span>Functional Modules</span>
+                            </a>
+                            <ul class="nav-group-sub collapse">
+                                @{
+                                    foreach (var m in db.modules.Where(f => f.module_type_id == 2 && f.is_deleted == false).OrderBy(f => f.name))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" href="@Url.Action("Search","Module",new {name = m.slug})">
+                                                <i class="@m.icon"></i>  @m.name
+
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+
+
+                        @{
+                            if (appUser != null)
+                            {
+                                if (appUser.is_admin == true)
+                                {
+                                    <li class="nav-item nav-item-submenu">
+                                        <a href="#" class="nav-link">
+                                            <i class="ph-layout"></i>
+                                            <span>Form Modules</span>
+                                        </a>
+                                        <ul class="nav-group-sub collapse">
+                                            @{
+                                                if (portal_module != null)
+                                                {
+                                                    foreach (var m in portal_module.OrderBy(f => f.name))
+                                                    {
+                                                        <li class="nav-item">
+                                                            <a class="nav-link" href="@Url.Action("Index","Module",new {name = m.slug})">
+                                                                <i class="@m.icon"></i>  @m.name
+
+                                                            </a>
+                                                        </li>
+
+                                                    }
+                                                }
+                                                
+                                            }
+                                        </ul>
+                                    </li>
+                                    <li class="nav-item nav-item-submenu">
+                                        <a href="#" class="nav-link">
+                                            <i class="icon-cogs"></i>
+                                            <span>System Administration</span>
+                                        </a>
+                                        <ul class="nav-group-sub collapse">
+                                            @{
+                                                if (portal_module != null)
+                                                {
+                                                    foreach (var m in db.modules.Where(f => f.module_type_id == 3 && f.is_deleted == false).OrderBy(f => f.name))
+                                                    {
+                                                        <li class="nav-item">
+                                                            <a class="nav-link" href="@Url.Action("Index","Module",new {name = m.slug})">
+                                                                <i class="@m.icon"></i>  @m.name
+
+                                                            </a>
+                                                        </li>
+
+                                                    }
+                                                }
+
+                                            }
+                                        </ul>
+                                    </li>
+                                    <li class="nav-item nav-item-submenu">
+                                        <a href="#" class="nav-link">
+                                            <i class="icon-hammer-wrench "></i>
+                                            <span>System Modules</span>
+                                        </a>
+                                        <ul class="nav-group-sub collapse">
+                                            @{
+                                                if (portal_module != null)
+                                                {
+                                                    foreach (var m in db.modules.Where(f => f.module_type_id == 1 && f.is_deleted == false).OrderBy(f => f.name))
+                                                    {
+                                                        <li class="nav-item">
+                                                            <a class="nav-link" href="@Url.Action("Index","Module",new {name = m.slug})">
+                                                                <i class="@m.icon"></i>  @m.name
+
+                                                            </a>
+                                                        </li>
+
+                                                    }
+                                                }
+
+                                            }
+                                        </ul>
+                                    </li>
+                                    
+                                        if (BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
+                                        {
+                                            <li class="nav-item nav-item-submenu">
+                                                <a href="#" class="nav-link">
+                                                    <i class="icon-make-group "></i>
+                                                    <span>System Meta Data</span>
+                                                </a>
+                                                <ul class="nav-group-sub collapse">
+                                                    @{
+                                                        if (portal_module != null)
+                                                        {
+                                                            foreach (var m in db.modules.Where(f => f.module_type_id == 8 && f.is_deleted == false).OrderBy(f => f.name))
+                                                            {
+                                                                <li class="nav-item">
+                                                                    <a class="nav-link" href="@Url.Action("Index","Module",new {name = m.slug})">
+                                                                        <i class="@m.icon"></i>  @m.name
+
+                                                                    </a>
+                                                                </li>
+
+                                                            }
+                                                        }
+
+                                                    }
+                                                </ul>
+                                            </li>
+                                        }
+                                    }
+                                  
+                                
+
+                            }
+                        }
+
+                        <!-- /layout -->
+
+                    </ul>
+                </div>
+                <!-- /main navigation -->
+
+            </div>
+            <!-- /sidebar content -->
+            <!-- Upgrade plan block -->
+            <div class="alert alert-dismissible bg-secondary bg-opacity-20 sidebar-resize-hide rounded p-3 m-3">
+                <div class="d-flex mb-2">
+                    <div class="d-inline-flex bg-secondary bg-opacity-20 lh-1 rounded-pill p-2">
+                        <i class="ph-lock-key-open"></i>
+                    </div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+                <div class="mb-2">
+                    Upgrade to <span class="fw-bold">Pro plan</span> to unlock all available features
+                </div>
+                <a href="#" class="d-inline-flex align-items-center mt-1">
+                    Upgrade now
+                    <i class="ph-arrow-circle-right ms-2"></i>
+                </a>
+            </div>
+            <!-- /upgrade plan block -->
+
+        </div>
+        <!-- /main sidebar -->
+        <!-- Main content -->
+        <div class="content-wrapper">
+
+            <!-- Inner content -->
+            <div class="content-inner">
+
+                <!-- Page header -->
+                <div class="page-header">
+                    <div class="page-header-content container d-lg-flex">
+                        <div class="d-flex">
+                            <h4 class="page-title mb-0">
+                                @ViewData["Title"] - <span class="fw-normal">   @ViewData["SubTitle"]</span>
+                            </h4>
+
+
+
+                        </div>
+                    </div>
+                </div>
+                <!-- /page header -->
+                <!-- Content area -->
+                <div class="content container pt-0">
+                    @RenderBody()
+                </div>
+                <!-- /content area -->
+                <!-- Footer -->
+                <div class="navbar navbar-sm navbar-footer border-top">
+                    <div class="container-fluid">
+                        <span>&copy; @DateTime.Now.Year <a href="#">@system?.application_name</a></span>
+
+
+                        <ul class="nav">
+                            <li class="nav-item">
+                                <a href="https://kopyov.ticksy.com/" class="navbar-nav-link navbar-nav-link-icon rounded" target="_blank">
+                                    <div class="d-flex align-items-center mx-md-1">
+                                        <i class="ph-lifebuoy"></i>
+                                        <span class="d-none d-md-inline-block ms-2">Support</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item ms-md-1">
+                                <a href="https://themes.kopyov.com/limitless/demo/Documentation/index.html" class="navbar-nav-link navbar-nav-link-icon rounded" target="_blank">
+                                    <div class="d-flex align-items-center mx-md-1">
+                                        <i class="ph-file-text"></i>
+                                        <span class="d-none d-md-inline-block ms-2">Docs</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- /footer -->
+
+            </div>
+            <!-- /inner content -->
+
+        </div>
+        <!-- /main content -->
+        <!-- Right sidebar -->
+        @RenderSection("SideBarRight")
+        <!-- /right sidebar -->
+
+    </div>
+    <!-- /page content -->
+    <!-- Notifications -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="notifications">
+        <div class="offcanvas-header py-0">
+            <h5 class="offcanvas-title py-3">Activity</h5>
+            <button type="button" class="btn btn-light btn-sm btn-icon border-transparent rounded-pill" data-bs-dismiss="offcanvas">
+                <i class="ph-x"></i>
+            </button>
+        </div>
+
+        <div class="offcanvas-body p-0">
+            <div class="bg-light fw-medium py-2 px-3">New notifications</div>
+            <div class="p-3">
+                <div class="d-flex align-items-start mb-3">
+                    <a href="#" class="status-indicator-container me-3">
+                        <img src="~/assets/images/demo/users/face1.jpg" class="w-40px h-40px rounded-pill" alt="">
+                        <span class="status-indicator bg-success"></span>
+                    </a>
+                    <div class="flex-fill">
+                        <a href="#" class="fw-semibold">James</a> has completed the task <a href="#">Submit documents</a> from <a href="#">Onboarding</a> list
+
+                        <div class="bg-light rounded p-2 my-2">
+                            <label class="form-check ms-1">
+                                <input type="checkbox" class="form-check-input" checked disabled>
+                                <del class="form-check-label">Submit personal documents</del>
+                            </label>
+                        </div>
+
+                        <div class="fs-sm text-muted mt-1">2 hours ago</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-3">
+                    <a href="#" class="status-indicator-container me-3">
+                        <img src="~/assets/images/demo/users/face3.jpg" class="w-40px h-40px rounded-pill" alt="">
+                        <span class="status-indicator bg-warning"></span>
+                    </a>
+                    <div class="flex-fill">
+                        <a href="#" class="fw-semibold">Margo</a> has added 4 users to <span class="fw-semibold">Customer enablement</span> channel
+
+                        <div class="d-flex my-2">
+                            <a href="#" class="status-indicator-container me-1">
+                                <img src="~/assets/images/demo/users/face10.jpg" class="w-32px h-32px rounded-pill" alt="">
+                                <span class="status-indicator bg-danger"></span>
+                            </a>
+                            <a href="#" class="status-indicator-container me-1">
+                                <img src="~/assets/images/demo/users/face11.jpg" class="w-32px h-32px rounded-pill" alt="">
+                                <span class="status-indicator bg-success"></span>
+                            </a>
+                            <a href="#" class="status-indicator-container me-1">
+                                <img src="~/assets/images/demo/users/face12.jpg" class="w-32px h-32px rounded-pill" alt="">
+                                <span class="status-indicator bg-success"></span>
+                            </a>
+                            <a href="#" class="status-indicator-container me-1">
+                                <img src="~/assets/images/demo/users/face13.jpg" class="w-32px h-32px rounded-pill" alt="">
+                                <span class="status-indicator bg-success"></span>
+                            </a>
+                            <button type="button" class="btn btn-light btn-icon d-inline-flex align-items-center justify-content-center w-32px h-32px rounded-pill p-0">
+                                <i class="ph-plus ph-sm"></i>
+                            </button>
+                        </div>
+
+                        <div class="fs-sm text-muted mt-1">3 hours ago</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start">
+                    <div class="me-3">
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-pill">
+                            <i class="ph-warning p-2"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        Subscription <a href="#">#466573</a> from 10.12.2021 has been cancelled. Refund case <a href="#">#4492</a> created
+                        <div class="fs-sm text-muted mt-1">4 hours ago</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-light fw-medium py-2 px-3">Older notifications</div>
+            <div class="p-3">
+                <div class="d-flex align-items-start mb-3">
+                    <a href="#" class="status-indicator-container me-3">
+                        <img src="~/assets/images/demo/users/face25.jpg" class="w-40px h-40px rounded-pill" alt="">
+                        <span class="status-indicator bg-success"></span>
+                    </a>
+                    <div class="flex-fill">
+                        <a href="#" class="fw-semibold">Nick</a> requested your feedback and approval in support request <a href="#">#458</a>
+
+                        <div class="my-2">
+                            <a href="#" class="btn btn-success btn-sm me-1">
+                                <i class="ph-checks ph-sm me-1"></i>
+                                Approve
+                            </a>
+                            <a href="#" class="btn btn-light btn-sm">
+                                Review
+                            </a>
+                        </div>
+
+                        <div class="fs-sm text-muted mt-1">3 days ago</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-3">
+                    <a href="#" class="status-indicator-container me-3">
+                        <img src="~/assets/images/demo/users/face24.jpg" class="w-40px h-40px rounded-pill" alt="">
+                        <span class="status-indicator bg-grey"></span>
+                    </a>
+                    <div class="flex-fill">
+                        <a href="#" class="fw-semibold">Mike</a> added 1 new file(s) to <a href="#">Product management</a> project
+
+                        <div class="bg-light rounded p-2 my-2">
+                            <div class="d-flex align-items-center">
+                                <div class="me-2">
+                                    <img src="https://themes.kopyov.com/limitless/demo/template/assets/images/icons/pdf.svg" width="34" height="34" alt="">
+                                </div>
+                                <div class="flex-fill">
+                                    new_contract.pdf
+                                    <div class="fs-sm text-muted">112KB</div>
+                                </div>
+                                <div class="ms-2">
+                                    <button type="button" class="btn btn-flat-dark text-body btn-icon btn-sm border-transparent rounded-pill">
+                                        <i class="ph-arrow-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="fs-sm text-muted mt-1">1 day ago</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-3">
+                    <div class="me-3">
+                        <div class="bg-success bg-opacity-10 text-success rounded-pill">
+                            <i class="ph-calendar-plus p-2"></i>
+                        </div>
+                    </div>
+                    <div class="flex-fill">
+                        All hands meeting will take place coming Thursday at 13:45.
+
+                        <div class="my-2">
+                            <a href="#" class="btn btn-primary btn-sm">
+                                <i class="ph-calendar-plus ph-sm me-1"></i>
+                                Add to calendar
+                            </a>
+                        </div>
+
+                        <div class="fs-sm text-muted mt-1">2 days ago</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-3">
+                    <a href="#" class="status-indicator-container me-3">
+                        <img src="~/assets/images/demo/users/face4.jpg" class="w-40px h-40px rounded-pill" alt="">
+                        <span class="status-indicator bg-danger"></span>
+                    </a>
+                    <div class="flex-fill">
+                        <a href="#" class="fw-semibold">Christine</a> commented on your community <a href="#">post</a> from 10.12.2021
+
+                        <div class="fs-sm text-muted mt-1">2 days ago</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start mb-3">
+                    <div class="me-3">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-pill">
+                            <i class="ph-users-four p-2"></i>
+                        </div>
+                    </div>
+                    <div class="flex-fill">
+                        <span class="fw-semibold">HR department</span> requested you to complete internal survey by Friday
+
+                        <div class="fs-sm text-muted mt-1">3 days ago</div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /notifications -->
+    <!-- Demo config -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="demo_config">
+        <div class="position-absolute top-50 end-100 visible">
+            <button type="button" class="btn btn-primary btn-icon translate-middle-y rounded-end-0" data-bs-toggle="offcanvas" data-bs-target="#demo_config">
+                <i class="ph-gear"></i>
+            </button>
+        </div>
+
+        <div class="offcanvas-header border-bottom py-0">
+            <h5 class="offcanvas-title py-3">Demo configuration</h5>
+            <button type="button" class="btn btn-light btn-sm btn-icon border-transparent rounded-pill" data-bs-dismiss="offcanvas">
+                <i class="ph-x"></i>
+            </button>
+        </div>
+
+        <div class="offcanvas-body">
+            <div class="fw-semibold mb-2">Color mode</div>
+            <div class="list-group mb-3">
+                <label class="list-group-item list-group-item-action form-check border-width-1 rounded mb-2">
+                    <div class="d-flex flex-fill my-1">
+                        <div class="form-check-label d-flex me-2">
+                            <i class="ph-sun ph-lg me-3"></i>
+                            <div>
+                                <span class="fw-bold">Light theme</span>
+                                <div class="fs-sm text-muted">Set light theme or reset to default</div>
+                            </div>
+                        </div>
+                        <input type="radio" class="form-check-input cursor-pointer ms-auto" name="main-theme" value="light" checked>
+                    </div>
+                </label>
+
+                <label class="list-group-item list-group-item-action form-check border-width-1 rounded mb-2">
+                    <div class="d-flex flex-fill my-1">
+                        <div class="form-check-label d-flex me-2">
+                            <i class="ph-moon ph-lg me-3"></i>
+                            <div>
+                                <span class="fw-bold">Dark theme</span>
+                                <div class="fs-sm text-muted">Switch to dark theme</div>
+                            </div>
+                        </div>
+                        <input type="radio" class="form-check-input cursor-pointer ms-auto" name="main-theme" value="dark">
+                    </div>
+                </label>
+
+                <label class="list-group-item list-group-item-action form-check border-width-1 rounded mb-0">
+                    <div class="d-flex flex-fill my-1">
+                        <div class="form-check-label d-flex me-2">
+                            <i class="ph-translate ph-lg me-3"></i>
+                            <div>
+                                <span class="fw-bold">Auto theme</span>
+                                <div class="fs-sm text-muted">Set theme based on system mode</div>
+                            </div>
+                        </div>
+                        <input type="radio" class="form-check-input cursor-pointer ms-auto" name="main-theme" value="auto">
+                    </div>
+                </label>
+            </div>
+
+            <div class="fw-semibold mb-2">Direction</div>
+            <div class="list-group mb-3">
+                <label class="list-group-item list-group-item-action form-check border-width-1 rounded mb-0">
+                    <div class="d-flex flex-fill my-1">
+                        <div class="form-check-label d-flex me-2">
+                            <i class="ph-translate ph-lg me-3"></i>
+                            <div>
+                                <span class="fw-bold">RTL direction</span>
+                                <div class="text-muted">Toggle between LTR and RTL</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" name="layout-direction" value="rtl" class="form-check-input cursor-pointer m-0 ms-auto">
+                    </div>
+                </label>
+            </div>
+
+            <div class="fw-semibold mb-2">Layouts</div>
+            <div class="row">
+                <div class="col-12">
+                    <a href="https://themes.kopyov.com/limitless/demo/template/html/layout_1/full/index.html" class="d-block mb-3">
+                        <img src="../../assets/images/layouts/layout_1.png" class="img-fluid img-thumbnail" alt="">
+                    </a>
+                </div>
+                <div class="col-12">
+                    <a href="https://themes.kopyov.com/limitless/demo/template/html/layout_2/full/index.html" class="d-block mb-3">
+                        <img src="../../assets/images/layouts/layout_2.png" class="img-fluid img-thumbnail" alt="">
+                    </a>
+                </div>
+                <div class="col-12">
+                    <a href="https://themes.kopyov.com/limitless/demo/template/html/layout_3/full/index.html" class="d-block mb-3">
+                        <img src="../../assets/images/layouts/layout_3.png" class="img-fluid img-thumbnail" alt="">
+                    </a>
+                </div>
+                <div class="col-12">
+                    <a href="https://themes.kopyov.com/limitless/demo/template/html/layout_4/full/index.html" class="d-block mb-3">
+                        <img src="../../assets/images/layouts/layout_4.png" class="img-fluid img-thumbnail" alt="">
+                    </a>
+                </div>
+                <div class="col-12">
+                    <a href="https://themes.kopyov.com/limitless/demo/template/html/layout_5/full/index.html" class="d-block mb-3">
+                        <img src="../../assets/images/layouts/layout_5.png" class="img-fluid img-thumbnail" alt="">
+                    </a>
+                </div>
+                <div class="col-12">
+                    <a href="index.html" class="d-block">
+                        <img src="../../assets/images/layouts/layout_6.png" class="img-fluid img-thumbnail bg-primary bg-opacity-20 border-primary" alt="">
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @* <div class="border-top text-center py-2 px-3">
+        <a href="https://themeforest.net/item/limitless-responsive-web-application-kit/13080328?ref=kopyov" class="btn btn-yellow fw-semibold w-100 my-1" target="_blank">
+        <i class="ph-shopping-cart me-2"></i>
+        Purchase Limitless
+        </a>
+        </div> *@
+    </div>
+    <!-- /demo config -->
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @* <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> *@
+    <script src="~/assets/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote.min.js"></script>
+
+    <script src="~/assets/js/vendor/ui/moment/moment.min.js"></script>
+    <script src="~/assets/js/vendor/pickers/datepicker.min.js"></script>
+    <script src="~/assets/js/app.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            new DataTable('.table', {
+            });
+            $('.select2').each(function () {
+                $(this).select2({
+                    dropdownParent: $(this).parent().parent()
+                });
+            });
+            $('.autoComplete').autoComplete({ minLength: 3 });
+            $('.date').each(function () {
+                new Datepicker(this, {
+                    format: 'dd/mm/yyyy',
+                    container: '.content-inner',
+                    buttonClass: 'btn',
+                    prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                    nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                });
+            });
+            // $('.date').daterangepicker({
+            //     parentEl: '.content-inner',
+            //     autoApply: true,
+            //     showDropdowns: true,
+            //     timePicker: false,
+            //     singleDatePicker: true,
+            //     locale: {
+            //         format: 'YYYY-MM-DD'
+            //     }
+            // });
+            // $('.datetime').daterangepicker({
+            //     parentEl: '.content-inner',
+            //     timePicker: true,
+            //     singleDatePicker: true,
+            //     locale: {
+            //         format: 'YYYY-MM-DD h:mm a'
+            //     }
+            // });
+            $('.datetime').each(function () {
+                new Datepicker(this, {
+                    format: 'dd/mm/yyyy HH:mm',
+                    container: '.content-inner',
+                    buttonClass: 'btn',
+                    prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                    nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                });
+            });
+            const demoPalette = [
+                ["#000", "#444", "#666", "#999", "#ccc", "#eee", "#f3f3f3", "#fff"],
+                ["#f00", "#f90", "#ff0", "#0f0", "#0ff", "#00f", "#90f", "#f0f"],
+                ["#f4cccc", "#fce5cd", "#fff2cc", "#d9ead3", "#d0e0e3", "#cfe2f3", "#d9d2e9", "#ead1dc"],
+                ["#ea9999", "#f9cb9c", "#ffe599", "#b6d7a8", "#a2c4c9", "#9fc5e8", "#b4a7d6", "#d5a6bd"],
+                ["#e06666", "#f6b26b", "#ffd966", "#93c47d", "#76a5af", "#6fa8dc", "#8e7cc3", "#c27ba0"],
+                ["#c00", "#e69138", "#f1c232", "#6aa84f", "#45818e", "#3d85c6", "#674ea7", "#a64d79"],
+                ["#900", "#b45f06", "#bf9000", "#38761d", "#134f5c", "#0b5394", "#351c75", "#741b47"],
+                ["#600", "#783f04", "#7f6000", "#274e13", "#0c343d", "#073763", "#20124d", "#4c1130"]
+            ];
+            $('.colorpicker').spectrum({
+                flat: false,
+                showInitial: true
+            });
+            $('.summernote').summernote();
+            // $('.date').pickadate({
+
+            // 	format: 'dd/mm/yyyy',
+            // 	formatSubmit: 'dd/mm/yyyy',
+            // 	locale: {
+            // 		format: 'dd/mm/yyyy'
+            // 	},
+            // 	selectYears: true,
+            // 	selectMonths: true
+            // });
+            // $('.datetime').pickadate({
+
+            // 	format: 'dd/mm/yyyy HH:mm',
+            // 	formatSubmit: 'dd/mm/yyyy HH:mm',
+            // 	locale: {
+            // 		format: 'dd/mm/yyyy'
+            // 	},
+            // 	selectYears: true,
+            // 	selectMonths: true
+            // });
+
+
+
+
+            const previewZoomButtonClasses = {
+                rotate: 'btn btn-light btn-icon btn-sm',
+                toggleheader: 'btn btn-light btn-icon btn-header-toggle btn-sm',
+                fullscreen: 'btn btn-light btn-icon btn-sm',
+                borderless: 'btn btn-light btn-icon btn-sm',
+                close: 'btn btn-light btn-icon btn-sm'
+            };
+
+            // Icons inside zoom modal classes
+            const previewZoomButtonIcons = {
+                prev: document.dir == 'rtl' ? '<i class="ph-arrow-right"></i>' : '<i class="ph-arrow-left"></i>',
+                next: document.dir == 'rtl' ? '<i class="ph-arrow-left"></i>' : '<i class="ph-arrow-right"></i>',
+                rotate: '<i class="ph-arrow-clockwise"></i>',
+                toggleheader: '<i class="ph-arrows-down-up"></i>',
+                fullscreen: '<i class="ph-corners-out"></i>',
+                borderless: '<i class="ph-frame-corners"></i>',
+                close: '<i class="ph-x"></i>'
+            };
+
+            // File actions
+            const fileActionSettings = {
+                zoomClass: '',
+                zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+                dragClass: 'p-2',
+                dragIcon: '<i class="ph-dots-six"></i>',
+                removeClass: '',
+                removeErrorClass: 'text-danger',
+                removeIcon: '<i class="ph-trash"></i>',
+                indicatorNew: '<i class="ph-file-plus text-success"></i>',
+                indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+                indicatorError: '<i class="ph-x text-danger"></i>',
+                indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>'
+            };
+
+
+            //
+            // Basic example
+            //
+
+            $('.file-input').fileinput({
+                browseLabel: 'Browse',
+                uploadUrl: "http://localhost", // server upload action
+                uploadAsync: true,
+                maxFileCount: 5,
+                initialPreview: [],
+                browseIcon: '<i class="ph-file-plus me-2"></i>',
+                uploadIcon: '<i class="ph-file-arrow-up me-2"></i>',
+                removeIcon: '<i class="ph-x fs-base me-2"></i>',
+                fileActionSettings: {
+                    removeIcon: '<i class="ph-trash"></i>',
+                    removeClass: '',
+                    uploadIcon: '<i class="ph-upload-simple"></i>',
+                    uploadClass: '',
+                    zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+                    zoomClass: '',
+                    indicatorNew: '<i class="ph-file-plus text-success"></i>',
+                    indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+                    indicatorError: '<i class="ph-x text-danger"></i>',
+                    indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>',
+                },
+                layoutTemplates: {
+                    icon: '<i class="ph-check"></i>'
+                },
+                uploadClass: 'btn btn-light',
+                removeClass: 'btn btn-light',
+                initialCaption: 'No file selected',
+                previewZoomButtonClasses: previewZoomButtonClasses,
+                previewZoomButtonIcons: previewZoomButtonIcons
+            });
+        });
+
+        function postApiAction(form, return_url) {
+            var formdata = new FormData(form);
+            var object = {};
+            formdata.forEach((value, key) => object[key] = value);
+            var json = JSON.stringify(object);
+            //alert(json);
+            $.ajax(form.action, {
+                type: "POST",  // http method
+                data: json,  // data to submit
+                cache: false,
+                contentType: "application/json; charset=utf-8",
+                processData: false,
+                dataType: "json",
+                success: function (data, status, xhr) {
+                    location.href = return_url;
+                }
+            });
+
+        }
+        function loadDropdownList(container, url, table, fieldValue, fieldDisplay, parameters, selected) {
+            var urlFinal = "";
+
+            if (parameters == null) {
+                urlFinal = url + "/?table=" + table + "&fieldValue=" + fieldValue + "&fieldDisplay=" + fieldDisplay
+            } else {
+                urlFinal = url + "/?table=" + table + "&fieldValue=" + fieldValue + "&fieldDisplay=" + fieldDisplay + "&parameters=" + JSON.stringify(parameters)
+            }
+            $.get(urlFinal, function (data, status) {
+
+                var list = JSON.parse(data);
+                for (let i = 0; i < list.length; i++) {
+                    let obj = list[i];
+
+                    console.log(obj.name);
+                    console.log(obj.value);
+
+                    var option = document.createElement("option");
+                    option.value = obj.value;
+                    option.text = obj.name;
+                    if (obj.value == selected) {
+                        option.selected = true;
+                    }
+                    container.add(option);
+                }
+
+
+            });
+        }
+        function saveTableValue(url, table, fieldColumn, idColumn, fieldValue, idValue) {
+            var urlFinal = "";
+
+            urlFinal = url + "/?table=" + table + "&fieldColumn=" + fieldColumn + "&idColumn=" + idColumn + "&fieldValue=" + fieldValue + "&idValue=" + idValue
+            $.get(urlFinal, function (data, status) {
+            });
+        }
+
+        function postApiActionMsg(form, return_url, stitle, sconfirmButtonText, sdenyButtonText, sCancelText, isReal) {
+            Swal.fire({
+                title: stitle,
+                showDenyButton: false,
+                showCancelButton: true,
+                confirmButtonText: sconfirmButtonText,
+                denyButtonText: sdenyButtonText,
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    var formdata = new FormData(form);
+                    var object = {};
+                    formdata.forEach((value, key) => object[key] = value);
+                    var json = JSON.stringify(object);
+                    //alert(json);
+                    $.ajax(form.action, {
+                        type: "POST",  // http method
+                        data: json,  // data to submit
+                        cache: false,
+                        contentType: "application/json; charset=utf-8",
+                        processData: false,
+                        dataType: "json",
+                        success: function (data, status, xhr) {
+                            if (isReal == false) {
+                                location.href = return_url;
+                            }
+
+
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+                            swalInit.fire({
+                                title: 'Operation Failed',
+                                text: "Unable to save",
+                                type: 'error',
+                                showCloseButton: true,
+                                timer: 2000,
+                                onClose: function () {
+                                    location.href = return_url;
+                                }
+                            });
+                        }
+                    });
+
+                } else if (result.isDenied) {
+                    Swal.fire(sCancelText, '', 'info')
+                }
+            });
+
+
+
+
+
+        }
+        function postApiActionContainer(form, container, return_url) {
+
+
+            var formdata = new FormData(form);
+            var object = {};
+            formdata.forEach((value, key) => object[key] = value);
+            var json = JSON.stringify(object);
+            //alert(json);
+            $.ajax(form.action, {
+                type: "POST",  // http method
+                data: json,  // data to submit
+                cache: false,
+                contentType: "application/json; charset=utf-8",
+                processData: false,
+                dataType: "json",
+                success: function (data, status, xhr) {
+                    $.get(return_url, function (data, status) {
+                        $("#" + container).empty().append(data);
+                        swal.fire({
+                            text: 'Data saved successfully',
+                            icon: 'success',
+                            toast: true,
+                            showConfirmButton: false,
+                            position: 'top-end',
+                            timer: 1500
+                        });
+                    });
+
+                }
+            });
+        }
+        function confirmationAlertLink(stitle, sconfirmButtonText, sdenyButtonText, url) {
+            Swal.fire({
+                title: stitle,
+                showDenyButton: false,
+                showCancelButton: true,
+                confirmButtonText: sconfirmButtonText,
+                denyButtonText: sdenyButtonText,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    location.href = url;
+                } else if (result.isDenied) {
+                    Swal.fire('Operation Cancelled!', '', 'info')
+                }
+            })
+        }
+
+        function createFormAjax(form) {
+
+            var formdata = new FormData(form);
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved",
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            $("#create-form-body").empty().append(data);
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+
+                }
+            });
+
+
+        }
+
+
+        function postFormAjax(form, url, container) {
+            // $('.pickadate-strings').pickadate({
+
+            //     format: 'yyyy-mm-dd',
+            //     formatSubmit: 'yyyy-mm-dd',
+            //     locale: {
+            //         format: 'yyyy-mm-dd'
+            //     }
+            // });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+                    if (data != "error") {
+                        swal.fire({
+                            text: 'Your data has been saved successfully',
+                            icon: 'success',
+                            toast: true,
+                            showConfirmButton: false,
+                            position: 'top-end',
+                            timer: 1500
+                        });
+                            window.location.href = data;
+                    } else {
+                        swal.fire({
+                            text: 'An error occurred',
+                            icon: 'error',
+                            toast: true,
+                            showConfirmButton: false,
+                            position: 'top-end',
+                            timer: 1500
+                        });
+                        $("#" + container).empty().append(data);
+                        $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                        $("#" + form.id + "-button-icon").addClass('icon-paperplane ml-2')
+
+                    }
+
+
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function postSelectGet(select, url, return_url) {
+            $.get(url + "&param="+select.value, function (data, status) {
+                location.href = return_url;
+            });
+        }
+
+        function searchFormAjax(form, container, return_url, module) {
+            var formdata = new FormData(form);
+            $("#" + form.id + "-button-icon").removeClass('icon-search4 ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    $.get(return_url, function (data, status) {
+                        $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                        $("#" + form.id + "-button-icon").addClass('icon-search4 ml-2')
+                        $("#" + container).empty().append(data);
+
+
+
+                        var element = document.getElementById("filter-clear-" + module);
+                        if (typeof (element) != 'undefined' && element != null) {
+                            // Exists.
+                            document.getElementById("filter-clear-" + module).style.display = 'block';
+                        }
+                        document.getElementById("buttonFilter").click();
+                        document.getElementById("buttonResult").click();
+                        new DataTable('.table');
+                        swal.fire({
+                            text: 'Search successfully',
+                            icon: 'success',
+                            toast: true,
+                            showConfirmButton: false,
+                            position: 'top-end',
+                            timer: 1500
+                        });
+
+                    });
+                    //window.location.href = data;
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function silentSave(f, container, page, id, prefix, return_url, autoCols, Id2, hiddens, slug) {
+
+            var form = document.getElementById(f);
+            var formdata = new FormData(form);
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+                success: function (data, status, xhr) {
+                    console.log(data);
+                    $.get("/Action?actionName=get-form&page=" + page + "&data=" + id + "&prefix=" + prefix + "&return_url=" + return_url + "&formID=" + f + "&autoCols=" + autoCols + "&hiddens=" + hiddens + "&slug="+ slug, function (data, status) {
+                        $("#" + f).empty().append(data);
+                        $('.select2').each(function () {
+                            $(this).select2({
+                                dropdownParent: $(this).parent().parent()
+                            });
+                        });
+                        $('.date').each(function () {
+                            new Datepicker(this, {
+                                format: 'dd/mm/yyyy',
+                                container: '.content-inner',
+                                buttonClass: 'btn',
+                                prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                                nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                            });
+                        });
+                        $('.datetime').each(function () {
+                            new Datepicker(this, {
+                                format: 'dd/mm/yyyy HH:mm',
+                                container: '.content-inner',
+                                buttonClass: 'btn',
+                                prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                                nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                            });
+                        });
+
+                        var info = document.getElementById(f);
+                        var isNext = false;
+                        console.log("Item Updated: " + Id2);
+                        for (i = 0; i < info.length; i++) {
+
+                            console.log(info[i].name);
+
+                            if (isNext) {
+                                $("[name='" + info[i].name + "']").focus();
+                                $("[name='" + info[i].name + "']").scrollTop = 999999;
+                                console.log(info[i].name + ": Focused!");
+                                break;
+                            }
+
+                            if (Id2 === info[i].name) {
+                                isNext = true;
+                            }
+
+
+                        }
+
+                        const demoPalette = [
+                            ["#000", "#444", "#666", "#999", "#ccc", "#eee", "#f3f3f3", "#fff"],
+                            ["#f00", "#f90", "#ff0", "#0f0", "#0ff", "#00f", "#90f", "#f0f"],
+                            ["#f4cccc", "#fce5cd", "#fff2cc", "#d9ead3", "#d0e0e3", "#cfe2f3", "#d9d2e9", "#ead1dc"],
+                            ["#ea9999", "#f9cb9c", "#ffe599", "#b6d7a8", "#a2c4c9", "#9fc5e8", "#b4a7d6", "#d5a6bd"],
+                            ["#e06666", "#f6b26b", "#ffd966", "#93c47d", "#76a5af", "#6fa8dc", "#8e7cc3", "#c27ba0"],
+                            ["#c00", "#e69138", "#f1c232", "#6aa84f", "#45818e", "#3d85c6", "#674ea7", "#a64d79"],
+                            ["#900", "#b45f06", "#bf9000", "#38761d", "#134f5c", "#0b5394", "#351c75", "#741b47"],
+                            ["#600", "#783f04", "#7f6000", "#274e13", "#0c343d", "#073763", "#20124d", "#4c1130"]
+                        ];
+                        $('.colorpicker').spectrum({
+                            flat: false,
+                            showInitial: true
+                        });
+                        $('.summernote').summernote();
+                        const previewZoomButtonClasses = {
+                            rotate: 'btn btn-light btn-icon btn-sm',
+                            toggleheader: 'btn btn-light btn-icon btn-header-toggle btn-sm',
+                            fullscreen: 'btn btn-light btn-icon btn-sm',
+                            borderless: 'btn btn-light btn-icon btn-sm',
+                            close: 'btn btn-light btn-icon btn-sm'
+                        };
+
+                        // Icons inside zoom modal classes
+                        const previewZoomButtonIcons = {
+                            prev: document.dir == 'rtl' ? '<i class="ph-arrow-right"></i>' : '<i class="ph-arrow-left"></i>',
+                            next: document.dir == 'rtl' ? '<i class="ph-arrow-left"></i>' : '<i class="ph-arrow-right"></i>',
+                            rotate: '<i class="ph-arrow-clockwise"></i>',
+                            toggleheader: '<i class="ph-arrows-down-up"></i>',
+                            fullscreen: '<i class="ph-corners-out"></i>',
+                            borderless: '<i class="ph-frame-corners"></i>',
+                            close: '<i class="ph-x"></i>'
+                        };
+
+                        // File actions
+                        const fileActionSettings = {
+                            zoomClass: '',
+                            zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+                            dragClass: 'p-2',
+                            dragIcon: '<i class="ph-dots-six"></i>',
+                            removeClass: '',
+                            removeErrorClass: 'text-danger',
+                            removeIcon: '<i class="ph-trash"></i>',
+                            indicatorNew: '<i class="ph-file-plus text-success"></i>',
+                            indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+                            indicatorError: '<i class="ph-x text-danger"></i>',
+                            indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>'
+                        };
+
+
+                        //
+                        // Basic example
+                        //
+
+                        $('.file-input').fileinput({
+                            browseLabel: 'Browse',
+                            uploadUrl: "http://localhost", // server upload action
+                            uploadAsync: true,
+                            maxFileCount: 5,
+                            initialPreview: [],
+                            browseIcon: '<i class="ph-file-plus me-2"></i>',
+                            uploadIcon: '<i class="ph-file-arrow-up me-2"></i>',
+                            removeIcon: '<i class="ph-x fs-base me-2"></i>',
+                            fileActionSettings: {
+                                removeIcon: '<i class="ph-trash"></i>',
+                                removeClass: '',
+                                uploadIcon: '<i class="ph-upload-simple"></i>',
+                                uploadClass: '',
+                                zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+                                zoomClass: '',
+                                indicatorNew: '<i class="ph-file-plus text-success"></i>',
+                                indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+                                indicatorError: '<i class="ph-x text-danger"></i>',
+                                indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>',
+                            },
+                            layoutTemplates: {
+                                icon: '<i class="ph-check"></i>'
+                            },
+                            uploadClass: 'btn btn-light',
+                            removeClass: 'btn btn-light',
+                            initialCaption: 'No file selected',
+                            previewZoomButtonClasses: previewZoomButtonClasses,
+                            previewZoomButtonIcons: previewZoomButtonIcons
+                        });
+                    });
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                }
+            });
+        }
+        function silentAdd(f, container, page, id, prefix, return_url, autoCols, slug) {
+
+            var form = document.getElementById(f)
+            var formdata = new FormData(form);
+            //console.log(data);
+            $.ajax("/Action?actionName=get-form-add&page=" + page + "&data=" + id + "&prefix=" + prefix + "&return_url=" + return_url + "&autoCols=" + autoCols + "&slug="+slug, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+                success: function (data, status, xhr) {
+                    $("#" + container).empty().append(data);
+                    $('.select2').each(function () {
+                        $(this).select2({
+                            dropdownParent: $(this).parent().parent()
+                        });
+                    });
+                    $('.date').each(function () {
+                        new Datepicker(this, {
+                            format: 'dd/mm/yyyy',
+                            container: '.content-inner',
+                            buttonClass: 'btn',
+                            prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                            nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                        });
+                    });
+                    $('.datetime').each(function () {
+                        new Datepicker(this, {
+                            format: 'dd/mm/yyyy HH:mm',
+                            container: '.content-inner',
+                            buttonClass: 'btn',
+                            prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                            nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                        });
+                    });
+                    const demoPalette = [
+                        ["#000", "#444", "#666", "#999", "#ccc", "#eee", "#f3f3f3", "#fff"],
+                        ["#f00", "#f90", "#ff0", "#0f0", "#0ff", "#00f", "#90f", "#f0f"],
+                        ["#f4cccc", "#fce5cd", "#fff2cc", "#d9ead3", "#d0e0e3", "#cfe2f3", "#d9d2e9", "#ead1dc"],
+                        ["#ea9999", "#f9cb9c", "#ffe599", "#b6d7a8", "#a2c4c9", "#9fc5e8", "#b4a7d6", "#d5a6bd"],
+                        ["#e06666", "#f6b26b", "#ffd966", "#93c47d", "#76a5af", "#6fa8dc", "#8e7cc3", "#c27ba0"],
+                        ["#c00", "#e69138", "#f1c232", "#6aa84f", "#45818e", "#3d85c6", "#674ea7", "#a64d79"],
+                        ["#900", "#b45f06", "#bf9000", "#38761d", "#134f5c", "#0b5394", "#351c75", "#741b47"],
+                        ["#600", "#783f04", "#7f6000", "#274e13", "#0c343d", "#073763", "#20124d", "#4c1130"]
+                    ];
+                    $('.colorpicker').spectrum({
+                        flat: false,
+                        showInitial: true
+                    });
+                    $('.summernote').summernote();
+                    const previewZoomButtonClasses = {
+                        rotate: 'btn btn-light btn-icon btn-sm',
+                        toggleheader: 'btn btn-light btn-icon btn-header-toggle btn-sm',
+                        fullscreen: 'btn btn-light btn-icon btn-sm',
+                        borderless: 'btn btn-light btn-icon btn-sm',
+                        close: 'btn btn-light btn-icon btn-sm'
+                    };
+
+                    // Icons inside zoom modal classes
+                    const previewZoomButtonIcons = {
+                        prev: document.dir == 'rtl' ? '<i class="ph-arrow-right"></i>' : '<i class="ph-arrow-left"></i>',
+                        next: document.dir == 'rtl' ? '<i class="ph-arrow-left"></i>' : '<i class="ph-arrow-right"></i>',
+                        rotate: '<i class="ph-arrow-clockwise"></i>',
+                        toggleheader: '<i class="ph-arrows-down-up"></i>',
+                        fullscreen: '<i class="ph-corners-out"></i>',
+                        borderless: '<i class="ph-frame-corners"></i>',
+                        close: '<i class="ph-x"></i>'
+                    };
+
+                    // File actions
+                    const fileActionSettings = {
+                        zoomClass: '',
+                        zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+                        dragClass: 'p-2',
+                        dragIcon: '<i class="ph-dots-six"></i>',
+                        removeClass: '',
+                        removeErrorClass: 'text-danger',
+                        removeIcon: '<i class="ph-trash"></i>',
+                        indicatorNew: '<i class="ph-file-plus text-success"></i>',
+                        indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+                        indicatorError: '<i class="ph-x text-danger"></i>',
+                        indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>'
+                    };
+
+
+                    //
+                    // Basic example
+                    //
+
+                    $('.file-input').fileinput({
+                        browseLabel: 'Browse',
+                        uploadUrl: "http://localhost", // server upload action
+                        uploadAsync: true,
+                        maxFileCount: 5,
+                        initialPreview: [],
+                        browseIcon: '<i class="ph-file-plus me-2"></i>',
+                        uploadIcon: '<i class="ph-file-arrow-up me-2"></i>',
+                        removeIcon: '<i class="ph-x fs-base me-2"></i>',
+                        fileActionSettings: {
+                            removeIcon: '<i class="ph-trash"></i>',
+                            removeClass: '',
+                            uploadIcon: '<i class="ph-upload-simple"></i>',
+                            uploadClass: '',
+                            zoomIcon: '<i class="ph-magnifying-glass-plus"></i>',
+                            zoomClass: '',
+                            indicatorNew: '<i class="ph-file-plus text-success"></i>',
+                            indicatorSuccess: '<i class="ph-check file-icon-large text-success"></i>',
+                            indicatorError: '<i class="ph-x text-danger"></i>',
+                            indicatorLoading: '<i class="ph-spinner spinner text-muted"></i>',
+                        },
+                        layoutTemplates: {
+                            icon: '<i class="ph-check"></i>'
+                        },
+                        uploadClass: 'btn btn-light',
+                        removeClass: 'btn btn-light',
+                        initialCaption: 'No file selected',
+                        previewZoomButtonClasses: previewZoomButtonClasses,
+                        previewZoomButtonIcons: previewZoomButtonIcons
+                    });
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                }
+            });
+        }
+
+
+
+        function searchAjaxPagination(button, m, start, end, page) {
+            document.getElementById("start").value = start
+            document.getElementById("end").value = end
+            document.getElementById("pagination").value = page
+
+            //var form = document.getElementById("form-" + m)
+            //form.submit();
+            document.getElementById("button-" + m + "-" + start + "-" + end).innerHTML = "<i class='icon-spinner4 spinner mr-2'></i>"
+            $("#filter-submit-" + m).click();
+        }
+
+        function searchAjax(form, m, button) {
+
+            //alert("Searching...");
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            $("#" + form.id + "-button-icon").removeClass('icon-search4 ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            $("#" + form.id + "-button-icon").attr('disabled', 'disabled');
+
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    $("#" + button).click();
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-search4 mr-2')
+                    $("#" + form.id + "-button-icon").removeAttr('disabled');
+                    //alert(data)
+                    var table = $('#card-table').DataTable();
+                    table.clear();
+                    table.draw();
+                    $('#card-table').empty().append('<tbody>' + data + '</tbody>');
+                    table.draw();
+                    $(".filter-pagination").removeClass("btn-primary filter-pagination")
+                    $(".filter-pagination").removeClass("btn-light filter-pagination")
+                    $(".filter-pagination").addClass("btn-light filter-pagination")
+                    document.getElementById("button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).innerHTML = document.getElementById("start").value + " - " + document.getElementById("end").value
+                    $("#button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).removeClass("btn-light filter-pagination");
+                    $("#button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).addClass("btn btn-primary filter-pagination");
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-search4 mr-2')
+                }
+            });
+
+
+
+        }
+
+        function postTableRowFormAjax(form) {
+
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2')
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+
+
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function postTableCardFormAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2');
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2');
+
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    //alert("Ok: " + data + ' and data=' + formdata)
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2');
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2');
+
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2');
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2');
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-danger',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Unsuccessful',
+                        text: "An error occured while saving: " + errorMessage,
+                        type: 'error',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+
+                        }
+                    });
+                }
+            });
+
+
+        }
+
+        function postFormTableRowAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2')
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2')
+
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    //alert("Ok: " + data + ' and data=' + formdata)
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-danger',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Unsuccessful',
+                        text: "An error occured while saving: " + errorMessage,
+                        type: 'error',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+
+                        }
+                    });
+                }
+            });
+
+
+        }
+
+        function updateFieldAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved: " + data,
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            window.location.href = form.elements["return_url"].value;
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function importDataAjax(form, container) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved",
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            $("#" + container).empty().append(data);
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function deleteAjax(module_id, data_id, return_url) {
+            Swal.fire({
+                title: 'Deletion Confirmation',
+                text: "You are about to delete this record. Are you sure? ",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: 'Delete',
+                denyButtonText: 'Cancel deletion',
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    $.ajax("/Action/?actionName=delete&module=" + module_id + "&data=" + data_id + "&return_url=" + return_url, {
+                        type: "GET",  // http method
+                        dataType: 'text',
+                        contentType: 'application/x-www-form-urlencoded',
+                        success: function (data, status, xhr) {
+                            window.location.href = return_url;
+                            // alert(data);
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+                } else if (result.isDenied) {
+                    Swal.fire('Deletion operation cancelled!', '', 'info')
+                }
+            })
+
+
+
+
+
+
+        }
+
+
+        function postFormAjaxMsg(form, title, subtitle, yestext, notext) {
+
+            Swal.fire({
+                title: title,
+                text: subtitle,
+                showDenyButton: true,
+                showCancelButton: false,
+                confirmButtonText: yestext,
+                denyButtonText: notext,
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    var formdata = new FormData(form);
+                    $.ajax(form.action, {
+                        type: form.method,  // http method
+                        data: formdata,  // data to submit
+                        cache: false,
+                        contentType: false,
+                        processData: false,
+                        enctype: 'multipart/form-data',
+
+                        success: function (data, status, xhr) {
+                            window.location.href = data;
+
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+
+                } else if (result.isDenied) {
+                    Swal.fire('Operation cancelled', '', 'info')
+                }
+            })
+
+        }
+
+
+        function deleteAction(url, return_url) {
+            Swal.fire({
+                title: "Delete Confirmation",
+                text: "You are about to delete this record. Are you sure? ",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete Record",
+                denyButtonText: "No, Cancel",
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    $.ajax(url, {
+                        type: "GET",  // http method
+                        cache: false,
+                        contentType: false,
+                        processData: false,
+                        enctype: 'multipart/form-data',
+
+                        success: function (data, status, xhr) {
+                            window.location.href = return_url;
+
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+
+                } else if (result.isDenied) {
+                    Swal.fire('Operation cancelled', '', 'info')
+                }
+            })
+
+
+
+        }
+
+        function deleteActionMsg(url, stitle, stext, sConfirmText, sDenyText, return_url) {
+            Swal.fire({
+                title: stitle,
+                text: stext,
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: sConfirmText,
+                denyButtonText: sDenyText,
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    $.ajax(url, {
+                        type: "GET",  // http method
+                        cache: false,
+                        contentType: false,
+                        processData: false,
+                        enctype: 'multipart/form-data',
+
+                        success: function (data, status, xhr) {
+                            window.location.href = return_url;
+
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+
+                } else if (result.isDenied) {
+                    Swal.fire('Operation cancelled', '', 'info')
+                }
+            })
+
+
+
+        }
+
+
+
+        function SubmitForm() {
+            $("#MainContent_Save").click();
+        }
+
+
+
+
+        function PostForm(form) {
+            //alert( form)
+            $("#" + form).submit();
+        }
+        (function ($) {
+            $.fn.getFormData = function () {
+                var data = {};
+                var dataArray = $(this).serializeArray();
+                for (var i = 0; i < dataArray.length; i++) {
+                    data[dataArray[i].name] = dataArray[i].value;
+                }
+                return data;
+            }
+        })(jQuery);
+
+
+        function loadPageDesigner(page, return_url) {
+            $.get("/Action?actionName=pageDesigner&page=" + page + "&return_url=" + return_url, function (data, status) {
+                $("#Design-Container-" + page).empty().append(data);
+                $('.select2').each(function () {
+                    $(this).select2({
+                        dropdownParent: $(this).parent().parent()
+                    });
+                });
+                $('.date').each(function () {
+                    new Datepicker(this, {
+                        format: 'dd/mm/yyyy',
+                        container: '.content-inner',
+                        buttonClass: 'btn',
+                        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                    });
+                });
+                $('.datetime').each(function () {
+                    new Datepicker(this, {
+                        format: 'dd/mm/yyyy HH:mm',
+                        container: '.content-inner',
+                        buttonClass: 'btn',
+                        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                    });
+                });
+                const demoPalette = [
+                    ["#000", "#444", "#666", "#999", "#ccc", "#eee", "#f3f3f3", "#fff"],
+                    ["#f00", "#f90", "#ff0", "#0f0", "#0ff", "#00f", "#90f", "#f0f"],
+                    ["#f4cccc", "#fce5cd", "#fff2cc", "#d9ead3", "#d0e0e3", "#cfe2f3", "#d9d2e9", "#ead1dc"],
+                    ["#ea9999", "#f9cb9c", "#ffe599", "#b6d7a8", "#a2c4c9", "#9fc5e8", "#b4a7d6", "#d5a6bd"],
+                    ["#e06666", "#f6b26b", "#ffd966", "#93c47d", "#76a5af", "#6fa8dc", "#8e7cc3", "#c27ba0"],
+                    ["#c00", "#e69138", "#f1c232", "#6aa84f", "#45818e", "#3d85c6", "#674ea7", "#a64d79"],
+                    ["#900", "#b45f06", "#bf9000", "#38761d", "#134f5c", "#0b5394", "#351c75", "#741b47"],
+                    ["#600", "#783f04", "#7f6000", "#274e13", "#0c343d", "#073763", "#20124d", "#4c1130"]
+                ];
+                $('.colorpicker').spectrum({
+                    flat: false,
+                    showInitial: true
+                });
+                $('.summernote').summernote();
+            });
+
+        }
+        function loadFormDesigner(page, return_url) {
+            $.get("/Action?actionName=pageDesigner&page=" + page + "&return_url=" + return_url, function (data, status) {
+                $("#Design-Form-Container-" + page).empty().append(data);
+                $('.select2').each(function () {
+                    $(this).select2({
+                        dropdownParent: $(this).parent().parent()
+                    });
+                });
+                $('.date').each(function () {
+                    new Datepicker(this, {
+                        format: 'dd/mm/yyyy',
+                        container: '.content-inner',
+                        buttonClass: 'btn',
+                        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                    });
+                });
+                $('.datetime').each(function () {
+                    new Datepicker(this, {
+                        format: 'dd/mm/yyyy HH:mm',
+                        container: '.content-inner',
+                        buttonClass: 'btn',
+                        prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                        nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                    });
+                });
+                const demoPalette = [
+                    ["#000", "#444", "#666", "#999", "#ccc", "#eee", "#f3f3f3", "#fff"],
+                    ["#f00", "#f90", "#ff0", "#0f0", "#0ff", "#00f", "#90f", "#f0f"],
+                    ["#f4cccc", "#fce5cd", "#fff2cc", "#d9ead3", "#d0e0e3", "#cfe2f3", "#d9d2e9", "#ead1dc"],
+                    ["#ea9999", "#f9cb9c", "#ffe599", "#b6d7a8", "#a2c4c9", "#9fc5e8", "#b4a7d6", "#d5a6bd"],
+                    ["#e06666", "#f6b26b", "#ffd966", "#93c47d", "#76a5af", "#6fa8dc", "#8e7cc3", "#c27ba0"],
+                    ["#c00", "#e69138", "#f1c232", "#6aa84f", "#45818e", "#3d85c6", "#674ea7", "#a64d79"],
+                    ["#900", "#b45f06", "#bf9000", "#38761d", "#134f5c", "#0b5394", "#351c75", "#741b47"],
+                    ["#600", "#783f04", "#7f6000", "#274e13", "#0c343d", "#073763", "#20124d", "#4c1130"]
+                ];
+                $('.colorpicker').spectrum({
+                    flat: false,
+                    showInitial: true
+                });
+                $('.summernote').summernote();
+            });
+
+        }
+
+        function uploadAjax(id, url) {
+            $('#' + id).fileinput({
+                browseLabel: 'Browse',
+                uploadUrl: url, // server upload action
+                uploadAsync: true,
+                maxFileCount: 5,
+                initialPreview: [],
+                browseIcon: '<i class="icon-file-plus mr-2"></i>',
+                uploadIcon: '<i class="icon-file-upload2 mr-2"></i>',
+                removeIcon: '<i class="icon-cross2 font-size-base mr-2"></i>',
+                fileActionSettings: {
+                    removeIcon: '<i class="icon-bin"></i>',
+                    removeClass: '',
+                    uploadIcon: '<i class="icon-upload"></i>',
+                    uploadClass: '',
+                    zoomIcon: '<i class="icon-zoomin3"></i>',
+                    zoomClass: '',
+                    indicatorNew: '<i class="icon-file-plus text-success"></i>',
+                    indicatorSuccess: '<i class="icon-checkmark3 file-icon-large text-success"></i>',
+                    indicatorError: '<i class="icon-cross2 text-danger"></i>',
+                    indicatorLoading: '<i class="icon-spinner2 spinner text-muted"></i>',
+                },
+                layoutTemplates: {
+                    icon: '<i class="icon-file-check"></i>',
+                    modal: modalTemplate
+                },
+                initialCaption: 'No file selected',
+                previewZoomButtonClasses: previewZoomButtonClasses,
+                previewZoomButtonIcons: previewZoomButtonIcons
+            });
+        }
+
+
+        function formatDate(date, container, format) {
+            $("#" + container).empty.append(format(new Date(date), format))
+        }
+
+
+
+    </script>
+
+
+</body>
+</html>
+

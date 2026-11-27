@@ -1,0 +1,6 @@
+@ApiLayerApp_HostAddress = http://localhost:5110
+
+GET {{ApiLayerApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

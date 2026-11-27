@@ -1,0 +1,176 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model AppViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = null;
+
+
+    ViewData["Title"] = "App Builder";
+    ViewData["SubTitle"] = Model.App.app_name;
+    var appModel = new AppModel();
+    try
+    {
+        appModel = Newtonsoft.Json.JsonConvert.DeserializeObject<AppModel>(Model.App.definition);
+    }
+    catch (Exception ex)
+    {
+
+    }
+    appModel.init();
+    var data = DatabaseHelp.GetModuleData(Model.Module, Model.Id).Rows;
+    var d = data[0];
+    var editAppHtml = BSAB_RegulatGen.BuilderHelper.Form2html(Model.Module.module_pages.FirstOrDefault(f => f.page_type_id == 2), "Edit-" + Model.Id, Model.ReturnUrl, Model.Form, Model.Session, d);
+
+}
+
+@{
+   
+}
+
+
+
+
+@{
+
+    if (Model.Menu != null)
+    {
+
+        <div class="card">
+        <div class="card-body">
+                <h4 class="page-title mb-0">
+                    <button onclick="location.href='@Model.ReturnUrl'" class="btn btn-secondary btn-sm"><i class="ph-arrow-circle-left "></i>Back</button> @Model.Menu.AppMenuDefinition.Name
+                </h4>
+        </div>
+        </div>
+
+        if (Model.Menu.AppMenuDefinition.ViewType == AppViewType.IFRAME_VIEW)
+        {
+            try
+            {
+                <iframe width="100%;" frameborder="@Model.Menu.AppMenuDefinition.appViewProperties["FrameBorder"]" allowfullscreen="@Model.Menu.AppMenuDefinition.appViewProperties["AllowFullscreen"]" style="height: @Model.Menu.AppMenuDefinition.appViewProperties["FrameHeight"];" src="@Model.Menu.AppMenuDefinition.appViewProperties["URL"]"></iframe>
+            }
+            catch (Exception ex)
+            {
+                @Html.Raw(ex.Message)
+                @Html.Raw(ex.StackTrace)
+            }
+            
+        }
+
+        if (Model.Menu.AppMenuDefinition.ViewType == AppViewType.LIST_VIEW)
+        {
+
+            try
+            {
+                var query = Helper.ParseQueryHtml(Model.Menu.AppMenuDefinition.appViewProperties["Query"].ToString(), Model.Session, Model.Form);
+                //@Html.Raw(query)
+                Model.DataTable = BSAB_RegulatGen.DatabaseHelp.GetData(query);
+
+                if (Model.DataTable != null)
+                {
+                    var nextMenu = "";
+                    if (Model.Menu.Children.Count > 0)
+                    {
+                        if (Model.Menu.Children.FirstOrDefault() != null)
+                        {
+                            nextMenu = Model.Menu.Children.FirstOrDefault().Key;
+                        }
+
+                    }
+                    @Html.Raw(BSAB_RegulatGen.UIBuilderHelper.AppRenderListView(Model.Menu.AppMenuDefinition.appViewProperties["HeaderContainer"].ToString(), Model.Menu.AppMenuDefinition.appViewProperties["RowContainer"].ToString(), Model.Menu.AppMenuDefinition.appViewProperties["FooterContainer"].ToString(), Model.DataTable, Model.Id, nextMenu))
+                }
+            }
+            catch (Exception ex)
+            {
+                @Html.Raw(ex.Message)
+                @Html.Raw(ex.StackTrace)
+            }
+
+        }
+
+        if (Model.Menu.AppMenuDefinition.ViewType == AppViewType.TABLE_VIEW)
+        {
+
+            try
+            {
+                var query = Helper.ParseQueryHtml(Model.Menu.AppMenuDefinition.appViewProperties["Query"].ToString(), Model.Session, Model.Form);
+                //@Html.Raw(query)
+                Model.DataTable = BSAB_RegulatGen.DatabaseHelp.GetData(query);
+
+                if (Model.DataTable != null)
+                {
+                    var nextMenu = "";
+                    Dictionary<string, string> childrens = new Dictionary<string, string>();
+                    if (Model.Menu.Children.Count > 0)
+                    {
+                        if (Model.Menu.Children.FirstOrDefault() != null)
+                        {
+                            nextMenu = Model.Menu.Children.FirstOrDefault().Key;
+                        }
+                        foreach (var c in Model.Menu.Children)
+                        {
+                            childrens.Add(c.AppMenuDefinition.Name,c.Key);
+                        }
+
+                    }
+                    @Html.Raw(BSAB_RegulatGen.UIBuilderHelper.AppRenderTableView(Model.Menu.AppMenuDefinition.appViewProperties["THead"].ToString(), Model.Menu.AppMenuDefinition.appViewProperties["TRow"].ToString(), Model.Menu.AppMenuDefinition.appViewProperties["TFoot"].ToString(),Model.Menu.AppMenuDefinition.appViewProperties["Css"].ToString(), Model.DataTable, Model.Id, nextMenu, childrens))
+                }
+            }
+            catch (Exception ex)
+            {
+                @Html.Raw(ex.Message)
+                @Html.Raw(ex.StackTrace)
+            }
+            
+        }
+
+        if (Model.Menu.AppMenuDefinition.ViewType == AppViewType.SCROLLABLE_VIEW)
+        {
+
+            try
+            {
+                var query = Helper.ParseQueryHtml(Model.Menu.AppMenuDefinition.appViewProperties["Query"].ToString(), Model.Session, Model.Form);
+                if (Model.Menu.AppMenuDefinition.IsDebug)
+                {
+                    @Html.Raw(query)
+                }
+                Model.DataTable = BSAB_RegulatGen.DatabaseHelp.GetData(query);
+
+                if (Model.DataTable != null)
+                {
+                    var nextMenu = "";
+                    if (Model.Menu.Children.Count > 0)
+                    {
+                        if (Model.Menu.Children.FirstOrDefault() != null)
+                        {
+                            nextMenu = Model.Menu.Children.FirstOrDefault().Key;
+                        }
+
+                    }
+                    if (Model.DataTable.Rows != null)
+                    {
+                        if (Model.DataTable.Rows.Count > 0)
+                        {
+                            var rows = Model.DataTable.Rows;
+
+                            @Html.Raw(BSAB_RegulatGen.UIBuilderHelper.AppRenderScrollView(Model.Menu.AppMenuDefinition.appViewProperties["ViewContainer"].ToString(),rows[0], Model.Id, nextMenu))
+
+                        }
+                    }
+
+
+                }
+            }
+            catch (Exception ex)
+            {
+                @Html.Raw(ex.Message)
+                @Html.Raw(ex.StackTrace)
+            }
+            
+        }
+    }
+}

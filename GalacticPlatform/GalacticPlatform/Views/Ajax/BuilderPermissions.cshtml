@@ -1,0 +1,11 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = null;
+}
+@Html.Raw(BuilderHelper.EditTableSimpleHtml(Model.Page,"EditTable_" + Model.Page.id.ToString(),Model.ReturnUrl, Model.Session, null,Model.DataTable, null,null))

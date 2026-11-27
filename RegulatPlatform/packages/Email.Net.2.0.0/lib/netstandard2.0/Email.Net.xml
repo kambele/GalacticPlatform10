@@ -1,0 +1,1346 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Email.Net</name>
+    </assembly>
+    <members>
+        <member name="T:Email.Net.Configurations">
+            <summary>
+            the Configurations class
+            </summary>
+        </member>
+        <member name="M:Email.Net.Configurations.AddEmailNet(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            add the Email.Net services and configuration.
+            </summary>
+            <param name="serviceCollection">the service collection instant</param>
+            <param name="defaultChannelName">name of the default channel to be used.</param>
+        </member>
+        <member name="M:Email.Net.Configurations.AddEmailNet(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Email.Net.EmailServiceOptions})">
+            <summary>
+            add the Email.Net services and configuration.
+            </summary>
+            <param name="serviceCollection">the service collection instant</param>
+            <param name="config">the configuration initializer.</param>
+        </member>
+        <member name="M:Email.Net.Configurations.UseSmtp(Email.Net.EmailNetBuilder,System.Action{Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions})">
+            <summary>
+            add the SMTP Channel to be used with your email service.
+            </summary>
+            <param name="builder">the emailNet builder instance.</param>
+            <param name="config">the configuration builder instance.</param>
+            <returns>instance of <see cref="T:Email.Net.EmailNetBuilder"/> to enable methods chaining.</returns>
+        </member>
+        <member name="T:Email.Net.Channel.ChannelData">
+            <summary>
+            the email delivery channel data
+            </summary>
+            <summary>
+            partial part for <see cref="T:Email.Net.Channel.ChannelData"/>
+            </summary>
+        </member>
+        <member name="P:Email.Net.Channel.ChannelData.Key">
+            <summary>
+            Gets the key of the data.
+            </summary>
+        </member>
+        <member name="P:Email.Net.Channel.ChannelData.Value">
+            <summary>
+            Gets the value of the data.
+            </summary>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.#ctor(System.String,System.Object)">
+            <summary>
+            the email delivery channel data
+            </summary>
+            <param name="key">the data key</param>
+            <param name="value">the data value</param>
+            <exception cref="T:System.ArgumentException">Key is empty</exception>
+            <exception cref="T:System.ArgumentNullException">Key or value are null</exception>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.New(System.String,System.Object)">
+            <summary>
+            create a new instance of <see cref="T:Email.Net.Channel.ChannelData"/>
+            </summary>
+            <param name="key">the data key</param>
+            <param name="value">the data value</param>
+            <returns>instance of <see cref="T:Email.Net.Channel.ChannelData"/></returns>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.GetValue``1">
+            <summary>
+            get the value
+            </summary>
+            <typeparam name="TValue">the type of the value</typeparam>
+            <returns>the value instance</returns>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.IsEmpty">
+            <summary>
+            Indicates whether the specified channel is empty.
+            </summary>
+            <returns>true if the value is empty; otherwise, false.</returns>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.ToString">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.Equals(Email.Net.Channel.ChannelData)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.op_Equality(Email.Net.Channel.ChannelData,Email.Net.Channel.ChannelData)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Channel.ChannelData.op_Inequality(Email.Net.Channel.ChannelData,Email.Net.Channel.ChannelData)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Email.Net.Channel.ChannelData.Keys">
+            <summary>
+            holds some predefined <see cref="T:Email.Net.Channel.ChannelData"/> keys
+            </summary>
+        </member>
+        <member name="F:Email.Net.Channel.ChannelData.Keys.SmtpOptions">
+            <summary>
+            channel data for smtp options.
+            </summary>
+        </member>
+        <member name="F:Email.Net.Channel.ChannelData.Keys.ApiKey">
+            <summary>
+            channel data for ApiKey.
+            </summary>
+        </member>
+        <member name="F:Email.Net.Channel.ChannelData.Keys.MessageId">
+            <summary>
+            channel data for messageId.
+            </summary>
+        </member>
+        <member name="F:Email.Net.Channel.ChannelData.Keys.MailingId">
+            <summary>
+            channel data for mailingId.
+            </summary>
+        </member>
+        <member name="F:Email.Net.Channel.ChannelData.Keys.CampaignId">
+            <summary>
+            channel data for campainId.
+            </summary>
+        </member>
+        <member name="T:Email.Net.Channel.IEmailDeliveryChannel">
+            <summary>
+            email delivery channel used for performing the email sending.
+            </summary>
+        </member>
+        <member name="P:Email.Net.Channel.IEmailDeliveryChannel.Name">
+            <summary>
+            a unique name of the email delivery channel
+            </summary>
+        </member>
+        <member name="M:Email.Net.Channel.IEmailDeliveryChannel.Send(Email.Net.EmailMessage)">
+            <summary>
+            Sends the specified email message.
+            </summary>
+            <param name="message">the email message to be send</param>
+            <returns>the email sending result</returns>
+        </member>
+        <member name="M:Email.Net.Channel.IEmailDeliveryChannel.SendAsync(Email.Net.EmailMessage,System.Threading.CancellationToken)">
+            <summary>
+            Sends the specified email message.
+            </summary>
+            <param name="message">the email message to be send</param>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> to observe while waiting for the task to complete.</param>
+            <returns>a task that resolve to the email sending result</returns>
+        </member>
+        <member name="T:Email.Net.Channel.Smtp.ISmtpEmailDeliveryChannel">
+            <summary>
+            the smtp email delivery channel
+            </summary>
+        </member>
+        <member name="T:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions">
+            <summary>
+            the options for configuring the Smtp email delivery channel
+            </summary>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions.SmtpOptions">
+            <summary>
+            the smtp configuration
+            </summary>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions.Validate">
+            <summary>
+            validate if the options are all set correctly
+            </summary>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions.UseGmailSmtp(System.String,System.String)">
+            <summary>
+            set the <see cref="P:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions.SmtpOptions"/> to use the Gmail Smtp configuration.
+            </summary>
+            <param name="email">your Gmail email.</param>
+            <param name="password">your Gmail password.</param>
+            <remarks>
+            this will set the following properties:
+            <para><see cref="P:Email.Net.Channel.Smtp.SmtpOptions.Host"/> => smtp.gmail.com</para>
+            <para><see cref="P:Email.Net.Channel.Smtp.SmtpOptions.Port"/> => 587</para>
+            <para><see cref="P:Email.Net.Channel.Smtp.SmtpOptions.EnableSsl"/> => true</para>
+            <para>don't forget to allow less secure apps, to be able to send emails from your Gmail account. from info check this <see href="https://support.google.com/accounts/answer/6010255?hl=en">link</see></para>
+            </remarks>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions.UseOutlookSmtp(System.String,System.String)">
+            <summary>
+            set the <see cref="P:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions.SmtpOptions"/> to use the Outlook Smtp configuration.
+            </summary>
+            <param name="email">your outlook email.</param>
+            <param name="password">your outlook password.</param>
+            <remarks>
+            this will set the following properties:
+            <para><see cref="P:Email.Net.Channel.Smtp.SmtpOptions.Host"/> => smtp-mail.outlook.com</para>
+            <para><see cref="P:Email.Net.Channel.Smtp.SmtpOptions.Port"/> => 587</para>
+            <para><see cref="P:Email.Net.Channel.Smtp.SmtpOptions.EnableSsl"/> => true</para>
+            </remarks>
+        </member>
+        <member name="T:Email.Net.Channel.Smtp.SmtpOptions">
+            <summary>
+            the SMTP Options
+            </summary>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.Timeout">
+            <summary>
+            Gets or sets a value that specifies the amount of time after which a synchronous Overload:System.Net.Mail.SmtpClient.Send call times out.
+            </summary>
+            <returns>
+            An System.Int32 that specifies the time-out value in milliseconds. The default value is 100,000 (100 seconds).
+            </returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">The value specified for a set operation was less than zero.</exception>
+            <exception cref="T:System.InvalidOperationException">You cannot change the value of this property when an email is being sent.</exception>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.TargetName">
+            <summary>
+            the name of the Target
+            </summary>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.Port">
+            <summary>
+            Gets or sets the port used for SMTP transactions.
+            </summary>
+            <returns>An System.Int32 that contains the port number on the SMTP host. The default value is 25.</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">The value specified for a set operation was less than zero.</exception>
+            <exception cref="T:System.InvalidOperationException">You cannot change the value of this property when an email is being sent.</exception>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.PickupDirectoryLocation">
+            <summary>
+            Gets or sets the folder where applications save mail messages to be processed by the local SMTP server.
+            </summary>
+            <returns>A System.String that specifies the pickup directory for mail messages.</returns>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.Host">
+            <summary>
+            Gets or sets the name or IP address of the host used for SMTP transactions.
+            </summary>
+            <returns>A System.String that contains the name or IP address of the computer to use for SMTP transactions.</returns>
+            <exception cref="T:System.ArgumentNullException">The value specified for a set operation is null.</exception>
+            <exception cref="T:System.ArgumentException"></exception>
+            <exception cref="T:System.InvalidOperationException">You cannot change the value of this property when an email is being sent.</exception>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.EnableSsl">
+            <summary>
+            Specify whether the System.Net.Mail.SmtpClient uses Secure Sockets Layer (SSL) to encrypt the connection.
+            </summary>
+            <returns>true if the System.Net.Mail.SmtpClient uses SSL; otherwise, false. The default is false.</returns>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.DeliveryMethod">
+            <summary>
+            Specifies how outgoing email messages will be handled.
+            </summary>
+            <returns>An System.Net.Mail.SmtpDeliveryMethod that indicates how email messages are delivered. The default is <see cref="F:System.Net.Mail.SmtpDeliveryMethod.Network"/></returns>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.DeliveryFormat">
+            <summary>
+            Gets or sets the delivery format used by System.Net.Mail.SmtpClient to send e-mail.
+            </summary>
+            <returns>Returns System.Net.Mail.SmtpDeliveryFormat. The delivery format used by System.Net.Mail.SmtpClient.</returns>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.UseDefaultCredentials">
+            <summary>
+            Gets or sets a System.Boolean value that controls whether the System.Net.CredentialCache.DefaultCredentials are sent with requests.
+            </summary>
+            <returns>true if the default credentials are used; otherwise false. The default value is false.</returns>
+            <exception cref="T:System.InvalidOperationException">You cannot change the value of this property when an e-mail is being sent.</exception>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpOptions.Credentials">
+            <summary>
+            Gets or sets the credentials used to authenticate the sender.
+            </summary>
+            <returns>
+            An System.Net.ICredentialsByHost that represents the credentials to use for authentication;
+            or null if no credentials have been specified.
+            </returns>
+            <exception cref="T:System.InvalidOperationException">You cannot change the value of this property when an email is being sent.</exception>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpOptions.Validate">
+            <summary>
+            validate if the smtp options are all set correctly
+            </summary>
+        </member>
+        <member name="T:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel">
+            <summary>
+            the smtp client email delivery channel
+            </summary>
+            <summary>
+            partial part for <see cref="T:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel"/>
+            </summary>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.Send(Email.Net.EmailMessage)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.SendAsync(Email.Net.EmailMessage,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="F:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.Name">
+            <summary>
+            the name of the email delivery channel
+            </summary>
+        </member>
+        <member name="P:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.Email#Net#Channel#IEmailDeliveryChannel#Name">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.#ctor(Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel"/>.
+            </summary>
+            <param name="options">the email service options.</param>
+            <exception cref="T:System.ArgumentNullException">if EmailDeliveryChannels or options are null.</exception>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.GetSmtpOptions(System.Collections.Generic.IEnumerable{Email.Net.Channel.ChannelData})">
+            <summary>
+            get the smtp options, if the data list has any custom we will use that, if not we will return the smtp options specified in the ChannelOptions
+            </summary>
+            <param name="data">the list of channel data</param>
+            <returns><see cref="T:Email.Net.Channel.Smtp.SmtpOptions"/> instance</returns>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.CreateClient(Email.Net.Channel.Smtp.SmtpOptions)">
+            <summary>
+            create an <see cref="T:System.Net.Mail.SmtpClient"/> instance using the given <see cref="T:Email.Net.Channel.Smtp.SmtpOptions"/>, 
+            </summary>
+            <param name="options">the <see cref="T:Email.Net.Channel.Smtp.SmtpOptions"/> instance</param>
+            <returns><see cref="T:System.Net.Mail.SmtpClient"/> instance</returns>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.CreateMessage(Email.Net.EmailMessage)">
+            <summary>
+            create a <see cref="T:System.Net.Mail.MailMessage"/> instance from the <see cref="T:Email.Net.EmailMessage"/> instance
+            </summary>
+            <param name="message">the <see cref="T:Email.Net.EmailMessage"/> instance</param>
+            <returns>an instance of <see cref="T:System.Net.Mail.MailMessage"/></returns>
+            <exception cref="T:System.ArgumentNullException">if the <paramref name="message"/>is null</exception>
+        </member>
+        <member name="M:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.SetAttachments(System.Net.Mail.MailMessage,System.Collections.Generic.IEnumerable{Email.Net.Attachment})">
+            <summary>
+            add the given list of attachments to the <see cref="T:System.Net.Mail.MailMessage"/> instance
+            </summary>
+            <param name="message">the <see cref="T:System.Net.Mail.MailMessage"/> instance</param>
+            <param name="attachments">the list of attachments to add</param>
+        </member>
+        <member name="T:Email.Net.SmtpChannelMessageComposerExtensions">
+            <summary>
+            the extensions methods over the <see cref="T:Email.Net.Factories.EmailMessageComposer"/> factory.
+            </summary>
+        </member>
+        <member name="M:Email.Net.SmtpChannelMessageComposerExtensions.UseCustomSmtpOptions(Email.Net.Factories.EmailMessageComposer,Email.Net.Channel.Smtp.SmtpOptions)">
+            <summary>
+            pass a custom channel data to configure a custom smtp options to override the base smtp configuration
+            </summary>
+            <param name="messageComposer">the message composer instance</param>
+            <param name="smtpOptions">the smtp options instance</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="T:Email.Net.SmtpEmailServiceFactoryExtensions">
+            <summary>
+            the extensions methods over the <see cref="T:Email.Net.Factories.EmailServiceFactory"/> factory.
+            </summary>
+        </member>
+        <member name="M:Email.Net.SmtpEmailServiceFactoryExtensions.UseSmtp(Email.Net.Factories.EmailServiceFactory,System.Action{Email.Net.Channel.Smtp.SmtpEmailDeliveryChannelOptions})">
+            <summary>
+            add the SMTP Channel to be used with your email service.
+            </summary>
+            <param name="builder">the <see cref="T:Email.Net.Factories.EmailServiceFactory"/> instance.</param>
+            <param name="config">the configuration builder instance.</param>
+            <returns>instance of <see cref="T:Email.Net.Factories.EmailServiceFactory"/> to enable methods chaining.</returns>
+        </member>
+        <member name="T:Email.Net.EmailService">
+            <summary>
+            the email service used to abstract the email sending
+            </summary>
+            <summary>
+            partial part for <see cref="T:Email.Net.EmailService"/>
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailService.Send(Email.Net.EmailMessage)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.EmailService.Send(Email.Net.EmailMessage,System.String)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.EmailService.Send(Email.Net.EmailMessage,Email.Net.Channel.IEmailDeliveryChannel)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.EmailService.SendAsync(Email.Net.EmailMessage,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.EmailService.SendAsync(Email.Net.EmailMessage,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.EmailService.SendAsync(Email.Net.EmailMessage,Email.Net.Channel.IEmailDeliveryChannel,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.EmailService.#ctor(System.Collections.Generic.IEnumerable{Email.Net.Channel.IEmailDeliveryChannel},Email.Net.EmailServiceOptions)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailService"/>.
+            </summary>
+            <param name="EmailDeliveryChannels">the list of supported email delivery channels.</param>
+            <param name="options">the email service options.</param>
+            <exception cref="T:System.ArgumentNullException">if EmailDeliveryChannels or options are null.</exception>
+            <exception cref="T:System.ArgumentException">if EmailDeliveryChannels list is empty.</exception>
+            <exception cref="T:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException">if the default email delivery channel cannot be found.</exception>
+        </member>
+        <member name="P:Email.Net.EmailService.Options">
+            <summary>
+            Get the email service options instance
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailService.Channels">
+            <summary>
+            Get the list of email delivery channels attached to this email service.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailService.DefaultChannel">
+            <summary>
+            Get the default email delivery channel attached to this email service.
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailService.CheckMessageFromValue(Email.Net.EmailMessage)">
+            <summary>
+            check if the message from value is supplied
+            </summary>
+            <param name="message">the message instance</param>
+        </member>
+        <member name="T:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException">
+            <summary>
+            exception thrown when no email delivery channel has been found
+            </summary>
+        </member>
+        <member name="P:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException.EmailDeliveryChannelName">
+            <summary>
+            the name of the email delivery channel
+            </summary>
+        </member>
+        <member name="M:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException.#ctor(System.String)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException.#ctor(System.String,System.String)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException.#ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Email.Net.Exceptions.RequiredOptionValueNotSpecifiedException`1">
+            <summary>
+            exception thrown when a required exception value is not specified
+            </summary>
+        </member>
+        <member name="M:Email.Net.Exceptions.RequiredOptionValueNotSpecifiedException`1.#ctor(System.String,System.String)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Exceptions.RequiredOptionValueNotSpecifiedException`1.#ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+            <inheritdoc/>
+        </member>
+        <member name="P:Email.Net.Exceptions.RequiredOptionValueNotSpecifiedException`1.OptionsType">
+            <summary>
+            the option object type
+            </summary>
+        </member>
+        <member name="P:Email.Net.Exceptions.RequiredOptionValueNotSpecifiedException`1.OptionsName">
+            <summary>
+            option parameter name
+            </summary>
+        </member>
+        <member name="T:Email.Net.Factories.EmailMessageComposer">
+            <summary>
+            a factory for creating the mail message.
+            </summary>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithSubject(System.String)">
+            <summary>
+            set the message subject content.
+            </summary>
+            <param name="subject">the message subject content</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithHtmlContent(System.String)">
+            <summary>
+            set the message HTML content.
+            </summary>
+            <param name="htmlBody">the message HTML content</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithPlainTextContent(System.String)">
+            <summary>
+            set the message plain text content.
+            </summary>
+            <param name="plainTextBody">the message plain text content</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.SetCharsetTo(System.String)">
+            <summary>
+            set the character set for your message.
+            </summary>
+            <param name="charset">the charset.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.From(System.String,System.String)">
+            <summary>
+            add the send From email address.
+            </summary>
+            <param name="emailAddress">sender email address.</param>
+            <param name="displayName">the name of the sender.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.From(System.Net.Mail.MailAddress)">
+            <summary>
+            add the send From email address.
+            </summary>
+            <param name="mailAddress">the sender email address.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.To(System.String,System.String,System.Char)">
+            <summary>
+            add the send To email address.
+            </summary>
+            <param name="emailAddress">recipient email address.</param>
+            <param name="displayName">name of the recipient, only supply this value if you are passing one email address, if you're passing multiple email this value will be ignored.</param>
+            <param name="delimiter">if the email address is a list of email you can supply the delimiter of emails., by default is set to ";"</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.To(System.Net.Mail.MailAddress[])">
+            <summary>
+            add the send To email address.
+            </summary>
+            <param name="mailAddress">recipient email address.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.ReplyTo(System.String,System.String,System.Char)">
+            <summary>
+            add the ReplyTo To email address.
+            </summary>
+            <param name="emailAddress">replayTo email address.</param>
+            <param name="displayName">name of the replayTo user, only supply this value if you are passing one email address, if you're passing multiple email this value will be ignored.</param>
+            <param name="delimiter">if the email address is a list of email you can supply the delimiter of emails., by default is set to ";"</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.ReplyTo(System.Net.Mail.MailAddress[])">
+            <summary>
+            add the ReplyTo email address.
+            </summary>
+            <param name="mailAddress">replyTo email address.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithBcc(System.String,System.String,System.Char)">
+            <summary>
+            add the Bcc To email address.
+            </summary>
+            <param name="emailAddress">Bcc email address.</param>
+            <param name="displayName">name of the Bcc user.</param>
+            <param name="delimiter">if the email address is a list of email you can supply the delimiter of emails., by default is set to ";"</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithBcc(System.Net.Mail.MailAddress[])">
+            <summary>
+            add the Bcc email address.
+            </summary>
+            <param name="mailAddress">Bcc email address.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithCc(System.String,System.String,System.Char)">
+            <summary>
+            add the Cc To email address.
+            </summary>
+            <param name="emailAddress">Cc email address.</param>
+            <param name="displayName">name of the Cc user.</param>
+            <param name="delimiter">if the email address is a list of email you can supply the delimiter of emails., by default is set to ";"</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithCc(System.Net.Mail.MailAddress[])">
+            <summary>
+            add the Cc email address.
+            </summary>
+            <param name="mailAddress">Cc email address.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithHeader(System.String,System.String)">
+            <summary>
+            add a new header value.
+            </summary>
+            <param name="key">the header key.</param>
+            <param name="value">the header value.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithHeaders(System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,System.String}})">
+            <summary>
+            set the headers value, this will overwrite the internal list with provided list.
+            </summary>
+            <param name="headers">the headers list.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithHighPriority">
+            <summary>
+            set the message priority to High.
+            </summary>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithLowPriority">
+            <summary>
+            set the message priority to Low.
+            </summary>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.WithNormalPriority">
+            <summary>
+            set the message priority to Normal.
+            </summary>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.PassChannelData(System.String,System.Object)">
+            <summary>
+            add the data to be passed to the channel.
+            </summary>
+            <param name="key">the data key.</param>
+            <param name="value">the data value.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.PassChannelData(Email.Net.Channel.ChannelData[])">
+            <summary>
+            add the data to be passed to the channel.
+            </summary>
+            <param name="data">the data instance.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.IncludeAttachment(Email.Net.Attachment[])">
+            <summary>
+            add the attachments to the message.
+            </summary>
+            <param name="attachments">the list of attachments</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailMessageComposer.Build">
+            <summary>
+            build the <see cref="T:Email.Net.EmailMessage"/> instance.
+            </summary>
+            <returns>Instance of <see cref="T:Email.Net.EmailMessage"/>.</returns>
+        </member>
+        <member name="T:Email.Net.Factories.EmailServiceFactory">
+            <summary>
+            the email service factory used to generate an instance of <see cref="T:Email.Net.EmailService"/>
+            </summary>
+            <summary>
+            partial part of <see cref="T:Email.Net.Factories.EmailServiceFactory"/>
+            </summary>
+        </member>
+        <member name="F:Email.Net.Factories.EmailServiceFactory.Instance">
+            <summary>
+            get an instance of the <see cref="T:Email.Net.Factories.EmailServiceFactory"/>
+            </summary>
+        </member>
+        <member name="M:Email.Net.Factories.EmailServiceFactory.UseOptions(System.Action{Email.Net.EmailServiceOptions})">
+            <summary>
+            set the options of the email service.
+            </summary>
+            <param name="options">the email option initializer.</param>
+            <returns>instance of <see cref="T:Email.Net.Factories.EmailServiceFactory"/> to enable method chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailServiceFactory.UseChannel(Email.Net.Channel.IEmailDeliveryChannel)">
+            <summary>
+            set the <see cref="T:Email.Net.Channel.IEmailDeliveryChannel"/> to be used by the email service.
+            </summary>
+            <param name="Channel">the <see cref="T:Email.Net.Channel.IEmailDeliveryChannel"/> instance</param>
+            <returns>instance of <see cref="T:Email.Net.Factories.EmailServiceFactory"/> to enable method chaining.</returns>
+        </member>
+        <member name="M:Email.Net.Factories.EmailServiceFactory.Create">
+            <summary>
+            create the email service instance.
+            </summary>
+            <returns>instance of <see cref="T:Email.Net.EmailService"/></returns>
+        </member>
+        <member name="T:Email.Net.EmailNetBuilder">
+            <summary>
+            the email.net DI builder.
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailNetBuilder.#ctor(Microsoft.Extensions.DependencyInjection.IServiceCollection,Email.Net.EmailServiceOptions)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailNetBuilder"/>.
+            </summary>
+            <param name="serviceCollection">the services collection instance.</param>
+            <param name="configuration">the email service option</param>
+        </member>
+        <member name="P:Email.Net.EmailNetBuilder.ServiceCollection">
+            <summary>
+            Get the service collection.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailNetBuilder.Configuration">
+            <summary>
+            Get the Email service options.
+            </summary>
+        </member>
+        <member name="T:Email.Net.IEmailService">
+            <summary>
+            the email service used to abstract the email sending
+            </summary>
+        </member>
+        <member name="M:Email.Net.IEmailService.Send(Email.Net.EmailMessage)">
+            <summary>
+            Sends the specified email message using the default <see cref="T:Email.Net.Channel.IEmailDeliveryChannel"/>.
+            </summary>
+            <param name="message">the email message to be send.</param>
+            <remarks>
+            the default email delivery channel should be specified 
+            in <see cref="P:Email.Net.EmailServiceOptions.DefaultEmailDeliveryChannel"/> option supplied to the EmailService instance.
+            </remarks>
+            <exception cref="T:System.ArgumentNullException">the given message instance is null.</exception>
+            <exception cref="T:System.ArgumentException">
+            the given message doesn't contain a 'From' (sender) email, 
+            and no default 'From' (sender) email is set in the <see cref="P:Email.Net.EmailServiceOptions.DefaultFrom"/> option supplied to the EmailService instance.
+            </exception>
+        </member>
+        <member name="M:Email.Net.IEmailService.Send(Email.Net.EmailMessage,System.String)">
+            <summary>
+            Sends the specified email message using the email delivery channel with the given name.
+            </summary>
+            <param name="message">the email message to be send</param>
+            <param name="channel_name">the name of the email delivery channel used for sending the email message.</param>
+            <exception cref="T:System.ArgumentNullException">the given message instance is null, or the channel name is null</exception>
+            <exception cref="T:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException">couldn't find any Channel with the given name</exception>
+            <exception cref="T:System.ArgumentException">
+            the given message doesn't contain a 'From' (sender) email, 
+            and no default 'From' (sender) email is set in the <see cref="P:Email.Net.EmailServiceOptions.DefaultFrom"/> option supplied to the EmailService instance.
+            </exception>
+        </member>
+        <member name="M:Email.Net.IEmailService.Send(Email.Net.EmailMessage,Email.Net.Channel.IEmailDeliveryChannel)">
+            <summary>
+            Sends the specified email message using the given email delivery channel.
+            </summary>
+            <param name="message">the email message to be send</param>
+            <param name="channel">the email delivery channel used for sending the email message.</param>
+            <exception cref="T:System.ArgumentNullException">the given message instance is null, or the channel is null</exception>
+            <exception cref="T:System.ArgumentException">
+            the given message doesn't contain a 'From' (sender) email, 
+            and no default 'From' (sender) email is set in the <see cref="P:Email.Net.EmailServiceOptions.DefaultFrom"/> option supplied to the EmailService instance.
+            </exception>
+        </member>
+        <member name="M:Email.Net.IEmailService.SendAsync(Email.Net.EmailMessage,System.Threading.CancellationToken)">
+            <summary>
+            Sends the specified email message using the default <see cref="T:Email.Net.Channel.IEmailDeliveryChannel"/>.
+            </summary>
+            <param name="message">the email message to be send</param>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> to observe while waiting for the task to complete.</param>
+            <remarks>
+            the default email delivery channel should be specified 
+            in <see cref="P:Email.Net.EmailServiceOptions.DefaultEmailDeliveryChannel"/> option supplied to the EmailService instance.
+            </remarks>
+            <exception cref="T:System.ArgumentNullException">the given message instance is null.</exception>
+            <exception cref="T:System.ArgumentException">
+            the given message doesn't contain a 'From' (sender) email, 
+            and no default 'From' (sender) email is set in the <see cref="P:Email.Net.EmailServiceOptions.DefaultFrom"/> option supplied to the EmailService instance.
+            </exception>
+        </member>
+        <member name="M:Email.Net.IEmailService.SendAsync(Email.Net.EmailMessage,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Sends the specified email message using the email delivery channel with the given name.
+            </summary>
+            <param name="message">the email message to be send</param>
+            <param name="channel_name">the name of the email delivery channel used for sending the email message.</param>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> to observe while waiting for the task to complete.</param>
+            <exception cref="T:System.ArgumentNullException">the given message instance is null, or the channel name is null</exception>
+            <exception cref="T:Email.Net.Exceptions.EmailDeliveryChannelNotFoundException">couldn't find any Channel with the given name</exception>
+            <exception cref="T:System.ArgumentException">
+            the given message doesn't contain a 'From' (sender) email, 
+            and no default 'From' (sender) email is set in the <see cref="P:Email.Net.EmailServiceOptions.DefaultFrom"/> option supplied to the EmailService instance.
+            </exception>
+        </member>
+        <member name="M:Email.Net.IEmailService.SendAsync(Email.Net.EmailMessage,Email.Net.Channel.IEmailDeliveryChannel,System.Threading.CancellationToken)">
+            <summary>
+            Sends the specified email message using the given email delivery channel.
+            </summary>
+            <param name="message">the email message to be send</param>
+            <param name="channel">the email delivery channel used for sending the email message.</param>
+            <param name="cancellationToken">A <see cref="T:System.Threading.CancellationToken"/> to observe while waiting for the task to complete.</param>
+            <exception cref="T:System.ArgumentNullException">the given message instance is null, or the channel is null</exception>
+            <exception cref="T:System.ArgumentException">
+            the given message doesn't contain a 'From' (sender) email, 
+            and no default 'From' (sender) email is set in the <see cref="P:Email.Net.EmailServiceOptions.DefaultFrom"/> option supplied to the EmailService instance.
+            </exception>
+        </member>
+        <member name="T:Email.Net.Priority">
+            <summary>
+            Specifies the priority of the message.
+            </summary>
+        </member>
+        <member name="F:Email.Net.Priority.Normal">
+            <summary>
+            The email has normal priority.
+            </summary>
+        </member>
+        <member name="F:Email.Net.Priority.Low">
+            <summary>
+             The email has low priority.
+            </summary>
+        </member>
+        <member name="F:Email.Net.Priority.High">
+            <summary>
+            The email has high priority.
+            </summary>
+        </member>
+        <member name="T:Email.Net.Attachment">
+            <summary>
+            base model for all attachment types
+            </summary>
+            <summary>
+            partial part for <see cref="T:Email.Net.Attachment"/>
+            </summary>
+        </member>
+        <member name="M:Email.Net.Attachment.#ctor(System.String)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.Attachment"/>
+            </summary>
+            <param name="fileName">the name of the file with extension</param>
+        </member>
+        <member name="P:Email.Net.Attachment.FileName">
+            <summary>
+            the original name of the file including the extension
+            </summary>
+        </member>
+        <member name="P:Email.Net.Attachment.Extension">
+            <summary>
+            the file extension.
+            </summary>
+        </member>
+        <member name="P:Email.Net.Attachment.FileType">
+            <summary>
+            the mime-type of the file
+            </summary>
+        </member>
+        <member name="M:Email.Net.Attachment.GetAsByteArray">
+            <summary>
+            get the file content as a byte array
+            </summary>
+            <returns>the file content as a byte array</returns>
+        </member>
+        <member name="M:Email.Net.Attachment.GetAsBase64">
+            <summary>
+            get the file content as base64
+            </summary>
+            <returns>the file content as base64</returns>
+        </member>
+        <member name="M:Email.Net.Attachment.ToString">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Attachment.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Attachment.Equals(Email.Net.Attachment)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Attachment.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Attachment.op_Equality(Email.Net.Attachment,Email.Net.Attachment)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Attachment.op_Inequality(Email.Net.Attachment,Email.Net.Attachment)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Email.Net.Base64Attachement">
+            <summary>
+            attachment represented by the file as a base64 string
+            </summary>
+        </member>
+        <member name="M:Email.Net.Base64Attachement.#ctor(System.String,System.String)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.Base64Attachement"/>.
+            </summary>
+            <param name="fileName">the name of the file with extension.</param>
+            <param name="base64">the file content as a base64.</param>
+            <exception cref="T:System.ArgumentNullException">base64 is null.</exception>
+            <exception cref="T:System.FormatException">
+            The length of s, ignoring white-space characters, is not zero or a multiple of
+            4. -or- The format of s is invalid. s contains a non-base-64 character, more
+            than two padding characters, or a non-white space-character among the padding
+            characters.
+            </exception>
+        </member>
+        <member name="P:Email.Net.Base64Attachement.Base64FileContent">
+            <summary>
+            the file content as a base64 content
+            </summary>
+        </member>
+        <member name="M:Email.Net.Base64Attachement.GetAsByteArray">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.Base64Attachement.GetAsBase64">
+            <inheritdoc/>
+        </member>
+        <member name="T:Email.Net.ByteArrayAttachment">
+            <summary>
+            attachment represented by the file as a byte array
+            </summary>
+        </member>
+        <member name="M:Email.Net.ByteArrayAttachment.#ctor(System.String,System.Byte[])">
+            <summary>
+            create an instance of <see cref="T:Email.Net.ByteArrayAttachment"/>.
+            </summary>
+            <param name="fileName">the name of the file with extension.</param>
+            <param name="file">file content as a byte[].</param>
+        </member>
+        <member name="P:Email.Net.ByteArrayAttachment.ByteArrayFileContent">
+            <summary>
+            the file as a byte[]
+            </summary>
+        </member>
+        <member name="M:Email.Net.ByteArrayAttachment.GetAsByteArray">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.ByteArrayAttachment.GetAsBase64">
+            <inheritdoc/>
+        </member>
+        <member name="T:Email.Net.FilePathAttachment">
+            <summary>
+            attachment represented by the file path
+            </summary>
+        </member>
+        <member name="M:Email.Net.FilePathAttachment.#ctor(System.String)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.FilePathAttachment"/>
+            </summary>
+            <param name="filePath"></param>
+            <exception cref="T:System.ArgumentNullException">file path is null.</exception>
+            <exception cref="T:System.IO.FileNotFoundException">the file at the specified path doesn't exist.</exception>
+            <exception cref="T:System.ArgumentException">path contains one or more of the invalid characters defined in System.IO.Path.GetInvalidPathChars, or the value is empty.</exception>
+        </member>
+        <member name="P:Email.Net.FilePathAttachment.FilePath">
+            <summary>
+            the path to the file this attachment is referring to
+            </summary>
+        </member>
+        <member name="M:Email.Net.FilePathAttachment.GetAsBase64">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.FilePathAttachment.GetAsByteArray">
+            <inheritdoc/>
+        </member>
+        <member name="T:Email.Net.EmailMessage">
+            <summary>
+            defines the mail message.
+            </summary>
+            <summary>
+            partial part for <see cref="T:Email.Net.EmailMessage"/>
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.Priority">
+            <summary>
+            Gets or sets the priority of this e-mail message.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.Subject">
+            <summary>
+            the subject of the message
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.HtmlBody">
+            <summary>
+            Get message HMTL body.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.PlainTextBody">
+            <summary>
+            Get message plain text body.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.Charset">
+            <summary>
+            Get or set the optional character set for your message.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.From">
+            <summary>
+            the email address to send From it
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.To">
+            <summary>
+            the email address to send the email to it
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.ReplyTo">
+            <summary>
+            Gets or sets the ReplyTo address for the mail message.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.Bcc">
+            <summary>
+            Bcc stands for blind carbon copy which is similar to that of Cc except that the Email address
+            of the recipients specified in this field do not appear in the received message header and the
+            recipients in the To or Cc fields will not know that a copy sent to these address.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.Cc">
+            <summary>
+            Cc: (Carbon Copy) - Put the email address(es) here if you are sending a copy for their information
+            (and you want everyone to explicitly see this) Bcc: (Blind Carbon Copy) - Put the email address here
+            if you are sending them a Copy and you do not want the other recipients to see that you sent it to this contact.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.Attachments">
+            <summary>
+            list of attachments
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.Headers">
+            <summary>
+            Gets the e-mail headers that are transmitted with this e-mail message.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailMessage.ChannelData">
+            <summary>
+            get the collection of additional data need to be passed to the email channel for further configuration
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailMessage.#ctor(System.String,System.String,System.String,System.String,System.Net.Mail.MailAddress,System.Collections.Generic.ICollection{System.Net.Mail.MailAddress},Email.Net.Priority,System.Collections.Generic.ICollection{System.Net.Mail.MailAddress},System.Collections.Generic.ICollection{System.Net.Mail.MailAddress},System.Collections.Generic.ICollection{System.Net.Mail.MailAddress},System.Collections.Generic.ICollection{Email.Net.Attachment},System.Collections.Generic.IDictionary{System.String,System.String},System.Collections.Generic.ICollection{Email.Net.Channel.ChannelData})">
+            <summary>
+            create instance of <see cref="T:Email.Net.EmailMessage"/> with all properties
+            </summary>
+            <param name="subject">the message subject</param>
+            <param name="plainTextBody">the message plan text body</param>
+            <param name="htmlBody">the message HTML body</param>
+            <param name="charset"></param>
+            <param name="from">the from mail address</param>
+            <param name="to">the recipient email address</param>
+            <param name="priority">message priority</param>
+            <param name="replyTo">reply to mail addresses</param>
+            <param name="bcc">bcc mail addresses</param>
+            <param name="cc">cc mail addresses</param>
+            <param name="attachments">attachments list</param>
+            <param name="headers">headers collection</param>
+            <param name="channelData">the list of channel data</param>
+        </member>
+        <member name="M:Email.Net.EmailMessage.SetFrom(System.Net.Mail.MailAddress)">
+            <summary>
+            set the from mail address
+            </summary>
+            <param name="from">the from mail address</param>
+        </member>
+        <member name="M:Email.Net.EmailMessage.GetEncodingFromCharset">
+            <summary>
+            get the encoding instance from the given charset
+            </summary>
+            <returns>the encoding instance, or null</returns>
+        </member>
+        <member name="M:Email.Net.EmailMessage.Compose">
+            <summary>
+            create an instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to start composing the message data.
+            </summary>
+            <returns>instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/>.</returns>
+        </member>
+        <member name="T:Email.Net.EmailServiceOptions">
+            <summary>
+            the options for configuring the email service
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailServiceOptions.DefaultEmailDeliveryChannel">
+            <summary>
+            the name of the default email delivery channel, by default is set to <see cref="F:Email.Net.Channel.Smtp.SmtpEmailDeliveryChannel.Name"/>
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailServiceOptions.DefaultFrom">
+            <summary>
+            the default email to be used as the "From" value.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailServiceOptions.PauseSending">
+            <summary>
+            Get or set if the email sending is paused, if set to true no email will be sent. by default is set to false
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailServiceOptions.Validate">
+            <summary>
+            validate if the options are all set correctly
+            </summary>
+            <exception cref="T:Email.Net.Exceptions.RequiredOptionValueNotSpecifiedException`1">if the required options are not specified</exception>
+        </member>
+        <member name="T:Email.Net.EmailSendingError">
+            <summary>
+            class defines the email sending error
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailSendingError.#ctor(System.Exception)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailSendingError"/>
+            </summary>
+            <param name="exception">the exception associated with this error</param>
+            <exception cref="T:System.ArgumentNullException">exception is null</exception>
+        </member>
+        <member name="M:Email.Net.EmailSendingError.#ctor(System.String,System.String)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailSendingError"/>
+            </summary>
+            <param name="code">the code of the error</param>
+            <param name="message">the message of the error</param>
+            <exception cref="T:System.ArgumentNullException">if any argument null</exception>
+        </member>
+        <member name="M:Email.Net.EmailSendingError.#ctor(System.String,System.String,System.Exception)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailSendingError"/>
+            </summary>
+            <param name="code">the code of the error</param>
+            <param name="message">the message of the error</param>
+            <param name="exception">the exception associated with this error</param>
+            <exception cref="T:System.ArgumentNullException">if any argument null</exception>
+        </member>
+        <member name="P:Email.Net.EmailSendingError.Code">
+            <summary>
+            Get the error code.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailSendingError.Message">
+            <summary>
+            Get the error message.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailSendingError.Exception">
+            <summary>
+            the exception associated with this error if any
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailSendingError.ToString">
+            <inheritdoc/>
+        </member>
+        <member name="T:Email.Net.EmailSendingResult">
+            <summary>
+            the email sending result
+            </summary>
+            <summary>
+            the partial part for <see cref="T:Email.Net.EmailSendingResult"/>
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailSendingResult.IsSuccess">
+            <summary>
+            Get if the email has been sent successfully.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailSendingResult.ChannelName">
+            <summary>
+            Get the name of the channel used to send the email.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailSendingResult.MetaData">
+            <summary>
+            method data associated with this result if any.
+            </summary>
+        </member>
+        <member name="P:Email.Net.EmailSendingResult.Errors">
+            <summary>
+            Get the errors associated with the sending failure.
+            </summary>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.#ctor(System.Boolean,System.String,Email.Net.EmailSendingError[])">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailSendingResult"/>.
+            </summary>
+            <param name="isSuccess">true if the sending was successfully</param>
+            <param name="channelName">the name of the channel used to sent the email.</param>
+            <param name="errors">the errors associated with the sending.</param>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.ToString">
+            <inheritdoc/>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.AddError(Email.Net.EmailSendingError)">
+            <summary>
+            add a new error to the errors list.
+            </summary>
+            <param name="error">the error to add.</param>
+            <returns>the <see cref="T:Email.Net.EmailSendingResult"/> instance to enable methods chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">the error is null</exception>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.AddError(System.Exception)">
+            <summary>
+            add a new error to the errors list.
+            </summary>
+            <param name="exception">the exception to add as error.</param>
+            <returns>the <see cref="T:Email.Net.EmailSendingResult"/> instance to enable methods chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">the error is null</exception>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.AddMetaData(System.String,System.Object)">
+            <summary>
+            add a new error to the errors list.
+            </summary>
+            <param name="key">the key of the meta-data.</param>
+            <param name="value">the value of the meta-data.</param>
+            <returns>the <see cref="T:Email.Net.EmailSendingResult"/> instance to enable methods chaining.</returns>
+            <exception cref="T:System.ArgumentNullException">the key is null</exception>
+            <exception cref="T:System.ArgumentException">key is empty, or An element with the same key already exists</exception>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.GetMetaData``1(System.String,``0)">
+            <summary>
+            get the meta-data with the given key, if not found default will be returned
+            </summary>
+            <typeparam name="TValue">the type of the value</typeparam>
+            <param name="key">the meta data key</param>
+            <param name="defaultValue">the default value to return if noting found, by default is it set to "default"</param>
+            <returns>instance of the value for the given key, or default if not found</returns>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.Success(System.String)">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailSendingResult"/> with a success state.
+            </summary>
+            <param name="channelName">the name of the channel used to send the email.</param>
+            <returns>instance of <see cref="T:Email.Net.EmailSendingResult"/></returns>
+        </member>
+        <member name="M:Email.Net.EmailSendingResult.Failure(System.String,Email.Net.EmailSendingError[])">
+            <summary>
+            create an instance of <see cref="T:Email.Net.EmailSendingResult"/> with a failure state.
+            </summary>
+            <param name="channelName">the name of the channel used to send the email.</param>
+            <param name="errors">errors associated with the failure if any.</param>
+            <returns>instance of <see cref="T:Email.Net.EmailSendingResult"/></returns>
+        </member>
+        <member name="T:Email.Net.EmailSendingResult.MetaDataKeys">
+            <summary>
+            this static class holds the keys names used in the email sending meta-data
+            </summary>
+        </member>
+        <member name="F:Email.Net.EmailSendingResult.MetaDataKeys.SendingPaused">
+            <summary>
+            key to indicate whether the sending is paused.
+            </summary>
+        </member>
+        <member name="T:Email.Net.GeneralExtensions">
+            <summary>
+            general extension methods
+            </summary>
+        </member>
+        <member name="M:Email.Net.GeneralExtensions.IsValid(System.String)">
+            <summary>
+            check if the given string is not null or empty or white space
+            </summary>
+            <param name="value">the string value to be checked</param>
+            <returns>true if valid, false if not</returns>
+        </member>
+        <member name="M:Email.Net.GeneralExtensions.GetData(System.Collections.Generic.IEnumerable{Email.Net.Channel.ChannelData},System.String)">
+            <summary>
+            get the data with the given key.
+            </summary>
+            <param name="data">the source list.</param>
+            <param name="key">the data key</param>
+            <returns>the <see cref="T:Email.Net.Channel.ChannelData"/> instance</returns>
+        </member>
+        <member name="T:Email.Net.MessageComposerExtensions">
+            <summary>
+            the extensions methods over the <see cref="T:Email.Net.Factories.EmailMessageComposer"/> factory.
+            </summary>
+        </member>
+        <member name="M:Email.Net.MessageComposerExtensions.UseCustomApiKey(Email.Net.Factories.EmailMessageComposer,System.String)">
+            <summary>
+            pass a custom channel data to configure a custom apiKey to be used when sending the email with an channel that supports the ApiKey configuration.
+            </summary>
+            <param name="messageComposer">the message composer instance.</param>
+            <param name="apiKey">the apiKey to be used.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.MessageComposerExtensions.SetMessageId(Email.Net.Factories.EmailMessageComposer,System.String)">
+            <summary>
+            pass a custom channel data to configure a messageId to be sent with the email if the channel supports the messageId configuration.
+            </summary>
+            <param name="messageComposer">the message composer instance.</param>
+            <param name="messageId">the messageId to be used.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.MessageComposerExtensions.SetMailingId(Email.Net.Factories.EmailMessageComposer,System.String)">
+            <summary>
+            pass a custom channel data to configure a mailingId to be sent with the email if the channel supports the mailingId configuration.
+            </summary>
+            <param name="messageComposer">the message composer instance.</param>
+            <param name="mailingId">the mailing to be used.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="M:Email.Net.MessageComposerExtensions.SetCampaignId(Email.Net.Factories.EmailMessageComposer,System.String)">
+            <summary>
+            pass a custom channel data to configure a campaignId to be sent with the email if the channel supports the campaignId configuration.
+            </summary>
+            <param name="messageComposer">the message composer instance.</param>
+            <param name="campaignId">the campaignId to be used.</param>
+            <returns>Instance of <see cref="T:Email.Net.Factories.EmailMessageComposer"/> to enable fluent chaining.</returns>
+        </member>
+        <member name="T:Email.Net.Utilities.FileHelper">
+            <summary>
+            a set of helpers to perform file relation actions.
+            </summary>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.FileNameHasExtension(System.String)">
+            <summary>
+            validate if the given file name has an extension
+            </summary>
+            <param name="fileName"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.GetFileExtension(System.String)">
+            <summary>
+            get the extension of the file
+            </summary>
+            <param name="fileName">the name of file with extension</param>
+            <returns>the extension of the file with "."</returns>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.AddExtension(System.String,System.String)">
+            <summary>
+            this will add an extension to the file base on the given file Type 'MimeType'
+            </summary>
+            <param name="fileName">the name of the file</param>
+            <param name="fileType">the type of the file</param>
+            <returns>the new name with the extension</returns>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.IsValidMimeTypeForExtension(System.String,System.String)">
+            <summary>
+            validate if file extension belong to given mime-type
+            </summary>
+            <param name="mimeType">the mimeType</param>
+            <param name="fileName">the file name with extension</param>
+            <returns>true if valid, false if not</returns>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.IsMimeTypeValid(System.String)">
+            <summary>
+            validate if the given mime type is a valid type
+            </summary>
+            <param name="mimeType">the type to validate</param>
+            <returns>true if valid</returns>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.GetMimeTypeExtension(System.String)">
+            <summary>
+            get the extension of given mime type
+            </summary>
+            <param name="mimeType">the mime type</param>
+            <returns>the extension</returns>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.GetFileMimeType(System.String)">
+            <summary>
+            get the mime type for the given file name extension, if noting found null will be returned
+            </summary>
+            <param name="fileName">file name</param>
+            <returns>the mime-type if exist otherwise null will be returned</returns>
+            <exception cref="T:System.ArgumentException">if the given file is null or the name doesn't have an extension</exception>
+        </member>
+        <member name="M:Email.Net.Utilities.FileHelper.GetExtensionMimeType(System.String)">
+            <summary>
+            get the mime-type of the given extension
+            </summary>
+            <param name="extension">the extension to retrieve the mime-type for it</param>
+            <returns>the mime-type if exist otherwise null will be returned</returns>
+        </member>
+    </members>
+</doc>

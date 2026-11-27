@@ -1,0 +1,127 @@
+﻿@page
+@model RegisterModel
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = "Register";
+    Dictionary<string, object> sessions = new Dictionary<string, object>();
+    String connectionString = "name=BSABEntities";
+    if (HttpContextAccessor.HttpContext.Session != null)
+    {
+        foreach (var s in HttpContextAccessor.HttpContext.Session.Keys)
+        {
+            sessions.Add(s, HttpContextAccessor.HttpContext.Session.GetString(s));
+            if (s == "ConnectionString")
+            {
+                connectionString = HttpContextAccessor.HttpContext.Session.GetString(s);
+            }
+
+        }
+    }
+    Model._db = new BSAB_RegulatGen.BSABEntities(connectionString);
+    // foreach (var m in Model._db.modules.Where(f => f.database_table != ""))
+    // {
+    //     m.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(sessions);
+    //     if (BSAB_RegulatGen.BuilderHelper.ReguireDelopyment(m))
+    //     {            
+    //         BSAB_RegulatGen.Helper.DeployModule(m.id, sessions);
+    //     }
+    // }
+    var system = Model._db.system_setting.FirstOrDefault();
+    
+    var sys = BSAB_RegulatGen.Helper.GetPlatformSystem();
+    string loginSystem = "";
+    if (HttpContextAccessor.HttpContext != null)
+    {
+        if (HttpContextAccessor.HttpContext.Session != null)
+        {
+            loginSystem = HttpContextAccessor.HttpContext.Session.GetString("ConnectionString");
+        }
+    }
+}
+
+@{
+    if (loginSystem != null && loginSystem != "")
+    {
+
+        <!-- Login form -->
+        <form class="login-form" id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <div class="card mb-0">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
+                            <img src="/Action/Download?id=@system?.logo" class="h-48px" alt="">
+                        </div>
+                        <h5 class="mb-0">Create account</h5>
+                        <span class="d-block text-muted">All fields are required</span>
+                    </div>
+
+                    <div class="text-center text-muted content-divider mb-3">
+                        <span class="px-2">Your credentials</span>
+                    </div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label">Email Address</label>
+                        <div class="form-control-feedback form-control-feedback-start">
+                            <input asp-for="Input.Email" type="text" class="form-control" placeholder="JohnDoe">
+                            <div class="form-control-feedback-icon">
+                                <i class="ph-user-circle text-muted"></i>
+                            </div>
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label">Password</label>
+                        <div class="form-control-feedback form-control-feedback-start">
+                            <input asp-for="Input.Password" type="password" class="form-control" placeholder="•••••••••••">
+                            <div class="form-control-feedback-icon">
+                                <i class="ph-lock text-muted"></i>
+                            </div>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Input.ConfirmPassword" class="form-label">Confirm Password</label>
+                        <div class="form-control-feedback form-control-feedback-start">
+                            <input asp-for="Input.ConfirmPassword" type="password" class="form-control" placeholder="•••••••••••">
+                            <div class="form-control-feedback-icon">
+                                <i class="ph-lock text-muted"></i>
+                            </div>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+                    </div>
+
+
+
+
+                    <button type="submit" class="btn btn-teal w-100">Register</button>
+
+                    <div class="text-center text-muted content-divider mb-3">
+                        <span class="px-2">Already having an account?</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-light w-100">Log in</a>
+                    </div>
+
+                    <span class="form-text text-center text-muted">By continuing, you're confirming that you've read our <a href="@Url.Action("Terms","Home")">Terms &amp; Conditions</a> and <a href="@Url.Action("Cookies","Home")">Cookie Policy</a></span>
+
+                </div>
+            </div>
+        </form>
+        <!-- /registration form -->
+    }
+    else
+    {
+        HttpContext.Session.SetString("ReturnUrl", Model.ReturnUrl);
+        Response.Redirect("/identity/Account/SelectApp");
+    }
+}
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+

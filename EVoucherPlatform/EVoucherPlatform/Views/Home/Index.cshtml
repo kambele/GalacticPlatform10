@@ -1,0 +1,556 @@
+﻿@using System.Data;
+@using ThePlatformCore.ViewModel;
+@using Microsoft.AspNetCore.Mvc;
+@using Microsoft.AspNetCore.Identity
+@using BSAB_RegulatGen;
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@model HomeViewModel;
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+    BSAB_RegulatGen.module m = (BSAB_RegulatGen.module)ViewBag.Module;
+    BSAB_RegulatGen.module_pages p = (BSAB_RegulatGen.module_pages)ViewBag.Page;
+    DataTable data = (DataTable)ViewBag.Data;
+    // var account = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(Model.Db.modules.Single(f => f.database_table == "accounts")," user = " + Model.AppUser.id.ToString());
+    var aacount = BSAB_RegulatGen.Helper.GetModuleData(Model.Db.modules.Single(f => f.slug == "entities"), "id = '" + Model.Session["CURRENT_USER_ENTITY_ID"] + "' ", "", "");
+    DataRow r = null;
+    foreach (DataRow row in aacount.Rows)
+    {
+        r = row;
+    }
+}
+<div class="text-center">
+    <h1 class="display-4">Welcome @Model.AppUser.first_name!</h1>
+</div>
+<div class="card card-body">
+    <div class="row text-center">
+        <div class="col-4">
+            <p><i class="ph-users-three bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["balance"]</h5>
+            <span class="text-muted fs-sm">BALANCE</span>
+        </div>
+
+        <div class="col-4">
+            <p><i class="ph-thumbs-up bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["commission"]</h5>
+            <span class="text-muted fs-sm">COMMISSION</span>
+        </div>
+
+        <div class="col-4">
+            <p><i class="ph-coins bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["points"]</h5>
+            <span class="text-muted fs-sm">POINTS</span>
+        </div>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="navbar border rounded px-1">
+                <div class="container-fluid">
+                    <ul class="nav align-items-center">
+                        <li class="nav-item">
+                            <a data-bs-toggle="tab" href="#tab-home-inbox" class="navbar-nav-link navbar-nav-link-icon rounded">
+                                <div class="d-flex align-items-center mx-md-1">
+                                    <i class="icon-exit2"></i>
+                                    <span class="d-none d-md-inline-block ms-2">Payable</span>
+                                    <span class="badge bg-primary rounded-pill ms-1 ms-md-2">@Model.Invoices.Count.ToString()</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="nav-item ms-1">
+                            <a data-bs-toggle="tab" href="#tab-home-outbox" class="navbar-nav-link navbar-nav-link-icon rounded">
+                                <div class="d-flex align-items-center mx-md-1">
+                                    <i class="icon-enter2"></i>
+                                    <span class="d-none d-md-inline-block ms-2">Receivable</span>
+                                    <span class="badge bg-primary rounded-pill ms-1 ms-md-2">@Model.Outvoices.Count.ToString()</span>
+                                </div>
+                            </a>
+                        </li>
+                        @{
+                            if (Model.AppUser.is_admin == true)
+                            {
+                                <li class="nav-item ms-1">
+                                    <a data-bs-toggle="modal" href="#MakeDeposit" class="navbar-nav-link navbar-nav-link-icon rounded">
+                                        <div class="d-flex align-items-center mx-md-1">
+                                            <i class="icon-cash3 "></i>
+                                            <span class="d-none d-md-inline-block ms-2">Deposit</span>
+                                        </div>
+                                    </a>
+                                </li>
+                            }
+                        }
+
+
+
+                        <li class="nav-item ms-1">
+                            <a href="#" class="navbar-nav-link navbar-nav-link-icon rounded">
+                                <div class="d-flex align-items-center mx-md-1">
+                                    <i class="ph-git-pull-request"></i>
+                                    <span class="d-none d-md-inline-block ms-2">Pull Requests</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+
+                    @{
+                        if (Model.AppUser.is_admin == true)
+                        {
+                            @Html.Raw(ViewBag.Deposit)
+                        }
+                    }
+                </div>
+            </div>
+
+
+
+
+            <br />
+            <div class="tab-content flex-lg-fill">
+
+
+                <div></div>
+
+
+
+
+
+                <div class="tab-pane fade active show" id="tab-home-inbox">
+                    @*                     <div class="card">
+                        <div class="card-body"> *@
+                    <div class="table-responsive">
+                        <table class="table-responsive table-striped table-responsive-stack" style="width: 100%;border-collapse:separate;  border-spacing: 0 3px;">
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">Invoice #</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Bill From</th>
+                                    <th scope="col">Item</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">Amount</th>
+                                    <th scope="col">Method</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    if (Model.Invoices != null)
+                                    {
+                                        foreach (var i in Model.Invoices)
+                                        {
+                                            <tr style="background-color: rgb(255, 255, 255);">
+                                                <td class="border-start border-start-width-3 border-start-@i.StatusTheme  rounded-0"></td>
+                                                <td data-label="Invoice #">
+                                                    <a data-bs-target="#Show_Invoice_@i.Id" data-bs-toggle="modal" href="#">@i.InvoiceNumber</a>
+
+                                                    @{
+                                                        var invoiceShow = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(Model.InvoiceModulePage, "Show Invoice: #" + i.InvoiceNumber, "Show_Invoice_" + i.Id, Model.Form, Model.Session, "Show_Invoice_" + i.Id, Model.ReturnUrl, "", "", "", i.InvoiceRow, null, null, false, false, true, false, true, false, false, "full");
+                                                    }
+                                                    @Html.Raw(invoiceShow)
+                                                </td>
+                                                <td data-label="Date">@i.Date</td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        @{
+                                                            if (i.BillFrom.logo != null && i.BillFrom.logo != 0)
+                                                            {
+                                                                <a href="#" class="d-inline-block me-3">
+                                                                    <img src="@Helper.GetImageSource(i.BillFrom.logo.ToString())" class="rounded-circle" width="40" height="40" alt="">
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a href="#" class="d-inline-flex align-items-center justify-content-center bg-teal text-white lh-1 rounded-pill w-40px h-40px me-3">
+                                                                    <span class="letter-icon">@Helper.GetEntityLetters(i.BillFrom)</span>
+                                                                </a>
+                                                            }
+                                                        }
+                                                        <div>
+                                                            <a href="#" class="text-body fw-semibold">@i.BillFrom.entity_name</a>
+                                                            <div class="d-flex align-items-center text-muted fs-sm">
+
+                                                                @i.BillFrom.website
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td data-label="Item">
+                                                    @{
+                                                        if (i.ParentModule != null && i.ParentDataRow != null)
+                                                        {
+                                                            <a class="" data-bs-toggle="modal" data-bs-target="#Show_@i.ParentModuleID.ToString()_@i.ParentDataID" href="#">@i.ParentModule.name</a>
+
+                                                            var modalModule = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(i.ParentModulePage, "Show " + i.ParentModule.name, "Show_" + i.ParentModuleID.ToString() + "_" + i.ParentDataID, Model.Form, Model.Session, "Show_" + i.ParentModuleID.ToString() + "_" + i.ParentDataID, Model.ReturnUrl, "", "", "", i.ParentDataRow, null, null, false, false, true, false, true, false, false, "full");
+
+                                                            @Html.Raw(modalModule)
+                                                        }
+                                                    }
+
+                                                </td>
+                                                <td data-label="Description">@i.Description</td>
+                                                <td data-label="Amount">@i.Amount</td>
+                                                <td data-label="Method">
+                                                    @{
+                                                        if (i.BillTo.id == Model.Entity.id)
+                                                        {
+                                                            var changeMethod = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(Model.InvoiceChangePage, "Change Payment Method: Invoice: #" + i.InvoiceNumber, "CShow_Invoice_" + i.Id, Model.Form, Model.Session, "CShow_Invoice_" + i.Id, Model.ReturnUrl, "", "", "", i.InvoiceRow, null, null, false, false, true, false, true, false, false);
+                                                            @Html.Raw(changeMethod)
+
+                                                            <button type="button" class="btn btn-flat-secondary btn-sm btn-xm" data-bs-target="#CShow_Invoice_@i.Id" data-bs-toggle="modal">
+                                                                <i class="mi-swap-horiz "></i>
+                                                            </button>
+                                                        }
+                                                    }
+
+                                                    @i.PaymentMethod
+                                                </td>
+                                                <td data-label="Status">
+                                                    <span class="badge bg-light border-start border-width-3 text-body rounded-start-0 border-@i.StatusTheme">@i.Status</span>
+
+                                                </td>
+                                                <td data-label="Action">
+                                                    @{
+                                                        if (i.Status == "Unpaid" && i.BillTo.id == Model.Entity.id)
+                                                        {
+                                                            if (i.PaymentMethod == "Credit/Debit Card")
+                                                            {
+                                                                <a class="btn btn-flat-success" href="#">
+                                                                    <i class="icon-credit-card2"></i>&nbsp;
+                                                                    <span>Pay now</span>
+                                                                </a>
+                                                            }
+                                                            if (i.PaymentMethod == "EFT")
+                                                            {
+                                                                var enterPayment = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(Model.InvoiceEnterPaymentPage, "Enter Payment: Invoice: #" + i.InvoiceNumber, "PShow_Invoice_" + i.Id, Model.Form, Model.Session, "PShow_Invoice_" + i.Id, Model.ReturnUrl, "", "", "", i.InvoiceRow, null, null, false, false, true, false, true, false, false);
+                                                                @Html.Raw(enterPayment)
+                                                                <a href="#" class="btn btn-flat-success btn-sm btn-xm" data-bs-target="#PShow_Invoice_@i.Id" data-bs-toggle="modal">
+                                                                    <i class="icon-cloud-upload2 "></i>&nbsp; Enter payment
+                                                                </a>
+                                                            }
+                                                            if (i.PaymentMethod == "EWallet")
+                                                            {
+                                                                var enterPayment = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(Model.InvoicePayEWalletPage, "Pay from Wallet: Invoice: #" + i.InvoiceNumber, "WShow_Invoice_" + i.Id, Model.Form, Model.Session, "WShow_Invoice_" + i.Id, Model.ReturnUrl, "", "", "", i.InvoiceRow, null, null, false, false, true, false, true, false, false);
+                                                                @Html.Raw(enterPayment)
+
+                                                                <a class="btn btn-flat-success" href="#" data-bs-target="#WShow_Invoice_@i.Id" data-bs-toggle="modal">
+                                                                    <i class="icon-wallet  "></i>&nbsp;
+                                                                    <span>Pay now</span>
+                                                                </a>
+                                                            }
+                                                        }
+                                                    }
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @*                         </div>
+                    </div> *@
+
+
+                </div>
+                <div class="tab-pane fade " id="tab-home-outbox">
+                    @*          <div class="card">
+                        <div class="card-body"> *@
+                    <div class="table-responsive">
+                        <table class="table-responsive table-striped table-responsive-stack" style="width: 100%;border-collapse:separate;  border-spacing: 0 3px;">
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">Invoice #</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Bill To</th>
+                                    <th scope="col">Item</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">Amount</th>
+                                    <th scope="col">Method</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    if (Model.Outvoices != null)
+                                    {
+                                        foreach (var i in Model.Outvoices)
+                                        {
+                                            <tr style="background-color: rgb(255, 255, 255);">
+                                                <td class="border-start border-start-width-3 border-start-@i.StatusTheme  rounded-0"></td>
+                                                <td data-label="Invoice #">
+                                                    <a data-bs-target="#Show_Invoice_@i.Id" data-bs-toggle="modal" href="#">@i.InvoiceNumber</a>
+
+                                                    @{
+                                                        var invoiceShow = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(Model.InvoiceModulePage, "Show Invoice: #" + i.InvoiceNumber, "Show_Invoice_" + i.Id, Model.Form, Model.Session, "Show_Invoice_" + i.Id, Model.ReturnUrl, "", "", "", i.InvoiceRow, null, null, false, false, true, false, true, false, false, "full");
+                                                    }
+                                                    @Html.Raw(invoiceShow)
+                                                </td>
+                                                <td data-label="Date">@i.Date</td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        @{
+                                                            if (i.BillTo.logo != null && i.BillTo.logo != 0)
+                                                            {
+                                                                <a href="#" class="d-inline-block me-3">
+                                                                    <img src="@Helper.GetImageSource(i.BillTo.logo.ToString())" class="rounded-circle" width="40" height="40" alt="">
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a href="#" class="d-inline-flex align-items-center justify-content-center bg-teal text-white lh-1 rounded-pill w-40px h-40px me-3">
+                                                                    <span class="letter-icon">@Helper.GetEntityLetters(i.BillTo)</span>
+                                                                </a>
+                                                            }
+                                                        }
+
+                                                        <div>
+                                                            <a href="#" class="text-body fw-semibold">@i.BillTo.entity_name</a>
+                                                            <div class="d-flex align-items-center text-muted fs-sm">
+
+                                                                @i.BillTo.email_address
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td data-label="Item">
+                                                    @{
+                                                        if (i.ParentModule != null && i.ParentDataRow != null)
+                                                        {
+                                                            <a class="" data-bs-toggle="modal" data-bs-target="#Show_@i.ParentModuleID.ToString()_@i.ParentDataID" href="#">@i.ParentModule.name</a>
+
+                                                            var modalModule = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(i.ParentModulePage, "Show " + i.ParentModule.name, "Show_" + i.ParentModuleID.ToString() + "_" + i.ParentDataID, Model.Form, Model.Session, "Show_" + i.ParentModuleID.ToString() + "_" + i.ParentDataID, Model.ReturnUrl, "", "", "", i.ParentDataRow, null, null, false, false, true, false, true, false, false, "full");
+
+                                                            @Html.Raw(modalModule)
+                                                        }
+                                                    }
+
+                                                </td>
+                                                <td data-label="Description">@i.Description</td>
+                                                <td data-label="Amount">@i.Amount</td>
+                                                <td data-label="Method">
+                                                    @{
+                                                        if (i.BillTo.id == Model.Entity.id)
+                                                        {
+                                                            var changeMethod = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(Model.InvoiceChangePage, "Change Payment Method: Invoice: #" + i.InvoiceNumber, "CShow_Invoice_" + i.Id, Model.Form, Model.Session, "CShow_Invoice_" + i.Id, Model.ReturnUrl, "", "", "", i.InvoiceRow, null, null, false, false, true, false, true, false, false);
+                                                            @Html.Raw(changeMethod)
+
+                                                            <button type="button" class="btn btn-flat-secondary btn-sm btn-xm" data-bs-target="#CShow_Invoice_@i.Id" data-bs-toggle="modal">
+                                                                <i class="mi-swap-horiz "></i>
+                                                            </button>
+                                                        }
+                                                    }
+                                                    @i.PaymentMethod
+                                                </td>
+                                                <td data-label="Status">
+                                                    <span class="badge bg-light border-start border-width-3 text-body rounded-start-0 border-@i.StatusTheme">@i.Status</span>
+
+
+
+                                                </td>
+                                                <td data-label="Action">
+                                                    @{
+                                                        if (i.Status == "Unpaid" && i.BillTo.id == Model.Entity.id)
+                                                        {
+                                                            if (i.PaymentMethod == "Credit/Debit Card")
+                                                            {
+                                                                <a class="btn btn-flat-success" href="#">
+                                                                    <i class="icon-credit-card2"></i>&nbsp;
+                                                                    <span>Pay now</span>
+                                                                </a>
+                                                            }
+                                                            if (i.PaymentMethod == "EFT")
+                                                            {
+
+                                                                var enterPayment = BSAB_RegulatGen.BuilderHelper.ModalFormAjaxHtml(Model.InvoiceEnterPaymentPage, "Enter Payment: Invoice: #" + i.InvoiceNumber, "PShow_Invoice_" + i.Id, Model.Form, Model.Session, "PShow_Invoice_" + i.Id, Model.ReturnUrl, "", "", "", i.InvoiceRow, null, null, false, false, true, false, true, false, false);
+                                                                @Html.Raw(enterPayment)
+
+                                                                <a href="#" class="btn btn-flat-success btn-sm btn-xm" data-bs-target="#PShow_Invoice_@i.Id" data-bs-toggle="modal">
+                                                                    <i class="icon-cloud-upload2 "></i>&nbsp; Enter payment
+                                                                </a>
+                                                            }
+                                                            if (i.PaymentMethod == "EWallet")
+                                                            {
+                                                                <a class="btn btn-flat-success" href="#">
+                                                                    <i class="icon-wallet  "></i>&nbsp;
+                                                                    <span>Pay now</span>
+                                                                </a>
+                                                            }
+                                                        }
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @*                         </div>
+                    </div> *@
+
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+
+
+
+
+    <div class="row">
+        @{
+            foreach (var a in Model.Db.apps.Where(f => f.status == "Active"))
+            {
+                <div class="col-md-4">
+
+                    <div class="d-flex btn-group" style="margin: 10px 0 10px 0;">
+                        <button onclick="location.href = '/App/Launch/@a.id.ToString()';" type="button" class="btn btn-light w-100 flex-column rounded-0 rounded-start py-2">
+                            <i class="@a.icon text-purple ph-2x mb-1"></i>
+                            @a.app_name
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+@section SideBarRight {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+
+        @* 			<div class="sidebar-section">
+                                    <div class="sidebar-section-header border-bottom">
+                                    <span class="fw-semibold">Navigation</span>
+                                    <div class="ms-auto">
+                                    <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                                    <i class="ph-caret-down collapsible-indicator"></i>
+                                    </a>
+                                    </div>
+                                    </div>
+
+                                    <div class="collapse show" id="sidebar-navigation">
+                                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                                    <li class="nav-item-header opacity-50">Actions</li>
+                                    <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                    <i class="@p.icon me-3"></i>
+                                    @p.name
+                                    </a>
+                                    </li>
+                                    <li class="nav-item-header opacity-50">Related Records</li>
+                                    <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                    <i class="@p.icon me-3"></i>
+                                    @p.name
+                                    </a>
+                                    </li>
+
+
+
+                                    </ul>
+                                    </div>
+                                    </div> *@
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Latest updates</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-updates">
+                    <div class="sidebar-section-body">
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Drop the IE <a href="#">specific hacks</a> for temporal inputs
+                                <div class="fs-sm opacity-50">4 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2">
+                                    <i class="ph-git-commit"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Add full font overrides for popovers and tooltips
+                                <div class="fs-sm opacity-50">36 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2">
+                                    <i class="ph-git-branch"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Chris Arney</a> created a new <span class="fw-semibold">Design</span> branch
+                                <div class="fs-sm opacity-50">2 hours ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2">
+                                    <i class="ph-git-merge"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Eugene Kopyov</a> merged <span class="fw-semibold">Master</span> and <span class="fw-semibold">Dev</span> branches
+                                <div class="fs-sm opacity-50">Dec 18, 18:36</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Have Carousel ignore keyboard events
+                                <div class="fs-sm opacity-50">Dec 12, 05:46</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /latest updates -->
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+}
+

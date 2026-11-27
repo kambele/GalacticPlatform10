@@ -1,0 +1,28 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model AccountViewModel;
+@{
+	//ViewData["Title"] = Model.Module.name;
+	//ViewData["SubTitle"] = Model.Page.name;
+	Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+	var data = UIHelper.GetModuleData(Helper.Getbase64Url(Model.Module.id.ToString(), Model.Id),Model.Session);
+	ViewData["Title"] = "Manage Subscriptions";
+	ViewData["SubTitle"] = data[Model.Module.alias];
+}
+@{
+	Model.Page.name = "Manage Subscriptions";
+	Model.Page.module.name = "Subscriptions";
+	//var html = UIHelper.ShowViewPortal(Model.Module,Helper.Getbase64Url(Model.Module.id.ToString(), Model.Id), Model.Session, Model.Form, Model.ReturnUrl);
+	//var html = BuilderHelper.Form2html(Model.Page, "Profile_" + data["id"].ToString(), Model.ReturnUrl, Model.Form, Model.Session, data, null, null, false, null, null, false, true, "/PostAjax/", "", true, false, true);
+}
+<div id="detail-container">
+	
+</div>
+
+
+
+@section SideBarRight {
+	}
+

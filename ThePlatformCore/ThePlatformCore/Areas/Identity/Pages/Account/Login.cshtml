@@ -1,0 +1,148 @@
+﻿@page
+@model LoginModel
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = "Log in";
+    Dictionary<string, object> sessions = new Dictionary<string, object>();
+    String connectionString = "name=BSABEntities";
+    if (HttpContextAccessor.HttpContext.Session != null)
+    {
+        foreach (var s in HttpContextAccessor.HttpContext.Session.Keys)
+        {
+            sessions.Add(s, HttpContextAccessor.HttpContext.Session.GetString(s));
+            if (s == "ConnectionString")
+            {
+                connectionString = HttpContextAccessor.HttpContext.Session.GetString(s);
+            }
+
+        }
+    }
+    Model._db = new BSAB_Regulat.BSABEntities(connectionString);
+    var system = Model._db.system_setting.FirstOrDefault();
+    
+    var sys = BSAB_Regulat.Helper.GetPlatformSystem();
+    string loginSystem = "";
+    if (HttpContextAccessor.HttpContext != null)
+    {
+        if (HttpContextAccessor.HttpContext.Session != null)
+        {
+            loginSystem = HttpContextAccessor.HttpContext.Session.GetString("ConnectionString");
+        }
+    }
+}
+
+@{
+    if (loginSystem != null && loginSystem != "")
+    {
+        <!-- Login form -->
+        <form id="account" class="login-form" method="post">
+            <div class="card mb-0">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
+                            <img src="/Action/Download?id=@system?.logo" class="h-48px" alt="">
+                        </div>
+                        <h5 class="mb-0">Login into @system?.application_name</h5>
+                    </div>
+
+                  
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="Input.Email">Username</label>
+                        <div class="form-control-feedback form-control-feedback-start">
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" type="text" class="form-control" placeholder="john@doe.com">
+                            <div class="form-control-feedback-icon">
+                                <i class="ph-user-circle text-muted"></i>
+                            </div>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <div class="form-control-feedback form-control-feedback-start">
+                            <input type="password" asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password">
+                            <div class="form-control-feedback-icon">
+                                <i class="ph-lock text-muted"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <label asp-for="Input.RememberMe" class="form-check">
+                            <input type="checkbox" name="remember" class="form-check-input" checked asp-for="Input.RememberMe">
+                            <span class="form-check-label">Remember</span>
+                            @Html.DisplayNameFor(m => m.Input.RememberMe)
+                        </label>
+
+                        <a asp-page="./ForgotPassword" class="ms-auto">Forgot password?</a>
+                    </div>
+
+                    <div class="mb-3">
+                        <button id="login-submit" type="submit" class="btn btn-primary w-100">Sign in</button>
+                    </div>
+
+                    @* <div class="text-center text-muted content-divider mb-3">
+            <span class="px-2">or sign in with</span>
+            </div>
+
+            <div class="text-center mb-3">
+            <button type="button" class="btn btn-outline-primary btn-icon rounded-pill border-width-2"><i class="ph-facebook-logo"></i></button>
+            <button type="button" class="btn btn-outline-pink btn-icon rounded-pill border-width-2 ms-2"><i class="ph-dribbble-logo"></i></button>
+            <button type="button" class="btn btn-outline-secondary btn-icon rounded-pill border-width-2 ms-2"><i class="ph-github-logo"></i></button>
+            <button type="button" class="btn btn-outline-info btn-icon rounded-pill border-width-2 ms-2"><i class="ph-twitter-logo"></i></button>
+            </div> *@
+                    @*  @{
+            if ((Model.ExternalLogins?.Count ?? 0) == 0)
+            {
+            <div>
+            <p>
+            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">
+            article
+            about setting up this ASP.NET application to support logging in via external services
+            </a>.
+            </p>
+            </div>
+            }
+            else
+            {
+            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
+            <div>
+            <p>
+            @foreach (var provider in Model.ExternalLogins!)
+            {
+            <button @provider. type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+            }
+            </p>
+            </div>
+            </form>
+            }
+            } *@
+
+                    <div class="text-center text-muted content-divider mb-3">
+                        <span class="px-2">Don't have an account?</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-light w-100">Sign up</a>
+                    </div>
+
+                    <span class="form-text text-center text-muted">By continuing, you're confirming that you've read our <a href="@Url.Action("Terms","Home")">Terms &amp; Conditions</a> and <a href="@Url.Action("Cookies","Home")">Cookie Policy</a></span>
+
+
+                </div>
+            </div>
+        </form>
+        <!-- /login form -->
+    }
+    else
+    {
+
+        Response.Redirect("/identity/Account/SelectApp");
+    }
+}
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="13c1780e055a47b5879d1943a85e9d8a" Name="Diagram1" ZoomLevel="99">
+        <EntityTypeShape EntityType="BSABModel.control_types" Width="1.5" PointX="3" PointY="2.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.data_types" Width="1.5" PointX="3" PointY="13.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.email_templates" Width="1.5" PointX="12.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.file" Width="1.5" PointX="8.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.module_items" Width="1.5" PointX="5.25" PointY="5.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.module_page_items" Width="1.5" PointX="10.5" PointY="5.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.module_pages" Width="1.5" PointX="8.25" PointY="5.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.module_types" Width="1.5" PointX="0.75" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.module" Width="1.5" PointX="3" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.page_types" Width="1.5" PointX="6" PointY="1.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="BSABModel.system_application_settings" Width="1.5" PointX="12.75" PointY="6.75" IsExpanded="true" />
+        <AssociationConnector Association="BSABModel.FK_module_items_control_types" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_page_items_control_types" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_items_data_types" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_items_modules" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_items_modules1" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_page_items_module_items" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_page_items_module_pages" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_page_items_module_pages1" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_pages_module_pages" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_pages_module_pages1" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_pages_module_pages2" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_pages_module_pages3" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_pages_modules" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_module_pages_page_types" ManuallyRouted="false" />
+        <AssociationConnector Association="BSABModel.FK_modules_module_types" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="BSABModel.system_setting" Width="1.5" PointX="5.375" PointY="13.75" />
+        <EntityTypeShape EntityType="BSABModel.ussd_application" Width="1.5" PointX="7.375" PointY="13.75" />
+        <EntityTypeShape EntityType="BSABModel.ussd_sessions" Width="1.5" PointX="15.375" PointY="0.75" />
+        <EntityTypeShape EntityType="BSABModel.ussd_menu" Width="1.5" PointX="9.375" PointY="13.75" />
+        <AssociationConnector Association="BSABModel.FK_ussd_menu_ussd_menu" />
+        <AssociationConnector Association="BSABModel.FK_ussd_menu_ussd_menu1" />
+        <EntityTypeShape EntityType="BSABModel.user" Width="1.5" PointX="13.375" PointY="10.75" />
+        <EntityTypeShape EntityType="BSABModel.system_components" Width="1.5" PointX="15.375" PointY="5.75" />
+        <EntityTypeShape EntityType="BSABModel.entity" Width="1.5" PointX="0.75" PointY="16.75" />
+        <EntityTypeShape EntityType="BSABModel.form_status" Width="1.5" PointX="2.75" PointY="16.75" />
+        <EntityTypeShape EntityType="BSABModel.form_submission_versions" Width="1.5" PointX="17.75" PointY="0.75" />
+        <EntityTypeShape EntityType="BSABModel.entity_groups" Width="1.5" PointX="15.375" PointY="10.75" />
+        <EntityTypeShape EntityType="BSABModel.form_submissions" Width="1.5" PointX="15.375" PointY="15.75" />
+        <EntityTypeShape EntityType="BSABModel.form_submission_data" Width="1.5" PointX="17.375" PointY="6.75" />
+        <EntityTypeShape EntityType="BSABModel.user_profiles" Width="1.5" PointX="17.375" PointY="12.75" />
+        <EntityTypeShape EntityType="BSABModel.bid_payments" Width="1.5" PointX="17.375" PointY="17.75" />
+        <EntityTypeShape EntityType="BSABModel.tender" Width="1.5" PointX="5.375" PointY="19.75" />
+        <EntityTypeShape EntityType="BSABModel.app" Width="1.5" PointX="19.375" PointY="12.75" />
+        <EntityTypeShape EntityType="BSABModel.transaction_types" Width="1.5" PointX="19.375" PointY="18.75" />
+        <EntityTypeShape EntityType="BSABModel.transaction" Width="1.5" PointX="21.375" PointY="0.75" />
+        <EntityTypeShape EntityType="BSABModel.system_menus" Width="1.5" PointX="7.375" PointY="21.75" />
+        <EntityTypeShape EntityType="BSABModel.account" Width="1.5" PointX="21.375" PointY="8.75" />
+        <EntityTypeShape EntityType="BSABModel.module_subscriptions" Width="1.5" PointX="13.375" PointY="21.75" />
+        <EntityTypeShape EntityType="BSABModel.system_reports" Width="1.5" PointX="21.375" PointY="14.75" />
+        <EntityTypeShape EntityType="BSABModel.return_forms" Width="1.5" PointX="21.375" PointY="22.75" />
+        <EntityTypeShape EntityType="BSABModel.return_formsets" Width="1.5" PointX="23.375" PointY="0.75" />
+        <EntityTypeShape EntityType="BSABModel.return_items" Width="1.5" PointX="23.375" PointY="6.75" />
+        <EntityTypeShape EntityType="BSABModel.form" Width="1.5" PointX="9.375" PointY="21.75" />
+        <EntityTypeShape EntityType="BSABModel.form_data_types" Width="1.5" PointX="23.375" PointY="14.75" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

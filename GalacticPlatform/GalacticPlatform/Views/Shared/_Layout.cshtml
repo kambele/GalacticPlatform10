@@ -1,0 +1,161 @@
+﻿@{
+    var db = new BSAB_RegulatGen.BSABEntities();
+    var system = db.system_setting.FirstOrDefault();
+   
+
+}
+
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title>@ViewData["Title"] - Galactic Platform</title>
+
+	<!-- Global stylesheets -->
+	<link href="~/assets/fonts/inter/inter.css" rel="stylesheet" type="text/css">
+	<link href="~/assets/icons/phosphor/styles.min.css" rel="stylesheet" type="text/css">
+	<link href="~/assets/css/ltr/all.min.css" id="stylesheet" rel="stylesheet" type="text/css">
+	<!-- /global stylesheets -->
+	<!-- Core JS files -->
+	<script src="https://themes.kopyov.com/limitless/demo/template/assets/js/jquery/jquery.min.js"></script>
+	<script src="~/assets/jquery.min.js"></script>
+	<script src="~/assets/demo/demo_configurator.js"></script>
+	<script src="~/assets/js/bootstrap/bootstrap.bundle.min.js"></script>
+	<!-- /core JS files -->
+	<!-- Theme JS files -->
+	<script src="~/assets/js/app.js"></script>
+	<!-- /theme JS files -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="~/assets/select2.min.js"></script>
+	<script type="text/javascript">
+		$(document).ready(function () {
+			$('.select2').each(function () {
+			$(this).select2({
+			dropdownParent: $(this).parent().parent()
+			});
+			});
+		})
+	</script>
+</head>
+
+<body>
+
+	<!-- Main navbar -->
+	<div class="navbar navbar-dark navbar-static py-2">
+		<div class="container-fluid">
+			<div class="navbar-brand">
+				<a href="index.html" class="d-inline-flex align-items-center">
+					<img src="~/assets/images/logo_icon.svg" alt="">
+					<img src="~/assets/images/logo_text_light.svg" class="d-none d-sm-inline-block h-16px ms-3" alt="">
+				</a>
+			</div>
+
+			<div class="d-flex justify-content-end align-items-center ms-auto">
+				<ul class="navbar-nav flex-row">
+					<li class="nav-item">
+						<a href="#" class="navbar-nav-link navbar-nav-link-icon rounded ms-1">
+							<div class="d-flex align-items-center mx-md-1">
+								<i class="ph-lifebuoy"></i>
+								<span class="d-none d-md-inline-block ms-2">Support</span>
+							</div>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/Identity/Account/Register" class="navbar-nav-link navbar-nav-link-icon rounded ms-1">
+							<div class="d-flex align-items-center mx-md-1">
+								<i class="ph-user-circle-plus"></i>
+								<span class="d-none d-md-inline-block ms-2">Register</span>
+							</div>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/Identity/Account/SelectApp" class="navbar-nav-link navbar-nav-link-icon rounded ms-1">
+							<div class="d-flex align-items-center mx-md-1">
+								<i class="ph-user-circle"></i>
+								<span class="d-none d-md-inline-block ms-2">Switch App</span>
+							</div>
+						</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	<!-- /main navbar -->
+	<!-- Page content -->
+	<div class="page-content">
+
+		<!-- Main content -->
+		<div class="content-wrapper">
+
+			<!-- Inner content -->
+			<div class="content-inner">
+
+				<!-- Content area -->
+				<div class="content d-flex justify-content-center align-items-center">
+					@RenderBody()
+					
+
+				</div>
+				<!-- /content area -->
+				<!-- Footer -->
+				<div class="navbar navbar-sm navbar-footer border-top">
+					<div class="container-fluid">
+						<span>&copy; @DateTime.Now.Year &#x2022; <a href="#">@system?.application_name</a> &#x2022; Designed and Developed by: <a href="mailto:mattshigwedha@gmail.com">Matt Shigwedha</a> &#x2022; Theme: <a target="_blank" href="https://themes.kopyov.com/limitless/">Limitless Web App Kit by Eugene Kopyov</a></span>
+
+
+
+						<ul class="nav">
+							<li class="nav-item">
+								<a href="https://galactictech.online" class="navbar-nav-link navbar-nav-link-icon rounded" target="_blank">
+									<div class="d-flex align-items-center mx-md-1">
+										<i class="ph-lifebuoy"></i>
+										<span class="d-none d-md-inline-block ms-2">Support</span>
+									</div>
+								</a>
+							</li>
+							
+						</ul>
+					</div>
+				</div>
+				<!-- /footer -->
+
+			</div>
+			<!-- /inner content -->
+
+		</div>
+		<!-- /main content -->
+
+	</div>
+	<script>
+		function postApiAction(form, return_url) {
+			var formdata = new FormData(form);
+			var object = {};
+			formdata.forEach((value, key) => object[key] = value);
+			var json = JSON.stringify(object);
+			//alert(json);
+			$.ajax(form.action, {
+				type: "POST",  // http method
+				data: json,  // data to submit
+				cache: false,
+				contentType: "application/json; charset=utf-8",
+				processData: false,
+				dataType: "json",
+				success: function (data, status, xhr) {
+					window.location.href = '/';
+				}
+			});
+		}
+		function PostForm(form) {
+			//alert( form)
+			$("#" + form).submit();
+		}
+	</script>
+
+	@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+

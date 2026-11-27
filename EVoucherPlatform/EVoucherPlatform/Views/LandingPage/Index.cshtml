@@ -1,0 +1,269 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    ViewData["Title"] = "Welcome";
+    ViewData["SubTitle"] = "Landing Page";
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+}
+
+
+<div class="col-md-12">
+    <div class="card-group-vertical">
+        @* <div class="card border shadow-none">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <a data-bs-toggle="collapse" class="d-flex align-items-center text-body" href="#collapsible-card-indicator-right1">
+                        System Navigation
+                        <i class="ph-caret-down collapsible-indicator ms-auto"></i>
+                    </a>
+                </h6>
+            </div>
+
+            <div id="collapsible-card-indicator-right1" class="collapse show">
+                <div class="card-body" style="background: none;">
+
+                    <div class="row">
+                        @{
+                            if (Model != null)
+                            {
+                                if (Model.Db != null)
+                                {
+                                    foreach (var menu in Model.Db.system_menus.Where(f => f.menu_type == "Landing Page").OrderBy(f => f.sort_order))
+                                    {
+                                        if (Model.User_Profiles != null)
+                                        {
+                                            if (menu.route_module != null)
+                                            {
+
+                                            }
+                                            var m = Model.Db.modules.Single(f => f.id == menu.route_module);
+                                            if (Helper.IsSubscribed(Model.Entity, m, Model.Db))
+                                            {
+                                                var link = "";
+
+                                                if (link == "")
+                                                {
+                                                    if (menu.route_module != null && menu.route_action != null && menu.route_page != null)
+                                                    {
+                                                        var rm = Model.Db.modules.Single(f => f.id == menu.route_module);
+                                                        var rp = rm.module_pages.Single(f => f.id == menu.route_page);
+
+
+
+
+                                                        link = "/Module/" + menu.route_action + "/?name=" + rm.slug + "&page=" + rp.name + "&menu=" + menu.id.ToString();
+                                                    }
+                                                    else
+                                                    {
+                                                        if (menu.url != null)
+                                                        {
+                                                            if (menu.url != "")
+                                                            {
+                                                                link = menu.url;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+
+                                                var icon = menu.icon.Replace(" ", "");
+                                                if (icon.StartsWith("icon-"))
+                                                {
+                                                    icon = icon + " icon-3x m-1";
+                                                }
+                                                if (icon.StartsWith("ph-"))
+                                                {
+                                                    icon = icon + " ph-3x m-1";
+                                                }
+                                                if (icon.StartsWith("fa-"))
+                                                {
+                                                    icon = "fas " + icon + " fa-3x me-3";
+                                                }
+                                                if (icon.StartsWith("mi-"))
+                                                {
+                                                    icon = icon + " mi-3x m-1";
+                                                }
+
+
+                                                <div class="col-sm" style="cursor: pointer;height: 250px;" onclick="location.href = '@link';">
+
+                                                    <div class="card text-center bg-primary bg-opacity-10">
+                                                        <div class="card-body text-center">
+                                                            <div class="d-inline-flex  bg-opacity-10 text-secondary rounded-pill p-2 mb-3 mt-1" style="cursor: pointer;min-height: 80px;max-height: 80px;">
+                                                                <i class="@icon"></i>
+                                                            </div>
+                                                            <br />
+                                                            
+                                                            <span class="text-muted">@menu.menu_label</span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+
+                                            }
+                                        }
+
+
+                                    }
+                                }
+                            }
+                        }
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div> *@
+        @{
+            foreach (var c in Model.Db.system_components.Where(f => f.is_deleted == false))
+            {
+                <div class="card border shadow-none">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <a data-bs-toggle="collapse" class="d-flex align-items-center text-body" href="#collapsible-card-indicator-right-@c.id.ToString()">
+                                <i class="@c.icon"></i> &nbsp; @c.name
+                                <i class="ph-caret-down collapsible-indicator ms-auto"></i>
+                            </a>
+                        </h6>
+                    </div>
+
+                    <div id="collapsible-card-indicator-right-@c.id.ToString()" class="collapse show">
+                        <div class="card-body" style="background: none;">
+
+                            <div class="row">
+                                @{
+                                    if (Model != null)
+                                    {
+                                        if (Model.Db != null)
+                                        {
+                                            foreach (var menu in Model.Db.modules.Where(f => f.module_types.module_type_name == "Functional Module" && f.is_deleted == false && f.system_component == c.id).OrderBy(f => f.sort_order))
+                                            {
+                                                var icon = menu.icon.Replace(" ", "");
+                                                if (icon.StartsWith("icon-"))
+                                                {
+                                                    icon = icon + " icon-3x m-1";
+                                                }
+                                                if (icon.StartsWith("ph-"))
+                                                {
+                                                    icon = icon + " ph-3x m-1";
+                                                }
+                                                if (icon.StartsWith("fa-"))
+                                                {
+                                                    icon = "fas " + icon + " fa-3x me-3";
+                                                }
+                                                if (icon.StartsWith("mi-"))
+                                                {
+                                                    icon = icon + " mi-3x m-1";
+                                                }
+
+
+                                                <div class="col-sm" style="cursor: pointer;height: 250px;" onclick="location.href = '/Module/Search/?name=@menu.slug';">
+
+                                                    <div class="card text-center bg-opacity-10">
+                                                        <div class="card-body text-center">
+                                                            <div class="d-inline-flex  bg-opacity-10 bg-primary rounded-pill p-2 mb-3 mt-1" style="cursor: pointer;min-height: 80px;max-height: 80px;">
+                                                                <i class="@icon"></i>
+                                                            </div>
+                                                            <br />
+
+                                                            <span class="text-muted">@menu.name</span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                                            }
+                                        }
+                                    }
+                                }
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            }
+        }
+        @*         <div class="card border shadow-none">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <a class="collapsed d-flex align-items-center text-body" data-bs-toggle="collapse" href="#collapsible-card-indicator-right2">
+                        Reporting & Analytics
+                        <i class="ph-caret-down collapsible-indicator ms-auto"></i>
+                    </a>
+                </h6>
+            </div>
+
+            <div id="collapsible-card-indicator-right2" class="collapse">
+                <div class="card-body" style="background: none;">
+                    <div class="row">
+                        @{
+                            if (Model != null)
+                            {
+
+                                if (Model.Reports != null)
+                                {
+                                    foreach (var report in Model.Reports)
+                                    {
+                                        var icon = report.icon.Replace(" ", "");
+                                        if (icon.StartsWith("icon-"))
+                                        {
+                                            icon = icon + " icon-3x m-1";
+                                        }
+                                        if (icon.StartsWith("ph-"))
+                                        {
+                                            icon = icon + " ph-3x m-1";
+                                        }
+                                        if (icon.StartsWith("fa-"))
+                                        {
+                                            icon = "fas " + icon + " fa-3x me-3";
+                                        }
+                                        if (icon.StartsWith("mi-"))
+                                        {
+                                            icon = icon + " mi-3x m-1";
+                                        }
+
+
+                                        <div class="col-md-2" style="cursor: pointer;height: 250px;" onclick="location.href = '/Reports/Render/?name=@report.report_name';">
+
+                                            <div class="card text-center bg-primary bg-opacity-10">
+                                                <div class="card-body text-center">
+                                                    <div class="d-inline-flex  bg-opacity-10 text-success rounded-pill p-2 mb-3 mt-1" style="cursor: pointer;min-height: 80px;max-height: 80px;">
+                                                        <i class="@icon"></i>
+                                                    </div>
+                                                    <br />
+                                                    <label><span class="text-bolder">@report.report_name</span></label><br />
+                                                    <span class="text-muted">@report.report_description</span>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                    }
+                                }
+
+                            }
+                        }
+
+                    </div>
+                
+                </div>
+            </div>
+        </div>
+ *@
+    </div>
+</div>
+
+
+
+
+
+@section SideBarRight {
+
+}

@@ -1,0 +1,14 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model ModuleViewModel;
+@{
+	Layout = null;
+
+
+	var html = BuilderHelper.ShowTablehtmlSearch(Model.Page, Model.Menu, "Table_" + Model.Page.id.ToString(), Url.Action("Index", "Module", new { name = Model.Module.slug }), Model.DataTable, Model.DataTable, Model.Session, Model.Form, null, true, false, "", false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic", "/PostAjax/", false, true, false);
+}
+
+<br/>
+@Html.Raw(html)

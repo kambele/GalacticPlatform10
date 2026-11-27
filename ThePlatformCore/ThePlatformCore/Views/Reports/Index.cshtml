@@ -1,0 +1,155 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model ReportViewModel;
+@{
+    ViewData["Title"] = "Reports";
+    ViewData["SubTitle"] = "";
+    Layout = "_LayoutPlatformLimitless";
+}
+
+
+<div class="col-md-12">
+    <div class="row">
+        @{
+            if (Model != null)
+            {
+
+                if (Model.Reports != null)
+                {
+                    foreach (var report in Model.Reports)
+                    {
+                        var icon = report.icon.Replace(" ", "");
+                        if (icon.StartsWith("icon-"))
+                        {
+                            icon = icon + " icon-3x m-1";
+                        }
+                        if (icon.StartsWith("ph-"))
+                        {
+                            icon = icon + " ph-3x m-1";
+                        }
+                        if (icon.StartsWith("fa-"))
+                        {
+                            icon = "fas " + icon + " fa-3x me-3";
+                        }
+                        if (icon.StartsWith("mi-"))
+                        {
+                            icon = icon + " mi-3x m-1";
+                        }
+
+
+                        <div class="col-md-2" style="cursor: pointer;min-height: 120px;max-height: 120px;" onclick="location.href = '/Reports/Render/?name=@report.report_name';">
+
+                            <div class="card-body text-center">
+                                <div class="card-body text-center">
+                                    <div class="d-inline-flex  bg-opacity-10 text-success rounded-pill p-2 mb-3 mt-1" style="cursor: pointer;min-height: 80px;max-height: 80px;">
+                                        <i class="@icon"></i>
+                                    </div>
+                                    <h6>@report.report_name</h6>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    }
+                }
+              
+            }
+        }
+
+    </div>
+</div>
+
+@* <!-- Page header -->
+<div class="d-flex">
+    <h4 class="page-title mb-0">
+        Online Forms - <span class="fw-normal">  available</span>
+    </h4>
+
+
+
+</div>
+
+<div class="col-md-12">
+    <div class="row">
+        @{
+            if (Model != null)
+            {
+                if (Model.Db != null)
+                {
+                    foreach (var menu in Model.Db.forms.Where(f => f.module > 0 && f.status == "Active" && f.type == 2 && f.condition != null).OrderBy(f => f.name))
+                    {
+
+                        var link = "";
+                        try
+                        {
+                            var m = Model.Db.modules.Single(f => f.id == menu.module);
+                            var forms = DatabaseHelp.GetModuleDataWhere(m, "");
+                            if (forms != null)
+                            {
+                                foreach (DataRow f in forms.Rows)
+                                {
+                                    if (menu.condition != null)
+                                    {
+                                        if (Helper.ExecuteCondition(Helper.ParseQueryHtml(menu.condition, Model.Session, Model.Form)))
+                                        {
+                                            var icon = menu.icon.Replace(" ", "");
+                                            if (icon.StartsWith("icon-"))
+                                            {
+                                                icon = icon + " icon-3x m-1";
+                                            }
+                                            if (icon.StartsWith("ph-"))
+                                            {
+                                                icon = icon + " ph-3x m-1";
+                                            }
+                                            if (icon.StartsWith("fa-"))
+                                            {
+                                                icon = "fas " + icon + " fa-3x me-3";
+                                            }
+                                            if (icon.StartsWith("mi-"))
+                                            {
+                                                icon = icon + " mi-3x m-1";
+                                            }
+
+
+                                            <div class="col-md-2" style="cursor: pointer;min-height: 120px;max-height: 120px;" onclick="location.href = '@link';">
+
+                                                <div class="card-body text-center">
+                                                    <div class="card-body text-center">
+                                                        <div class="d-inline-flex  bg-opacity-10 text-success rounded-pill p-2 mb-3 mt-1" style="cursor: pointer;min-height: 80px;max-height: 80px;">
+                                                            <i class="@icon"></i>
+                                                        </div>
+                                                        <h6>@f[m.alias]</h6>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                   
+                                }
+                            }
+
+
+
+                        }
+                        catch (Exception ex)
+                        {
+                            @Html.Raw(ex.Message)
+                            @Html.Raw(ex.StackTrace)
+                        }
+                        
+                        
+                    }
+                }
+            }
+        }
+
+    </div>
+</div>
+
+ *@
+@section SideBarRight {
+
+}

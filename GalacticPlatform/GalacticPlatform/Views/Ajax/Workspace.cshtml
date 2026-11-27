@@ -1,0 +1,662 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@model WorkspaceViewModel;
+
+@{
+    Layout = null;
+
+    List<FilterModule> fieldModules = new List<FilterModule>();
+
+    FilterModule mainModule = new FilterModule();
+    mainModule.Module = Model.Workspace.WorkspaceModule;
+    mainModule.IsMain = true;
+    fieldModules.Add(mainModule);
+
+    foreach (var m in Model.Workspace.WorkspaceModule.module_items.Where(f => f.foreign_module_id != null))
+    {
+        if (m.module1 != null)
+        {
+            FilterModule foreginModule = new FilterModule();
+            foreginModule.Module = m.module1;
+            foreginModule.ModuleItem = m;
+            foreginModule.IsMain = false;
+            foreginModule.ForeignModuleItem = m;
+            foreginModule.ForeginModule = m.module1;
+            fieldModules.Add(foreginModule);
+        }
+    }
+}
+
+<style>
+    .pane {
+        min-height: 500px;
+        background: #f8f9fa;
+        border: 1px dashed #ced4da;
+        border-radius: 6px;
+        padding: 10px;
+    }
+
+    .item,
+    .selected-item,
+    .item *,
+    .selected-item * {
+        cursor: grab;
+        user-select: none;
+    }
+
+    .remove-item,
+    .remove-item * {
+        cursor: pointer !important;
+    }
+
+    .drag-handle {
+        font-size: 18px;
+        color: #6c757d;
+        line-height: 1;
+    }
+
+    .source-item:hover,
+    .selected-item:hover {
+        background-color: #f1f3f5;
+    }
+
+    .two-pane-card .card-header {
+        padding-top: .65rem;
+        padding-bottom: .65rem;
+    }
+
+    .empty-pane-note {
+        color: #6c757d;
+        font-size: 0.9rem;
+        padding: 8px 2px;
+    }
+
+    .module-scroll {
+        max-height: 580px;
+        overflow-y: auto;
+    }
+
+    .target-scroll {
+        max-height: 580px;
+        overflow-y: auto;
+    }
+
+    .target-list {
+        min-height: 420px;
+        display: block;
+        border: 1px dashed #adb5bd;
+        border-radius: 6px;
+        padding: 8px;
+        background: #fff;
+    }
+
+    .source-list {
+        min-height: 60px;
+        display: block;
+    }
+
+    .target-list .selected-item + .selected-item {
+        margin-top: .5rem;
+    }
+
+    .sortable-fallback {
+        opacity: .85;
+        transform: rotate(1deg);
+    }
+
+    .sortable-chosen {
+        background-color: #eef5ff !important;
+    }
+
+    .sortable-ghost {
+        opacity: .35;
+    }
+</style>
+
+@* <div class="">
+    <div class="page-header">
+        <div class="page-header-content d-lg-flex flex-lg-wrap">
+            <div class="page-title">
+                
+            </div>
+
+            <div class="mb-3 my-lg-auto ms-lg-auto">
+                <div class="form-control-feedback form-control-feedback-start">
+                    <input type="search" class="form-control" placeholder="Search">
+                    <div class="form-control-feedback-icon">
+                        <i class="ph-magnifying-glass text-muted"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+    </div>
+</div>
+ *@
+<div class="card">
+    <div class="card-header d-flex align-items-center bg-primary text-white d-flex justify-content-between">
+        <h5 class="mb-0">@Model.Workspace.Name</h5>
+        <div class="d-inline-flex text-white ms-auto">
+            <a data-bs-toggle="modal" data-bs-target="#EditWorkspace-@Model.Workspace.Id" href="#" class="d-flex align-items-center text-body py-2">
+                <i class="ph-diamonds-four me-2"></i>
+                Manage
+            </a> &nbsp;
+            @{
+                if (ViewBag.FilterControl != null)
+                {
+                    <a data-bs-toggle="modal" data-bs-target="#modal-ws-display-filter-value-@Model.Workspace.Id" href="#" class="d-flex align-items-center text-body py-2">
+                        <i class="ph-hourglass-medium me-2"></i>
+                        Filter
+                    </a>
+                    @Html.Raw("&nbsp;")
+                }
+            }
+            &nbsp;
+            @{
+                if (ViewBag.FilterControl != null)
+                {
+                    <a onclick="return loadViewAjax('/Ajax/DynamicVisual?id=@Model.Workspace.Id&return_url=@Model.ReturnUrl','workspace-visual-container-@Model.Workspace.Id-body');" data-bs-toggle="modal" data-bs-target="#workspace-visual-container-@Model.Workspace.Id" href="#" class="d-flex align-items-center text-body py-2">
+                        <i class="icon-chart  me-2"></i>
+                        Visual
+                    </a>
+                    @Html.Raw("&nbsp;")
+                }
+            }
+            <div class="dropdown ms-lg-3">
+                <a href="#" class="d-flex align-items-center text-body dropdown-toggle py-2" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="ph-gear me-2"></i>
+                    <span class="flex-1">Settings</span>
+                </a>
+
+                <div class="dropdown-menu dropdown-menu-end w-100 w-lg-auto">
+                    <a data-bs-target="#modal-ws-display-filter-@Model.Workspace.Id" data-bs-toggle="modal" href="#" class="dropdown-item">
+                        <i class="ph-stack-overflow-logo me-2"></i>
+                        Display Filter
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="ph-chart-bar me-2"></i>
+                        Analytics
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="ph-lock-key me-2"></i>
+                        Privacy
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item">
+                        <i class="ph-gear me-2"></i>
+                        All settings
+                    </a>
+                </div>
+            </div>
+            <a class="d-flex align-items-center text-body py-2" data-card-action="fullscreen">
+                <i class="ph-corners-out"></i>
+            </a>
+        </div>
+        
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label">Workspace date range</label>
+            <input name="" type="text" class="form-control workspace-daterange" placeholder="Select date range">
+        </div>
+        
+        @{
+            if (ViewBag.DataTable != null)
+            {
+                @Html.Raw(ViewBag.DataTable)
+            }
+            else
+            {
+                <p>No datatable available</p>
+            }
+        }
+
+        <div class="modal fade" id="workspace-visual-container-@Model.Workspace.Id" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-fullscreen">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">@Model.Workspace.Name : Visuals</h5>
+                        <button onclick='return loadViewAjax("/Ajax/Workspace/?id=@Model.Workspace.Id&return_url=@Model.ReturnUrl&tab=vertical-left-tab-@Model.Workspace.Id","vertical-left-tab-@Model.Workspace.Id")' type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="workspace-visual-container-@Model.Workspace.Id-body">
+
+                    </div>
+                    <div class="modal-footer">
+                        <button onclick='return loadViewAjax("/Ajax/Workspace/?id=@Model.Workspace.Id&return_url=@Model.ReturnUrl&tab=vertical-left-tab-@Model.Workspace.Id","vertical-left-tab-@Model.Workspace.Id")' type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+@Html.Raw(ViewBag.WorkspaceEdit)
+<div id="workspace-filter-value-container-@Model.Workspace.Id">
+    <div id="modal-ws-display-filter-value-@Model.Workspace.Id" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="card">
+                <div class="card-body">
+                        @Html.Raw(ViewBag.FilterControl)
+                </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="workspace-filter-container-@Model.Workspace.Id">
+    <div id="modal-ws-display-filter-@Model.Workspace.Id" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+
+                <form id="form-edit-workspace-filter-@Model.Workspace.Id"
+                      method="post"
+                      action="/Action/?actionName=edit-workspace-filter&return_url=@Model.ReturnUrl"
+                      enctype="multipart/form-data"
+                      onsubmit="postFormAjax(this, this.action, 'workspace-filter-container-@Model.Workspace.Id'); return false;">
+
+                    <input type="hidden" name="WorkspaceId" value="@Model.Workspace.Id" />
+                    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+                    <div class="modal-header bg-primary text-white d-flex justify-content-between">
+                        <h5 class="modal-title">@Model.Workspace.Name : Display Filter</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="workspace-global-two-pane" data-workspace-id="@Model.Workspace.Id">
+
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <div class="card two-pane-card h-100">
+                                        <div class="card-header bg-light">
+                                            <strong>Available Items</strong>
+                                        </div>
+                                        <div class="card-body pane module-scroll">
+                                            <div class="accordion" id="permissionAccordion-@Model.Workspace.Id">
+                                                @foreach (var m in fieldModules)
+                                                {
+                                                    var collapseId = "collapsePermissions-" + Model.Workspace.Id + "-" + m.Module.id;
+                                                    var headingId = "heading-" + Model.Workspace.Id + "-" + m.Module.id;
+                                                    var sourceId = "sourceList-" + Model.Workspace.Id + "-" + m.Module.id;
+
+                                                    <div class="accordion-item shadow-sm mb-2">
+                                                        <h2 class="accordion-header" id="@headingId">
+                                                            <button class="accordion-button collapsed"
+                                                                    type="button"
+                                                                    data-bs-toggle="collapse"
+                                                                    data-bs-target="#@collapseId"
+                                                                    aria-expanded="false"
+                                                                    aria-controls="@collapseId">
+                                                                <i class="@m.Module.icon me-2"></i> @m.Module.name
+                                                            </button>
+                                                        </h2>
+
+                                                        <div id="@collapseId"
+                                                             class="accordion-collapse collapse"
+                                                             aria-labelledby="@headingId"
+                                                             data-bs-parent="#permissionAccordion-@Model.Workspace.Id">
+                                                            <div class="accordion-body">
+                                                                <div class="list-group source-list" id="@sourceId" data-module-id="@m.Module.id">
+                                                                    @foreach (var i in m.Module.module_items.OrderBy(x => x.sort_order))
+                                                                    {
+                                                                        <div class="list-group-item item source-item"
+                                                                             data-item-id="@i.id"
+                                                                             data-item-name="@i.name"
+                                                                             data-module-id="@m.Module.id"
+                                                                             data-module-name="@m.Module.name"
+                                                                             data-foregin-module-item-id="@(m.ForeignModuleItem != null ? m.ForeignModuleItem.id.ToString() : "")">
+                                                                            <div class="d-flex align-items-center">
+                                                                                <span class="drag-handle me-2">☰</span>
+                                                                                <span>@i.name</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <div class="card two-pane-card h-100">
+                                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                            <strong>Selected Items</strong>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearWorkspaceSelectedItems(@Model.Workspace.Id)">
+                                                Clear All
+                                            </button>
+                                        </div>
+                                        <div class="card-body pane">
+                                            <div class="list-group target-list" id="targetList-@Model.Workspace.Id">
+                                                @{
+                                                    if (Model.Workspace?.Filters != null)
+                                                    {
+                                                        foreach (var filter in Model.Workspace.Filters)
+                                                        {
+                                                            string itemID = Model.Workspace.Id + "-" + filter.ModuleId + "-" + filter.ModuleItemId;
+                                                            if (filter.ForeignItemId == null)
+                                                            {
+                                                                filter.ForeignItemId = Guid.Empty;
+                                                            }
+
+                                                            <div class="list-group-item selected-item"
+                                                                 data-item-id="@filter.ModuleItemId"
+                                                                 data-item-name="@filter.ModuleItemName"
+                                                                 data-module-id="@filter.ModuleId"
+                                                                 data-module-name="@filter.ModuleName"
+                                                                 data-foregin-module-item-id="@(filter.IsMain == false ? filter.ForeignItemId.ToString() : "")"
+                                                                 data-is-main="@(filter.IsMain ? "1" : "0")">
+
+                                                                <div class="d-flex align-items-center w-100">
+                                                                    <span class="drag-handle me-2">☰</span>
+
+                                                                    <div class="flex-grow-1">
+                                                                        <div class="form-check m-0">
+                                                                            <label class="form-check-label" for="field-@itemID">
+                                                                                @filter.ModuleItemName
+                                                                            </label>
+                                                                        </div>
+                                                                        <div class="small text-muted">@filter.ModuleName</div>
+                                                                    </div>
+
+                                                                    <input type="hidden" name="SelectedFieldId-@itemID" value="@filter.ModuleItemId" />
+                                                                    <input type="hidden" name="SelectedModuleId-@itemID" value="@filter.ModuleId" />
+
+                                                                    @if (filter.IsMain == false)
+                                                                    {
+                                                                        <input type="hidden" name="SelectedPrefix-@itemID" value="@filter.ForeignItemId" />
+                                                                        <input type="hidden" name="SelectedIsMain-@itemID" value="0" />
+                                                                        <input type="hidden" name="SelectedForeignItemId-@itemID-@filter.ForeignItemId" value="@filter.ForeignItemId" />
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input type="hidden" name="SelectedPrefix-@itemID" value="" />
+                                                                        <input type="hidden" name="SelectedIsMain-@itemID" value="1" />
+                                                                    }
+
+                                                                    <input type="hidden" name="SelectedOrder-@itemID" value="0" class="selected-order" />
+                                                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2 remove-item">✕</button>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                            <div class="empty-pane-note mt-2">Drag items here from the module lists.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="modal-footer bg-primary text-white d-flex justify-content-between">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+
+                        <button type="submit" class="btn btn-dark">
+                            <i id="form-edit-workspace-filter-@Model.Workspace.Id-button-icon" class="icon-paperplane ml-2"></i>
+                            Save
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+@{
+    if (Model.Workspace.DateRangeIntervalType != null && Model.Workspace.DateRangeInterval != 0)
+    {
+        
+    }
+}
+<script>
+    // A $( document ).ready() block.
+    $( document ).ready(function() {
+        initFlatpickrRange(".workspace-daterange","@Model.Workspace.DateRangeIntervalType","@Model.Workspace.DateRangeInterval");
+    });
+</script>
+
+
+<script>
+    (function () {
+
+        function refreshEmptyNotes(root) {
+            (root || document).querySelectorAll('.workspace-global-two-pane').forEach(function (pane) {
+                var targetList = pane.querySelector('.target-list');
+                var note = pane.querySelector('.empty-pane-note');
+                if (!targetList || !note) return;
+
+                note.style.display = targetList.children.length > 0 ? 'none' : 'block';
+            });
+        }
+
+        function updateSelectedOrders(workspaceId) {
+            var targetList = document.querySelector('#targetList-' + workspaceId);
+            if (!targetList) return;
+
+            targetList.querySelectorAll('.selected-item').forEach(function (el, index) {
+                var orderInput = el.querySelector('.selected-order');
+                if (orderInput) {
+                    orderInput.value = index + 1;
+                }
+            });
+        }
+
+        function buildSelectedItemHtml(workspaceId, moduleId, moduleName, itemId, itemName, isMain, foreignItemId) {
+            var itemKey = workspaceId + '-' + moduleId + '-' + itemId;
+            var isMainValue = isMain ? '1' : '0';
+            var prefixValue = foreignItemId || '';
+
+            var extraHidden = '';
+            if (!isMain && foreignItemId) {
+                extraHidden += `<input type="hidden" name="SelectedForeignItemId-${itemKey}-${foreignItemId}" value="${foreignItemId}" />`;
+            }
+
+            return `
+                <div class="d-flex align-items-center w-100">
+                    <span class="drag-handle me-2">☰</span>
+
+                    <div class="flex-grow-1">
+                        <div class="form-check m-0">
+                            <label class="form-check-label" for="field-${itemKey}">
+                                ${itemName}
+                            </label>
+                        </div>
+                        <div class="small text-muted">${moduleName}</div>
+                    </div>
+
+                    <input type="hidden" name="SelectedFieldId-${itemKey}" value="${itemId}" />
+                    <input type="hidden" name="SelectedModuleId-${itemKey}" value="${moduleId}" />
+                    <input type="hidden" name="SelectedPrefix-${itemKey}" value="${prefixValue}" />
+                    <input type="hidden" name="SelectedIsMain-${itemKey}" value="${isMainValue}" />
+                    <input type="hidden" name="SelectedOrder-${itemKey}" value="0" class="selected-order" />
+                    ${extraHidden}
+
+                    <button type="button" class="btn btn-sm btn-outline-danger ms-2 remove-item">✕</button>
+                </div>
+            `;
+        }
+
+        window.initWorkspaceTwoPane = function (container) {
+            var root = container || document;
+
+            root.querySelectorAll('.workspace-global-two-pane').forEach(function (workspacePane) {
+                if (workspacePane.dataset.sortableInitialized === '1') return;
+
+                var workspaceId = workspacePane.dataset.workspaceId;
+                var targetList = workspacePane.querySelector('.target-list');
+                var sourceLists = workspacePane.querySelectorAll('.source-list');
+
+                if (!targetList || !sourceLists.length) return;
+
+                workspacePane.dataset.sortableInitialized = '1';
+
+                sourceLists.forEach(function (sourceList) {
+                    new Sortable(sourceList, {
+                        group: {
+                            name: 'workspace-global-' + workspaceId,
+                            pull: 'clone',
+                            put: false
+                        },
+                        sort: false,
+                        animation: 150,
+                        forceFallback: true,
+                        fallbackOnBody: true,
+                        filter: '.remove-item, input, button, a',
+                        preventOnFilter: false
+                    });
+                });
+
+                new Sortable(targetList, {
+                    group: {
+                        name: 'workspace-global-' + workspaceId,
+                        pull: true,
+                        put: true
+                    },
+                    animation: 150,
+                    emptyInsertThreshold: 30,
+                    forceFallback: true,
+                    fallbackOnBody: true,
+                    filter: '.remove-item, input, button, a',
+                    preventOnFilter: false,
+
+                    onAdd: function (evt) {
+                        var item = evt.item;
+                        var itemId = item.dataset.itemId;
+                        var itemName = item.dataset.itemName;
+                        var moduleId = item.dataset.moduleId;
+                        var moduleName = item.dataset.moduleName;
+                        var foreignItemId = item.dataset.foreginModuleItemId || '';
+                        var isMain = !foreignItemId;
+
+                        if (!itemId || !itemName || !moduleId) return;
+
+                        var duplicates = targetList.querySelectorAll('[data-item-id="' + itemId + '"]');
+                        if (duplicates.length > 1) {
+                            item.remove();
+                            refreshEmptyNotes(root);
+                            updateSelectedOrders(workspaceId);
+                            return;
+                        }
+
+                        item.dataset.itemId = itemId;
+                        item.dataset.itemName = itemName;
+                        item.dataset.moduleId = moduleId;
+                        item.dataset.moduleName = moduleName;
+                        item.dataset.foreginModuleItemId = foreignItemId;
+                        item.dataset.isMain = isMain ? '1' : '0';
+
+                        item.classList.remove('source-item', 'item');
+                        item.classList.add('list-group-item', 'selected-item');
+
+                        item.innerHTML = buildSelectedItemHtml(
+                            workspaceId,
+                            moduleId,
+                            moduleName,
+                            itemId,
+                            itemName,
+                            isMain,
+                            foreignItemId
+                        );
+
+                        refreshEmptyNotes(root);
+                        updateSelectedOrders(workspaceId);
+                    },
+
+                    onSort: function () {
+                        refreshEmptyNotes(root);
+                        updateSelectedOrders(workspaceId);
+                    },
+
+                    onRemove: function () {
+                        refreshEmptyNotes(root);
+                        updateSelectedOrders(workspaceId);
+                    }
+                });
+
+                updateSelectedOrders(workspaceId);
+            });
+
+            refreshEmptyNotes(root);
+        };
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.remove-item');
+            if (!btn) return;
+
+            var item = btn.closest('.selected-item, .list-group-item');
+            if (item) {
+                var workspacePane = item.closest('.workspace-global-two-pane');
+                var workspaceId = workspacePane ? workspacePane.dataset.workspaceId : null;
+
+                item.remove();
+                refreshEmptyNotes(workspacePane || document);
+
+                if (workspaceId) {
+                    updateSelectedOrders(workspaceId);
+                }
+            }
+        });
+
+        window.getWorkspaceSelectedItems = function (workspaceId) {
+            var result = [];
+            var targetList = document.querySelector('#targetList-' + workspaceId);
+            if (!targetList) return result;
+
+            targetList.querySelectorAll('.selected-item').forEach(function (el, index) {
+                var label = el.querySelector('label');
+                var moduleText = el.querySelector('.small.text-muted');
+
+                result.push({
+                    workspaceId: workspaceId,
+                    itemId: el.dataset.itemId,
+                    itemName: label ? label.textContent.trim() : '',
+                    moduleId: el.dataset.moduleId,
+                    moduleName: moduleText ? moduleText.textContent.trim() : '',
+                    foreignItemId: el.dataset.foreginModuleItemId || '',
+                    isMain: el.dataset.isMain === '1',
+                    order: index + 1
+                });
+            });
+
+            return result;
+        };
+
+        window.clearWorkspaceSelectedItems = function (workspaceId) {
+            var targetList = document.querySelector('#targetList-' + workspaceId);
+            if (!targetList) return;
+
+            targetList.innerHTML = '';
+            refreshEmptyNotes(document);
+            updateSelectedOrders(workspaceId);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+                initWorkspaceTwoPane(document);
+            });
+        } else {
+            initWorkspaceTwoPane(document);
+        }
+    })();
+</script>

@@ -1,0 +1,51 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+	
+	ViewData["Title"] = Model.Module.name;
+	ViewData["SubTitle"] = "Create";
+}
+
+<div id="detail-container" >
+	<div class="card-group-vertical">
+		<div class="card border shadow-none">
+			<div class="card-header card-header bg-primary text-white d-flex justify-content-between">
+				<h6 class="mb-0">
+					<a data-bs-toggle="collapse" class="d-flex align-items-center text-white" href="#collapsible-card-indicator-left1">
+						<i class="ph-caret-down collapsible-indicator me-2"></i>
+						Create Record: @Model.Module.name
+					</a>
+				</h6>
+			</div>
+
+			<div id="collapsible-card-indicator-left1" class="collapse show">
+				<div class="card-body">
+					@{
+						var html = BSAB_RegulatGen.BuilderHelper.Form2html(Model.Page, "Action_Add" + Model.Page.id.ToString(), "", Model.Form, Model.Session, null, null, null, false, null, null, false, false, "/PostAjax/", "", false, Helper.HasWhereQueries(Model.Page), true);
+					}
+					@Html.Raw(html)
+
+				</div>
+			</div>
+		</div>
+
+
+
+
+
+		
+	</div>
+</div>
+
+
+
+@section SideBarRight {
+
+}
+

@@ -1,0 +1,207 @@
+[
+  {
+    "ContainingType": "ApiLayerApp.Controllers.AmlComplianceController",
+    "Method": "ProcessPendingRegulatorySubmissions",
+    "RelativePath": "api/aml/compliance/regulatory-submissions/process-pending",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.AuthController",
+    "Method": "ClientLogin",
+    "RelativePath": "api/v1/auth/client/login",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "ApiLayerApp.ModelView.ClientLoginRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.AuthController",
+    "Method": "ProviderLogin",
+    "RelativePath": "api/v1/auth/provider/login",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "ApiLayerApp.ModelView.ProviderLoginRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.DeliveryController",
+    "Method": "Send",
+    "RelativePath": "api/v1/delivery/send/{paymentEventId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "paymentEventId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.PaymentPayloadIngestController",
+    "Method": "IngestCentral",
+    "RelativePath": "api/v1/payload/ingest/payment/central",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "ApiLayerApp.ModelView.CentralPaymentIngestRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.PaymentPayloadIngestController",
+    "Method": "IngestLocal",
+    "RelativePath": "api/v1/payload/ingest/payment/local",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "ApiLayerApp.ModelView.ProviderOperationRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.RoutingController",
+    "Method": "RouteEvent",
+    "RelativePath": "api/v1/routing/route/{paymentEventId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "paymentEventId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.UssdController",
+    "Method": "Handle",
+    "RelativePath": "api/v1/ussd",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "msisdn",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "msg",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "sessionid",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "type",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "Program\u002B\u003C\u003Ec",
+    "Method": "\u003C\u003CMain\u003E$\u003Eb__0_5",
+    "RelativePath": "health",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.UssdController",
+    "Method": "Handle",
+    "RelativePath": "ussd",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "msisdn",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "msg",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "sessionid",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "type",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "ApiLayerApp.Controllers.WeatherForecastController",
+    "Method": "Get",
+    "RelativePath": "WeatherForecast",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.IEnumerable\u00601[[ApiLayerApp.WeatherForecast, ApiLayerApp, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "EndpointName": "GetWeatherForecast"
+  }
+]

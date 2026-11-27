@@ -1,0 +1,651 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+    var data = UIHelper.GetModuleData(Model.Id, Model.Session);
+    string dataID = data["id"].ToString();
+    try
+    {
+        ViewData["Title"] = data[Model.Module.alias];
+    }
+    catch (Exception ex)
+    {
+        ViewData["Title"] = "";
+    }
+
+    ViewData["SubTitle"] = Model.Page.name;
+    DataRow creator = null;
+    try
+    {
+        creator = Helper.GetUser(data["created_by"].ToString());
+    }
+    catch (Exception ex)
+    {
+
+    }
+
+}
+@{
+    var html = UIHelper.ShowViewPortal(Model.Module, Model.Id.ToString(), Model.Session, Model.Form, Model.ReturnUrl,"",Model.Db);
+}
+
+<div id="detail-container">
+    <div class="card-body d-lg-flex align-items-lg-right " id="MenuSection" style="padding-bottom: 20px; text-align: right;">
+
+    </div>
+    @Html.Raw(html)
+    <br/>
+    <div class="card-body" id="related-container">
+
+    </div>
+
+
+    @* <div class="card-group-vertical">
+        <div class="card border shadow-none">
+            <div class="card-header d-flex align-items-center">
+                <h6 class="mb-0">
+                    <a data-bs-toggle="collapse" class="d-flex align-items-center " href="#collapsible-card-indicator-left1">
+                        <i class="ph-caret-down collapsible-indicator me-2"></i>
+                        Edit Record: @data[Model.Module.alias]
+                    </a>
+                </h6>
+                <div>
+
+                    <a class='text-body' data-card-action='fullscreen'><i class='ph-corners-out'></i></a>
+                </div>
+
+            </div>
+
+            <br />
+            <div id="collapsible-card-indicator-left1" class="collapse show">
+                <div class="card-body">
+
+                </div>
+            </div>
+        </div>
+        <div id="more-records" class="card border shadow-none" style="display: none;">
+            <div class="card-header d-flex align-items-center">
+                <h6 class="mb-0">
+                    <a data-bs-toggle="collapse" class="d-flex align-items-center " href="#collapsible-card-indicator-left1">
+                        <i class="ph-caret-down collapsible-indicator me-2"></i>
+                        More Records: @data[Model.Module.alias]
+                    </a>
+                </h6>
+                <div>
+
+                    <a class='text-body' data-card-action='fullscreen'><i class='ph-corners-out'></i></a>
+                </div>
+
+            </div>
+            <div id="collapsible-card-indicator-left1" class="collapse show">
+
+            </div>
+        </div>
+        @*
+        @{
+        foreach (var s in Model.Db.module_items.Where(f => f.foreign_module_id == Model.Module.id))
+        {
+        s.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+        Boolean subscribed = Helper.IsSubscribed(Model.Entity, Model.Db.modules.FirstOrDefault(f => f.id == s.module_id), Model.Db);
+        if (subscribed || Model.AppUser.is_admin == true)
+        {
+        var datatable = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(s.module, s.database_column + " = '" + data["id"].ToString() + "'");
+        var datacount = 0;
+        try
+        {
+        datacount = datatable.Rows.Count;
+        }
+        catch (Exception ex)
+        {
+
+        }
+
+        <div class="card border shadow-none">
+        <div class="card-header  text-white d-flex justify-content-between">
+        <h6 class="mb-0">
+        <a class="collapsed d-flex align-items-center " data-bs-toggle="collapse" href="#collapsible-card-indicator-left-@s.id">
+        <i class="ph-caret-down collapsible-indicator me-2"></i>
+        @s.module.name (@datacount)
+        </a>
+        </h6>
+        </div>
+
+        <div id="collapsible-card-indicator-left-@s.id" class="collapse ">
+        <div class="card-body">
+        @{
+        List<BSAB_RegulatGen.FormValue> hiddens = new List<FormValue>();
+        hiddens.Add(new FormValue(s.database_column, data["id"].ToString()));
+        module_pages p;
+        var htmlF = "";
+        if (s.module.module_type_id == 2)
+        {
+        htmlF = BSAB_RegulatGen.BuilderHelper.ShowTableRecordhtml(s.module.module_pages.First(f => f.page_type_id == 4), s.id.ToString(), Model.ReturnUrl, datatable, datatable, Model.Session, Model.Form, hiddens, true, true, null, false, false, 0, false, null, "/PostAjax/", false);
+        }
+        if (s.module.module_type_id == 3)
+        {
+        var sl = s.module.module_items.Where(f => f.foreign_module_id != Guid.Empty && f.foreign_module_id != Model.Module.id && f.module1.module_type_id == 7);
+        if (sl.ToList().Count > 0)
+        {
+        htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtmlMeta(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null);
+
+        }
+        else
+        {
+        htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtml(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null, true);
+
+        }
+
+        }
+
+        }
+
+
+        @Html.Raw(htmlF)
+        </div>
+        </div>
+        </div>
+
+        }
+        }
+        }
+
+
+    </div>
+ *@
+
+
+</div>
+
+<style>
+    .audit-diff-modal .modal-content {
+        border: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 28px 80px rgba(15, 23, 42, .25);
+    }
+
+    .audit-diff-header {
+        background: linear-gradient(135deg, #0f172a 0%, #123a5f 58%, #0f766e 100%);
+        color: #fff;
+        border: 0;
+        padding: 1rem 1.25rem;
+    }
+
+    .audit-diff-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, .55);
+        background: rgba(255, 255, 255, .14);
+    }
+
+    .audit-diff-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .75rem;
+        margin-bottom: 1rem;
+    }
+
+    .audit-diff-stat {
+        border: 1px solid rgba(148, 163, 184, .24);
+        border-radius: 8px;
+        background: #fff;
+        padding: .75rem;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+    }
+
+    .audit-diff-stat span {
+        display: block;
+        color: #64748b;
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0;
+    }
+
+    .audit-diff-stat strong {
+        display: block;
+        margin-top: .15rem;
+        color: #0f172a;
+        font-size: 1.15rem;
+    }
+
+    .audit-diff-list {
+        display: grid;
+        gap: .75rem;
+    }
+
+    .audit-diff-tabs {
+        display: flex;
+        gap: .5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .audit-diff-tabs .btn {
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    .audit-diff-tabs .btn:not(.active) {
+        background: #fff;
+        border-color: rgba(148, 163, 184, .35);
+        color: #475569;
+    }
+
+    .audit-diff-row {
+        border: 1px solid rgba(148, 163, 184, .24);
+        border-left-width: 4px;
+        border-radius: 8px;
+        background: #fff;
+        padding: .85rem;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .06);
+    }
+
+    .audit-diff-row.is-changed {
+        border-left-color: #f59e0b;
+        background: #fffbeb;
+    }
+
+    .audit-diff-row.is-added {
+        border-left-color: #22c55e;
+        background: #f0fdf4;
+    }
+
+    .audit-diff-row.is-removed {
+        border-left-color: #ef4444;
+        background: #fef2f2;
+    }
+
+    .audit-diff-row.is-unchanged {
+        border-left-color: #94a3b8;
+        background: #f8fafc;
+    }
+
+    .audit-diff-values {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .75rem;
+        margin-top: .65rem;
+    }
+
+    .audit-diff-value {
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, .24);
+        background: rgba(255, 255, 255, .78);
+        padding: .65rem;
+        min-width: 0;
+    }
+
+    .audit-diff-value span {
+        display: block;
+        color: #64748b;
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: .25rem;
+    }
+
+    .audit-diff-value div {
+        color: #1e293b;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    @@media (max-width: 767.98px) {
+        .audit-diff-summary,
+        .audit-diff-values {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@{
+    var list = Model.Db.module_audit_trails.Where(f => f.module == Model.Module.id && f.data_id == dataID);
+    foreach (var a in list.OrderByDescending(f => f.audit_date).Take(10))
+    {
+        try
+        {
+            user auditUser = Model.Db.users.Single(f => f.id == a.audit_user);
+            DateTime dt = DateTime.Parse(a.audit_date.ToString());
+            var oldValues = string.IsNullOrWhiteSpace(a.old_value)
+                ? new Dictionary<string, string>()
+                : Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(a.old_value) ?? new Dictionary<string, string>();
+            var newValues = string.IsNullOrWhiteSpace(a.new_value)
+                ? new Dictionary<string, string>()
+                : Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(a.new_value) ?? new Dictionary<string, string>();
+            var auditKeys = oldValues.Keys.Union(newValues.Keys).OrderBy(f => f).ToList();
+            var changedCount = auditKeys.Count(f => oldValues.ContainsKey(f) && newValues.ContainsKey(f) && (oldValues[f] ?? "") != (newValues[f] ?? ""));
+            var addedCount = auditKeys.Count(f => !oldValues.ContainsKey(f) && newValues.ContainsKey(f));
+            var removedCount = auditKeys.Count(f => oldValues.ContainsKey(f) && !newValues.ContainsKey(f));
+            var unchangedCount = auditKeys.Count(f => oldValues.ContainsKey(f) && newValues.ContainsKey(f) && (oldValues[f] ?? "") == (newValues[f] ?? ""));
+            <div id="auditTrail-@a.id.ToString()" class="modal fade audit-diff-modal" tabindex="-1">
+                <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header audit-diff-header">
+                            <div class="d-flex align-items-center gap-3">
+                                @if (auditUser.photo != null && auditUser.photo != 0)
+                                {
+                                    <img src="/Action/Download?id=@auditUser.photo" class="audit-diff-avatar" alt="">
+                                }
+                                else
+                                {
+                                    <span class="audit-diff-avatar d-inline-flex align-items-center justify-content-center fw-bold">@Helper.GetUserLetters(auditUser)</span>
+                                }
+                                <div>
+                                    <h5 class="mb-1 text-white">
+                                        @auditUser.first_name @auditUser.last_name
+                                        @(a.audit_action == "Create" ? "created this record" : "updated this record")
+                                    </h5>
+                                    <div class="fs-sm text-white-50">
+                                        @BSAB_RegulatGen.Helper.GetTimeAgo(dt) &nbsp; | &nbsp; @dt.ToString("dd MMM yyyy HH:mm")
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body bg-light">
+                            <div class="audit-diff-summary">
+                                <div class="audit-diff-stat">
+                                    <span>Changed</span>
+                                    <strong class="text-warning">@changedCount</strong>
+                                </div>
+                                <div class="audit-diff-stat">
+                                    <span>Added</span>
+                                    <strong class="text-success">@addedCount</strong>
+                                </div>
+                                <div class="audit-diff-stat">
+                                    <span>Removed</span>
+                                    <strong class="text-danger">@removedCount</strong>
+                                </div>
+                                <div class="audit-diff-stat">
+                                    <span>Unchanged</span>
+                                    <strong class="text-muted">@unchangedCount</strong>
+                                </div>
+                            </div>
+
+                            <div class="audit-diff-tabs" role="tablist" aria-label="Audit change status">
+                                <button type="button" class="btn btn-warning active" data-audit-status-tab="Changed">
+                                    Changed <span class="badge bg-white text-dark ms-1">@changedCount</span>
+                                </button>
+                                <button type="button" class="btn btn-light" data-audit-status-tab="Added">
+                                    Added <span class="badge bg-success ms-1">@addedCount</span>
+                                </button>
+                                <button type="button" class="btn btn-light" data-audit-status-tab="Removed">
+                                    Removed <span class="badge bg-danger ms-1">@removedCount</span>
+                                </button>
+                                <button type="button" class="btn btn-light" data-audit-status-tab="Unchanged">
+                                    Unchanged <span class="badge bg-secondary ms-1">@unchangedCount</span>
+                                </button>
+                            </div>
+
+                            <div class="audit-diff-list">
+                                @foreach (var key in auditKeys)
+                                {
+                                    var hasOld = oldValues.ContainsKey(key);
+                                    var hasNew = newValues.ContainsKey(key);
+                                    var oldDisplay = hasOld ? oldValues[key] : "";
+                                    var newDisplay = hasNew ? newValues[key] : "";
+                                    var status = !hasOld && hasNew ? "Added" : hasOld && !hasNew ? "Removed" : (oldDisplay ?? "") != (newDisplay ?? "") ? "Changed" : "Unchanged";
+                                    var statusClass = status == "Added" ? "is-added" : status == "Removed" ? "is-removed" : status == "Changed" ? "is-changed" : "is-unchanged";
+                                    var badgeClass = status == "Added" ? "bg-success" : status == "Removed" ? "bg-danger" : status == "Changed" ? "bg-warning text-dark" : "bg-secondary";
+
+                                    <div class="audit-diff-row @statusClass" data-audit-status="@status">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                            <h6 class="mb-0">@key</h6>
+                                            <span class="badge @badgeClass">@status</span>
+                                        </div>
+                                        <div class="audit-diff-values">
+                                            <div class="audit-diff-value">
+                                                <span>Old value</span>
+                                                <div>@(string.IsNullOrWhiteSpace(oldDisplay) ? "Blank" : oldDisplay)</div>
+                                            </div>
+                                            <div class="audit-diff-value">
+                                                <span>New value</span>
+                                                <div>@(string.IsNullOrWhiteSpace(newDisplay) ? "Blank" : newDisplay)</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        catch (Exception ex)
+        {
+
+        }
+    }
+}
+
+<script>
+    (function () {
+        var activeClasses = {
+            Changed: 'btn-warning',
+            Added: 'btn-success',
+            Removed: 'btn-danger',
+            Unchanged: 'btn-secondary'
+        };
+
+        function setAuditTab(modal, status) {
+            modal.querySelectorAll('[data-audit-status]').forEach(function (row) {
+                row.style.display = row.dataset.auditStatus === status ? '' : 'none';
+            });
+
+            modal.querySelectorAll('[data-audit-status-tab]').forEach(function (button) {
+                var active = button.dataset.auditStatusTab === status;
+                button.classList.toggle('active', active);
+                button.classList.remove('btn-warning', 'btn-success', 'btn-danger', 'btn-secondary', 'btn-light');
+                button.classList.add(active ? activeClasses[button.dataset.auditStatusTab] : 'btn-light');
+                button.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+        }
+
+        document.querySelectorAll('.audit-diff-modal').forEach(function (modal) {
+            modal.querySelectorAll('[data-audit-status-tab]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    setAuditTab(modal, button.dataset.auditStatusTab || 'Changed');
+                });
+            });
+
+            modal.addEventListener('shown.bs.modal', function () {
+                setAuditTab(modal, 'Changed');
+            });
+
+            setAuditTab(modal, 'Changed');
+        });
+    })();
+</script>
+
+
+
+
+@section SideBarRight {
+    @{
+        if (Model.Module.database_table != "users")
+        {
+            <div class="sidebar sidebar-end sidebar-expand-xl">
+
+                <!-- Expand button -->
+                <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+                    <i class="ph-caret-left"></i>
+                </button>
+                <!-- /expand button -->
+                <!-- Sidebar content -->
+                <div class="sidebar-content">
+
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-section-header border-bottom">
+                            <span class="fw-semibold">Navigation</span>
+                            <div class="ms-auto">
+                                <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                                    <i class="ph-caret-down collapsible-indicator"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="collapse show" id="sidebar-navigation">
+                            <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                                <li class="nav-item-header opacity-50">Maintain Record</li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link  text-success">
+                                        <i class="icon-clippy  me-3"></i>
+                                        Notes
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a onclick="deleteAjax('@Model.Module.id.ToString()','@Model.Id','@Model.ReturnUrl');" href="#" class="nav-link btn-danger text-danger">
+                                        <i class="icon-trash me-3"></i>
+                                        Delete
+                                    </a>
+                                </li>
+                                <li class="nav-item-header opacity-50">Actions</li>
+                                @{
+                                    foreach (var p in Model.Module.module_pages.Where(f => f.type == "MODAL-ACTION"))
+                                    {
+                                        <li class="nav-item">
+                                            <a href="#" class="nav-link">
+                                                <i class="@p.icon me-3"></i>
+                                                @p.name
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                                <li class="nav-item-header opacity-50">Related Records</li>
+                                @{
+                                    foreach (var p in Model.Module.module_items1.Where(f => f.module.database_table != "users"))
+                                    {
+                                        var datatable = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(p.module, p.database_column + " = '" + data["id"].ToString() + "'", Model.Session);
+                                        var datacount = 0;
+                                        try
+                                        {
+                                            datacount = datatable.Rows.Count;
+                                        }
+                                        catch (Exception ex)
+                                        {
+
+                                        }
+                                        var m = Model.Db.modules.Single(f => f.id == p.module_id);
+                                        <li class="nav-item">
+                                            <a onclick="return loadViewAjax('/Ajax/ModuleRelated?id=@m.id&data=@data["id"].ToString()&column=@p.database_column&return_url=@Model.ReturnUrl','related-container');" href="#" class="nav-link">
+                                                <i class="@m.icon me-3"></i>
+                                                @m.name (@datacount)
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                                @{
+                                    if (Model.AppUser.is_admin == true)
+                                    {
+                                        <li class="nav-item-header opacity-50">Developer Option</li>
+                                        <li class="nav-item">
+                                            <a target="_blank" href="/Module/Developer/?id=@Model.Module.id" class="nav-link">
+                                                <i class="ph-robot me-3"></i>
+                                                Build @Model.Module.name
+                                            </a>
+                                        </li>
+                                    }
+                                }
+
+
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-section-header border-bottom">
+                            <span class="fw-semibold">History</span>
+                            <div class="ms-auto">
+                                <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+                                    <i class="ph-caret-down collapsible-indicator"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="collapse show" id="sidebar-updates">
+                            <div class="sidebar-section-body">
+
+                                @{
+                                    var list = Model.Db.module_audit_trails.Where(f => f.module == Model.Module.id && f.data_id == dataID);
+                                    foreach (var a in list.OrderByDescending(f => f.audit_date))
+                                    {
+
+                                        try
+                                        {
+
+                                            user auditUser = Model.Db.users.Single(f => f.id == a.audit_user);
+                                            DateTime dt = DateTime.Parse(a.audit_date.ToString());
+                                            <div class="d-flex mb-3">
+                                                @{
+                                                    if (auditUser.photo != null && auditUser.photo != 0)
+                                                    {
+                                                        <div class="status-indicator-container me-3">
+                                                            <img src="/Action/Download/?id=@auditUser.photo" class="rounded-circle" width="40" jeight="40" alt="">
+                                                            <span class="status-indicator bg-success"></span>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="#" class="d-inline-flex align-items-center justify-content-center bg-teal text-white lh-1 rounded-pill w-40px h-40px me-3">
+                                                            <span class="letter-icon">@Helper.GetUserLetters(auditUser)</span>
+                                                        </a>
+                                                    }
+                                                }
+                                                <div class="flex-fill">
+                                                    @{
+                                                        if (a.audit_action == "Create")
+                                                        {
+                                                            <p>@auditUser.first_name @auditUser.last_name created this record.</p>
+                                                        }
+                                                        if (a.audit_action == "Update")
+                                                        {
+                                                            <p>@auditUser.first_name @auditUser.last_name updated this record.</p>
+                                                        }
+                                                    }
+                                                    <div class="fs-sm opacity-50">
+                                                        @BSAB_RegulatGen.Helper.GetTimeAgo(dt) &nbsp; &#8226; &nbsp; <a data-bs-toggle="modal" data-bs-target="#auditTrail-@a.id.ToString()" class="btn-success btn-sm"><i class="ph-git-diff "></i></a>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        catch (Exception ex)
+                                        {
+
+                                        }
+                                    }
+                                }
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /latest updates -->
+
+                </div>
+                <!-- /sidebar content -->
+
+            </div>
+
+        }
+    }
+
+}
+

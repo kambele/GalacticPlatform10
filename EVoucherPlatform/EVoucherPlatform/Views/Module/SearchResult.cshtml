@@ -1,0 +1,16 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+	Layout = null;
+
+
+	// var html = BuilderHelper.ShowTablehtmlSearch(Model.Page, Model.Menu, "Table_" + Model.Page.id.ToString(), Url.Action("Index", "Module", new { name = Model.Module.slug }), Model.DataTable, Model.DataTable, Model.Session, Model.Form, null, true, false, "", false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic", "/PostAjax/", false, true, false);
+
+	var html = BuilderHelper.ShowTablehtmlSimple(Model.Page, Model.Module.id.ToString(), Model.ReturnUrl, Model.DataTable, Model.DataTable, Model.Session, Model.Form, Model.Hiddens, true, true, null, false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic", "/PostAjax/", false, true, true, false, true, null, null, false, 1, "xl");
+}
+
+<br/>
+@Html.Raw(html)

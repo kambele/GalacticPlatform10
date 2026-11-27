@@ -1,0 +1,113 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@model ModuleViewModel;
+@{
+	Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+	ViewData["Title"] = Model.Module.name;
+	ViewData["SubTitle"] = "Search";
+
+	var filterHtml = "";
+	var hasSearch = Model.Session != null && Model.Session.ContainsKey(Model.Module.id + "SearchWhere");
+	var filterModalId = "search-filter-modal-" + Model.Module.id.ToString();
+	var resultCollapseId = "search-result-panel-" + Model.Module.id.ToString();
+	var addModule = BSAB_RegulatGen.BuilderHelper.ModalFormHtml(
+		Model.Module.module_pages.First(f => f.page_type_id == 1),
+		"Create New " + Model.Module.name,
+		"AddModule_" + Model.Module.id.ToString(),
+		Model.Form,
+		Model.Session,
+		"AddModule_" + Model.Module.id.ToString(),
+		"/Module/Details/?id=[id]",
+		"Quick Add New " + Model.Module.name,
+		"icon-add",
+		"btn btn-flat-primary",
+		null,
+		null,
+		null,
+		true,
+		true,
+		true,
+		false,
+		"/PostAjax/",
+		true,
+		true,
+		1,
+		"xl",
+		true);
+
+	Controls.FilterForm2Block(Model.Module, Model.Page, Model.Session, Model.Form, Model.Page.id.ToString(), ref filterHtml, Model.ReturnUrl, Model.DataTable);
+}
+
+<div id="detail-container">
+	<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+		<div>
+			<h5 class="mb-0">@Model.Module.name Search</h5>
+			<div class="text-muted small">Filter records before loading results.</div>
+		</div>
+		<div class="d-flex flex-wrap gap-2">
+			<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#@filterModalId">
+				<i class="icon-search4 me-2"></i> Search Filters
+			</button>
+			@Html.Raw(addModule)
+		</div>
+	</div>
+
+	<button id="buttonFilter" type="button" class="d-none" onclick="var modal = bootstrap.Modal.getInstance(document.getElementById('@filterModalId')); if (modal) { modal.hide(); } return false;"></button>
+	<button id="buttonResult" type="button" class="d-none" onclick="bootstrap.Collapse.getOrCreateInstance(document.getElementById('@resultCollapseId'), { toggle: false }).show(); return false;"></button>
+
+	<div class="card border shadow-none">
+		<div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+			<h6 class="mb-0 text-white">Result @Model.Module.name</h6>
+			<div class="d-flex align-items-center gap-2">
+				<button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#@filterModalId">
+					<i class="icon-search4 me-2"></i> Refine Search
+				</button>
+				<a href="#" class="btn btn-sm btn-light btn-icon" data-card-action="fullscreen" aria-label="Maximize results" title="Maximize results">
+					<i class="ph-corners-out"></i>
+				</a>
+			</div>
+		</div>
+
+		<div id="@resultCollapseId" class="collapse">
+			<div class="card-body" id="SearchContainer"></div>
+		</div>
+	</div>
+</div>
+
+<div id="@filterModalId" class="modal modal-blur fade" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-xl modal-dialog-scrollable">
+		<div class="modal-content">
+			<div class="modal-header bg-primary text-white">
+				<h5 class="modal-title text-white">
+					<i class="icon-search4 me-2"></i> Search @Model.Module.name
+				</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body" id="FilterContainer">
+				@Html.Raw(filterHtml)
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	$(document).ready(function () {
+		const hasSearch = @hasSearch.ToString().ToLowerInvariant();
+
+		if (hasSearch) {
+			$("#filter-submit-@Model.Module.id.ToString()").trigger("click");
+			return;
+		}
+
+		const filterModal = document.getElementById("@filterModalId");
+		if (filterModal) {
+			bootstrap.Modal.getOrCreateInstance(filterModal).show();
+		}
+	});
+</script>
+
+@section SideBarRight {
+	@* Search filters now open in the main page modal. *@
+}

@@ -1,0 +1,152 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+    ViewData["Title"] = Model.Module.name;
+    ViewData["SubTitle"] = "Import Result";
+
+    var html = "";
+}
+
+<div id="detail-container">
+    <div class="card-group-vertical">
+       
+
+        @{
+            if (Model != null)
+            {
+                List<Dictionary<string, string>> data = (List<Dictionary<string, string>>)ViewBag.ResultData;
+
+                if (data != null)
+                {
+                    if (data.Count > 0)
+                    {
+                        <div class="card border shadow-none">
+                            <div class="card-header card-header bg-primary text-white d-flex justify-content-between">
+                                <h6 class="mb-0 text-white">
+                                    <a id="buttonFilter" data-bs-toggle="collapse" class="d-flex align-items-center  text-white" href="#collapsible-card-indicator-left1">
+                                        <i class="ph-caret-down collapsible-indicator me-2"></i>
+                                        Import @Model.Module.name: Result
+                                    </a>
+                                </h6>
+                            </div>
+
+                            <div id="collapsible-card-indicator-left1" class="collapse show">
+                                <div class="card-body" id="FilterContainer">
+                                    
+                                    <div class="table-responsive">
+                                        <table class="table table table-striped table-hover table-framed datatable-button-html5-basic">
+                                            <thead>
+                                                <tr>
+                                                 
+                                                    @{
+                                                        foreach (var d in data[0].Keys)
+                                                        {
+                                                            <th>@Helper.GetColumnLabel(d)</th>
+                                                        }
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{
+                                                    foreach (var d in data)
+                                                    {
+                                                        var border = "";
+                                                        if (d.ContainsKey("Status"))
+                                                        {
+                                                            if (d["Status"] == "Success")
+                                                            {
+                                                                border = "card-body border-start border-start-width-3 border-start-success  rounded-0";
+                                                            }
+                                                            else
+                                                            {
+                                                                border = "card-body border-start border-start-width-3 border-start-danger  rounded-0";
+                                                            }
+                                                        }
+                                                        <tr>
+                                                            @{
+                                                                var count = 1;
+                                                                <td class="@border">@count</td>
+                                                                foreach (var r in d.Keys)
+                                                                {
+                                                                    <td>@d[r]</td>
+                                                                }
+                                                            }
+
+                                                        </tr>
+                                                    }
+                                                }
+
+                                            </tbody>
+
+                                        </table>
+
+
+                                    
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    }
+                }
+
+
+
+            }
+        }
+
+
+
+
+    </div>
+</div>
+
+
+@section SideBarRight {
+    @* <div class="sidebar sidebar-end sidebar-expand-xl">
+
+		<!-- Expand button -->
+		<button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+			<i class="ph-caret-left"></i>
+		</button>
+		<!-- /expand button -->
+		<!-- Sidebar content -->
+		<div class="sidebar-content">
+
+
+			<div class="sidebar-section">
+				<div class="sidebar-section-header border-bottom">
+					<span class="fw-semibold">Search Filter</span>
+					<div class="ms-auto">
+						<a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+							<i class="ph-caret-down collapsible-indicator"></i>
+						</a>
+					</div>
+				</div>
+
+				<div class="collapse show" id="sidebar-navigation">
+					@{
+						Controls.FilterForm2HtmlOnly(Model.Module, Model.Session, Model.Form, Model.Page.id.ToString(), ref html, Model.ReturnUrl, Model.DataTable);
+					}
+					@Html.Raw(html)
+				</div>
+			</div>
+
+
+			<!-- /latest updates -->
+
+		</div>
+		<!-- /sidebar content -->
+
+	</div> *@
+}
+

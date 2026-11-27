@@ -1,0 +1,230 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+    ViewData["Title"] = Model.Module.name;
+    ViewData["SubTitle"] = "Import";
+
+    var html = "";
+}
+
+<div id="detail-container">
+    <div class="card-group-vertical">
+        @{
+            if (Model != null)
+            {
+                if (Model.Session != null)
+                {
+                    if (!Model.Session.ContainsKey("ImportFile-" + Model.Module.slug))
+                    {
+                        <div class="card border shadow-none">
+                            <div class="card-header card-header bg-primary text-white d-flex justify-content-between">
+                                <h6 class="mb-0 text-white">
+                                    <a id="buttonFilter" data-bs-toggle="collapse" class="d-flex align-items-center  text-white" href="#collapsible-card-indicator-left1">
+                                        <i class="ph-caret-down collapsible-indicator me-2"></i>
+                                        Import @Model.Module.name
+                                    </a>
+                                </h6>
+                            </div>
+
+                            <div id="collapsible-card-indicator-left1" class="collapse show">
+                                <div class="card-body" id="FilterContainer">
+                                    <form action="/Module/ImportUpload" method="post" enctype="multipart/form-data">
+                                        <div class="form-group">
+                                            <label>Select file to import</label><br />
+                                            <input required="required" type="file" name="import-@Model.Module.slug" />
+
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Header Line Number</label><br />
+                                            <input required="required" value="1" class="form-control" type="number" name="Import-@Model.Module.slug-Header" />
+
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Data Start Line Number</label><br />
+                                            <input required="required" value="2" class="form-control" type="number" name="Import-@Model.Module.slug-DataStart" />
+
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Data End Line Number</label><br />
+                                            <input required="required" value="" class="form-control" type="number" name="Import-@Model.Module.slug-DataEnd" />
+
+                                        </div>
+
+
+                                        <div class="form-group">
+                                            <input class="btn btn-primary" type="submit" value="Import File" />
+                                            <input type="hidden" name="ImportFile" value="@Model.Module.slug" />
+                                            <input type="hidden" name="return_url" value="@Model.ReturnUrl" />
+                                        </div>
+                                    </form>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    }
+                }
+            }
+        }
+
+
+        @{
+            if (Model != null)
+            {
+                if (Model.Session != null)
+                {
+
+                    Dictionary<int, string> columns = (Dictionary<int, string>)ViewBag.Columns;
+
+                    if (columns != null)
+                    {
+                        if (columns.Count > 0)
+                        {
+                            <div class="card border shadow-none">
+                                <div class="card-header card-header bg-primary text-white d-flex justify-content-between">
+                                    <h6 class="mb-0 text-white">
+                                        <a id="buttonFilter" data-bs-toggle="collapse" class="d-flex align-items-center  text-white" href="#collapsible-card-indicator-left1">
+                                            <i class="ph-caret-down collapsible-indicator me-2"></i>
+                                            Import @Model.Module.name
+                                        </a>
+                                    </h6>
+                                </div>
+
+                                <div id="collapsible-card-indicator-left1" class="collapse show">
+                                    <div class="card-body" id="FilterContainer">
+                                        <form action="/Module/ImportLoading" method="post" enctype="multipart/form-data">
+
+                                            @{
+                                                if (Model.Session.ContainsKey("ImportFile-" + Model.Module.slug))
+                                                {
+                                                    foreach (var i in Model.Module.module_items)
+                                                    {
+                                                        var id = i.module.slug + "_" + i.database_column;
+
+                                                        <div class="row">
+                                                            <div class="col-md-4">
+                                                                <div class="form-group">
+                                                                    <input class="form-control" type="text" disabled="disabled" value="@i.name" />
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <div class="form-group">
+                                                                    <select class="form-control" type="text" name="import_@id" value="@i.name">
+                                                                        <option value="True">Yes</option>
+                                                                        <option value="False">No</option>
+                                                                    </select>
+                                                                </div>
+
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <div class="form-group">
+                                                                    <select class="form-control" type="text" value="@i.name" name="Import-@id">
+                                                                        <option value="">--Select---</option>
+                                                                        @{
+                                                                            foreach (var ii in columns)
+                                                                            {
+                                                                                <option value="@ii.Key">@ii.Value</option>
+                                                                            }
+                                                                        }
+                                                                    </select>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+
+                                                    }
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                        <div class="form-group">
+                                                                <input class="btn btn-primary" type="submit" value="Import Data" />
+
+                                                                <input type="hidden" name="ImportFile" value="@Model.Module.slug" />
+                                                                <input type="hidden" name="return_url" value="@Model.ReturnUrl" />
+                                                        </div>
+                                                            
+                                                        </div>
+
+                                                    </div>
+                                                }
+                                            }
+
+
+                                        </form>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        }
+                    }
+
+
+
+
+                }
+            }
+        }
+
+
+
+
+    </div>
+</div>
+
+
+@section SideBarRight {
+    @* <div class="sidebar sidebar-end sidebar-expand-xl">
+
+		<!-- Expand button -->
+		<button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+			<i class="ph-caret-left"></i>
+		</button>
+		<!-- /expand button -->
+		<!-- Sidebar content -->
+		<div class="sidebar-content">
+
+
+			<div class="sidebar-section">
+				<div class="sidebar-section-header border-bottom">
+					<span class="fw-semibold">Search Filter</span>
+					<div class="ms-auto">
+						<a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+							<i class="ph-caret-down collapsible-indicator"></i>
+						</a>
+					</div>
+				</div>
+
+				<div class="collapse show" id="sidebar-navigation">
+					@{
+						Controls.FilterForm2HtmlOnly(Model.Module, Model.Session, Model.Form, Model.Page.id.ToString(), ref html, Model.ReturnUrl, Model.DataTable);
+					}
+					@Html.Raw(html)
+				</div>
+			</div>
+
+
+			<!-- /latest updates -->
+
+		</div>
+		<!-- /sidebar content -->
+
+	</div> *@
+}
+

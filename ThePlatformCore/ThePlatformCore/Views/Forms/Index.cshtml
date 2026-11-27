@@ -1,0 +1,94 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model FormViewModel;
+@{
+    ViewData["Title"] = "Online";
+    ViewData["SubTitle"] = "Forms";
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+    Layout = "_LayoutPlatformLimitless";
+}
+<div class="row">
+    @{
+        if (Model != null)
+        {
+
+            <table class="table" style="width: 100%;border-collapse:separate;  border-spacing: 0 3px;">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Form Name</th>
+                    <th>Owner</th>
+                </tr>
+            </thead>
+            <tbody>
+            @{
+                        foreach (var form in Model.Db.forms.Where(f => f.status == "Active" && f.type == 2 && f.entity > 0))
+                        {
+                            var entity = Model.Db.entities.Single(f => f.id == form.entity);
+
+                            <tr style="background-color: white;">
+                                <td class="card-body border-start border-start-width-3 border-start-success  rounded-0">
+                                    <form id="create-form-@form.id.ToString()" class="" method="post" action="/api/ActionApi/" onsubmit="event.preventDefault(); return postApiActionMsg(this, '@Model.ReturnUrl','Create @form.name e-form', 'Yes, Create!','Cancel','Cancelled!', false);">
+                                        <p><button type="submit" class="btn btn-primary btn-sm">Create</button> <button type="button" class="btn btn-primary btn-sm" onclick="location.href = '/Forms/Info/@form.id.ToString()';">info</button>
+                                            @{
+                                                if(Model.Entity.id == entity.id || Model.AppUser.is_admin == true)
+                                                {
+                                                    <button type="button" class="btn btn-secondary btn-sm" onclick="location.href = '/Forms/FormDesign/@form.id.ToString()';"> Design</button>
+                                                }
+                                            }
+                                            
+                                        </p>
+
+
+                                        <input type="hidden" name="dataID" value="@form.id.ToString()" />
+                                        <input type="hidden" name="actionName" value="CreateForm" />
+                                        @{
+                                            if (Model.Entity != null)
+                                            {
+                                                <input type="hidden" name="entity" value="@Model.Entity.id.ToString()" />
+                                            }
+                                            else
+                                            {
+
+                                                <input type="hidden" name="entity" value="" />
+                                            }
+
+                                        }
+
+                                        <input type="hidden" name="prefix" value="" />
+                                    </form>
+                                </td>
+                                <td>@form.name
+                                </td>
+                                <td>
+                                    @entity.entity_name
+                                </td>
+
+                            </tr>
+
+
+                        }
+            }
+                    
+            </tbody>
+            </table>
+
+
+
+            
+        }
+
+    }
+
+</div>
+
+<script>
+    function showModal(id) {
+        $('#' + id).modal('show');
+    }
+</script>
+
+@section SideBarRight {
+}

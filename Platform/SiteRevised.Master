@@ -1,0 +1,1989 @@
+﻿<%@ Master Language="VB" AutoEventWireup="true" CodeBehind="SiteRevised.Master.vb" Inherits="BSAB_Regulat.SiteMaster" %>
+
+<%@ Import Namespace="BSAB_Regulat" %>
+<%
+
+'Session.RemoveAll()
+
+%>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title><%: Page.Title %> - <%=BSAB_Regulat.Application.SystemSetting.application_name %> </title>
+
+    <!-- Global stylesheets -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,300,100,500,700,900" rel="stylesheet" type="text/css">
+    <link href="Content/Template/global_assets/css/icons/icomoon/styles.min.css" rel="stylesheet" type="text/css">
+    <link href="Content/all.min.css" rel="stylesheet" type="text/css">
+    <!-- /global stylesheets -->
+
+    <!-- Core JS files -->
+    <script src="Content/Template/global_assets/js/main/jquery.min.js"></script>
+    <script src="Content/Template/global_assets/js/main/bootstrap.bundle.min.js"></script>
+    <!-- /core JS files -->
+
+    <!-- Theme JS files -->
+    <script src="Content/Template/global_assets/js/plugins/visualization/d3/d3.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/visualization/d3/d3_tooltip.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/moment/moment.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/daterangepicker.js"></script>
+
+    <script src="Content/app.js"></script>
+    <!-- Theme JS files -->
+
+    <script src="Content/Template/global_assets/js/plugins/visualization/d3/d3.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/visualization/d3/d3_tooltip.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/visualization/echarts/echarts.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/styling/switchery.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/moment/moment.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/daterangepicker.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/extensions/jquery_ui/interactions.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/anytime.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/picker.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/picker.date.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/picker.time.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/legacy.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/notifications/jgrowl.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/selects/select2.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/styling/uniform.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/selects/bootstrap_multiselect.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/styling/switchery.min.js"></script>
+    <script src="Content/Template\layout_1\LTR\default\full\assets/js/app.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/datatables.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/jszip/jszip.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/pdfmake/pdfmake.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/pdfmake/vfs_fonts.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/buttons.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/uploaders/fileinput/plugins/purify.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/uploaders/fileinput/plugins/sortable.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/uploaders/fileinput/fileinput.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/fab.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/sticky.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/prism.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/visualization/echarts/echarts.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/editors/summernote/summernote.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/editors/ace/ace.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/wizards/steps.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/validation/validate.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/inputs/touchspin.min.js"></script>
+
+    <script src="Content/Template/global_assets/js/demo_pages/form_select2.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/datatables_advanced.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/uploader_bootstrap.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/extra_fab.js"></script>
+    <script src="Content/Template/global_assets/js/demo_charts/echarts/light/bars/columns_timeline.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/editor_summernote.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/editor_code.js"></script>
+    <script src="Content/Template/global_assets/js/demo_charts/d3/pies/donut_entry_animation.js"></script>
+    <script src="Scripts/utils.js"></script>
+
+    <script src="Content/Template/global_assets/js/plugins/pickers/color/spectrum.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/picker_color.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/form_wizard.js"></script>
+    <link href="Content/Site.css" rel="stylesheet" type="text/css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script type="text/javascript"> 
+        function display_c() {
+            var refresh = 1000; // Refresh rate in milli seconds
+            mytime = setTimeout('display_ct()', refresh)
+        }
+
+        function display_ct() {
+            var x = new Date()
+            document.getElementById('ct').innerHTML = x;
+            display_c();
+        }
+        function getModal(page, id, container, modalID) {
+
+            $.get("Action?action=getModal&page=" + page + "&data=" + id + "&modalID=" + modalID, function (data, status) {
+                $("#" + container).empty().append(data);
+                $(".select").select2();
+                $(".summernote").summernote();
+                $('.pickadate-selectors').pickadate({
+
+                    format: 'dd/mm/yyyy',
+                    formatSubmit: 'dd/mm/yyyy',
+                    locale: {
+                        format: 'dd/mm/yyyy'
+                    },
+                    selectYears: true,
+                    selectMonths: true
+                });
+                $('#datetime').AnyTime_picker({
+                    format: '%Y-%m-%d %H:%i',
+                });
+                $('.datetime').AnyTime_picker({
+                    format: '%Y-%m-%d %H:%i',
+                });
+                // Display color palette
+                $('.colorpicker-flat-palette').spectrum({
+                    flat: true,
+                    showPalette: true,
+                    showPaletteOnly: true,
+                    togglePaletteOnly: true,
+                    togglePaletteMoreText: 'More',
+                    togglePaletteLessText: 'Less',
+                    palette: demoPalette
+                });
+                $('.file-input').fileinput({
+                    browseLabel: 'Browse',
+                    browseIcon: '<i class="icon-file-plus mr-2"></i>',
+                    uploadIcon: '<i class="icon-file-upload2 mr-2"></i>',
+                    removeIcon: '<i class="icon-cross2 font-size-base mr-2"></i>',
+                    layoutTemplates: {
+                        icon: '<i class="icon-file-check"></i>',
+                        modal: modalTemplate
+                    },
+                    initialCaption: "No file selected",
+                    previewZoomButtonClasses: previewZoomButtonClasses,
+                    previewZoomButtonIcons: previewZoomButtonIcons,
+                    fileActionSettings: fileActionSettings
+                });
+            });
+        }
+        function getEnumModal(item, id, name, values, container, key, value, a) {
+
+            $.get("Action?action=getEnumModal&item="+item+"&id="+id+"&name=" + name + "&values=" + values + "&container=" + container + "&key="+key+"&value="+value+"&a="+a, function (data, status) {
+                $("#" + container).empty().append(data);
+                
+            });
+        }
+        
+        
+    </script>
+    <style type="text/css">
+        a {
+            color: rgb(0, 125, 188);
+            text-decoration: none;
+            background-color: transparent;
+        }
+    </style>
+</head>
+
+<body onload="display_ct();">
+
+    <!-- Main navbar -->
+    <div class="navbar navbar-expand-lg navbar-dark navbar-static">
+        <div class="d-flex flex-1 d-lg-none">
+            <button type="button" class="navbar-toggler sidebar-mobile-main-toggle">
+                <i class="icon-transmission"></i>
+            </button>
+            <button data-target="#navbar_search" type="button" class="navbar-toggler" data-toggle="collapse">
+                <i class="icon-search4"></i>
+            </button>
+        </div>
+
+        <div class="navbar-brand text-center text-lg-left">
+            <a href="Default.aspx">
+                <img src="Action?action=view-image&param=<%=BSAB_Regulat.Application.SystemSetting.logo %>" alt="" style="height: 40px;">
+            </a>
+        </div>
+
+        <div class="collapse navbar-collapse order-2 order-lg-1" id="navbar_search">
+            <div class="navbar-search d-flex align-items-center py-3 py-lg-0">
+                <div class="form-group-feedback form-group-feedback-left flex-grow-1">
+                    <input type="text" class="form-control" placeholder="Search">
+                    <div class="form-control-feedback">
+                        <i class="icon-search4 text-white opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-1 order-lg-2 d-flex flex-1 flex-lg-0 justify-content-end align-items-center">
+
+            <span class="badge badge-success d-none d-lg-inline-block mr-3">Active</span>
+
+            <ul class="navbar-nav flex-row align-items-center h-100">
+                <li class="nav-item nav-item-dropdown-lg dropdown">
+                    <a href="#" class="navbar-nav-link navbar-nav-link-toggler" data-toggle="modal" data-target="#notifications">
+                        <i class="icon-bell2"></i>
+                        <span class="badge badge-warning badge-pill">3</span>
+                    </a>
+                </li>
+
+                <li class="nav-item nav-item-dropdown-lg dropdown dropdown-user h-100">
+                    <a href="#" class="navbar-nav-link navbar-nav-link-toggler dropdown-toggle d-inline-flex align-items-center h-100" data-toggle="dropdown">
+                        <img src="Content/Template/global_assets/images/demo/users/face11.jpg" class="rounded-pill" height="34" alt="">
+
+
+                        <img src="Action?action=view-image&param=<%=user.photo %>" width="32" height="32" class="rounded-pill" alt="">
+                        <span class="d-none d-lg-inline-block ml-2"><%=user.first_name %>  <%=user.last_name %></span>
+
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a href="#" class="dropdown-item" data-toggle="modal" data-target="#modal_my_profile"><i class="icon-user-plus"></i>My Profile</a>
+                        <a href="#" class="dropdown-item" data-toggle="modal" data-target="#modal_my_setting"><i class="icon-cogs"></i>System Settings</a>
+
+                        <a href="Logout.aspx" class="dropdown-item"><i class="icon-exit"></i>Logout</a>
+
+                    </div>
+
+                   <%-- <div class="dropdown-menu dropdown-menu-right wmin-lg-250 py-2">
+                        <div class="dropdown-item d-flex py-2">
+                            <div class="flex-1">
+                                <div class="font-weight-semibold">Account summary</div>
+                                <span class="text-muted font-size-sm">Profile, overview</span>
+                            </div>
+                            <span class="btn btn-dark-100 btn-icon btn-sm text-body border-transparent rounded-pill ml-1">
+                                <i class="icon-arrow-right8"></i>
+                            </span>
+                        </div>
+
+                        <div class="dropdown-item d-flex py-2">
+                            <div class="flex-1">
+                                <div class="font-weight-semibold">Privacy</div>
+                                <span class="text-muted font-size-sm">Access, permissions</span>
+                            </div>
+                            <span class="btn btn-dark-100 btn-icon btn-sm text-body border-transparent rounded-pill ml-1">
+                                <i class="icon-arrow-right8"></i>
+                            </span>
+                        </div>
+
+                        <div class="dropdown-item d-flex py-2">
+                            <div class="flex-1">
+                                <div class="font-weight-semibold">Payments</div>
+                                <span class="text-muted font-size-sm">Expenses, subscription</span>
+                            </div>
+                            <span class="btn btn-dark-100 btn-icon btn-sm text-body border-transparent rounded-pill ml-1">
+                                <i class="icon-arrow-right8"></i>
+                            </span>
+                        </div>
+
+                        <div class="dropdown-item d-flex py-2">
+                            <div class="flex-1">
+                                <div class="font-weight-semibold">Settings</div>
+                                <span class="text-muted font-size-sm">Security, app config</span>
+                            </div>
+                            <span class="btn btn-dark-100 btn-icon btn-sm text-body border-transparent rounded-pill ml-1">
+                                <i class="icon-arrow-right8"></i>
+                            </span>
+                        </div>
+                    </div>--%>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- /main navbar -->
+    <!-- /main navbar -->
+    <div id="modal_my_setting" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="icon-cogs mr-2"></i>&nbsp;Settings </h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body">
+
+                    <%=BSAB_Regulat.BuilderHelper.Form(db.modules.Single(Function(f) f.slug = "system_setting").module_pages.Where(Function(f) f.page_type_id = 2).First, "_edit_setting", HttpContext.Current.Request.Url.AbsoluteUri, BSAB_Regulat.DatabaseHelp.GetModuleData(db.modules.Single(Function(f) f.slug = "system_setting"), "1"), Nothing) %>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                    <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal_my_profile" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="icon-cogs mr-2"></i>&nbsp;My Profile: <%=user.first_name %> <%=user.last_name %> </h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body">
+
+                    <%=BSAB_Regulat.BuilderHelper.Form(db.modules.Single(Function(f) f.slug = "users").module_pages.Where(Function(f) f.name = "My Profile").First, "_edit_profile", HttpContext.Current.Request.Url.AbsoluteUri, BSAB_Regulat.DatabaseHelp.GetModuleData(db.modules.Single(Function(f) f.slug = "users"), user.id.ToString), Nothing) %>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                    <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="page-header" style="margin-bottom: 5px;">
+        <div class="breadcrumb-line breadcrumb-line-light header-elements-lg-inline border-bottom">
+            <div class="d-flex">
+                <div class="breadcrumb">
+                    <h4><i class="icon-arrow-left52 mr-2"></i><span class="font-weight-semibold"><%=BSAB_Regulat.Application.SystemSetting.application_name %></span> <% If not UserLoginProfile Is Nothing Then
+                                                                                                                              %>
+                    : <%=UserLoginProfile.entity.entity_name %>
+                    <%
+                        End If %>
+                    <br />
+                </h4>
+                </div>
+
+                <a href="#" class="header-elements-toggle text-body d-lg-none"><i class="icon-more"></i></a>
+            </div>
+        </div>
+
+
+    </div>
+    <!-- /page header -->
+
+
+    <!-- Page content -->
+    <div class="page-content pt-0">
+
+        <!-- Main sidebar -->
+
+        <%
+            If Helper.IsAdmin(db) Then
+                %>
+        
+        <div class="sidebar sidebar-light sidebar-main sidebar-expand-lg align-self-start">
+
+            <!-- Sidebar content -->
+            <div class="sidebar-content">
+
+                <!-- Header -->
+                <div class="sidebar-section sidebar-header">
+                    <div class="sidebar-section-body d-flex align-items-center justify-content-center pb-0">
+                        <h6 class="sidebar-resize-hide flex-1 mb-0">Navigation</h6>
+                        <div>
+                            <button type="button" class="btn btn-outline-light text-body border-transparent btn-icon rounded-pill btn-sm sidebar-control sidebar-main-resize d-none d-lg-inline-flex">
+                                <i class="icon-transmission"></i>
+                            </button>
+
+                            <button type="button" class="btn btn-outline-light text-body border-transparent btn-icon rounded-pill btn-sm sidebar-mobile-main-toggle d-lg-none">
+                                <i class="icon-cross2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- /header -->
+
+
+                <!-- User menu -->
+                <div class="sidebar-section sidebar-user">
+                    <div class="sidebar-section-body d-flex justify-content-center">
+                        <a href="#">
+                            <img src="Action?action=view-image&param=<%=user.photo %>" class="rounded-circle" alt="">
+                        </a>
+
+                        <div class="sidebar-resize-hide flex-1 ml-3">
+                            <div class="font-weight-semibold"><%=user.first_name %>  <%=user.last_name %></div>
+                            <div class="font-size-sm line-height-sm text-muted">
+                                <%=user.position %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /user menu -->
+
+
+                <!-- Main navigation -->
+                <div class="card-body p-0">
+                    <ul class="nav nav-sidebar" data-nav-type="accordion">
+
+                        <!-- Main -->
+                        <li class="nav-item-header mt-0">
+                            <div class="text-uppercase font-size-xs line-height-xs">Main</div>
+                            <i class="icon-menu" title="Main"></i></li>
+                        <%For Each m In db.modules.Where(Function(f) f.module_type_id = 5 And f.is_active And f.is_show And Not f.is_deleted).OrderBy(Function(f) f.sort_order)
+                                Dim show = True
+                        %>
+
+                        <% 
+                            If not m.permissions Is Nothing And m.permissions <> "" Then
+                                If True Then
+                                    show = True
+                                Else
+                                    show = False
+                                End If
+                            End If
+                        %>
+
+                        <%If show Then
+                        %>
+                        <li class="nav-item">
+                            <a href="<%=m.url %>" class="nav-link ">
+                                <i class="<%=m.icon %>"></i>
+                                <span><%=m.name %>
+                                </span>
+                            </a>
+                        </li>
+                        <%
+                            End If %>
+
+                        <%
+                            Next %>
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-cogs"></i><span>Forms</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+
+                                <li class="nav-item"><a href="#" data-toggle="modal" data-target="#search-form" class="nav-link"><i class="icon-folder-search "></i>Search Forms</a></li>
+                                <li class="nav-item"><a href="#" data-toggle="modal" data-target="#create-form" class="nav-link"><i class="icon-folder-plus "></i>Create Forms</a></li>
+                                <li class="nav-item"><a href="Submissions.aspx" class="nav-link"><i class="icon-list2 "></i>Show Forms</a></li>
+
+                            </ul>
+                        </li>
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-copy"></i><span>Online Forms</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <%For Each mm In db.modules.Where(Function(f) f.module_type_id = 6 And f.is_active And f.is_show And Not f.is_deleted).OrderBy(Function(f) f.name)
+                                        Dim show = True
+                                %>
+
+
+
+                                <% 
+                            If true Then
+                                If True Then
+                                    show = True
+                                Else
+                                    show = False
+                                End If
+                            End If       %>
+                                <% If show Then
+                                %>
+                                <li class="nav-item"><a href="ModuleBuilder.aspx?id=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %> "></i><%=mm.name %></a></li>
+                                <%
+                                    End If %>
+
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>
+                        <%
+
+                            For Each s In db.system_components
+
+                                If BSAB_Regulat.Helper.IsInRole(s.roles, Session("CURRENT_USER_ROLES")) Then
+
+
+                        %>
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="<%=s.icon %>"></i><span><%=s.name %></span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <%For Each mm In db.modules.Where(Function(f) f.module_type_id = 2 And f.is_active And f.is_show And Not f.is_deleted And f.system_component = s.id).OrderBy(Function(f) f.name).OrderBy(Function(f) f.sort_order)
+                                Dim show = True
+                                %>
+
+
+
+                                <% 
+                            If true Then
+                                If True Then
+                                    show = True
+                                Else
+                                    show = False
+                                End If
+                            End If       %>
+                                <% If show Then
+                                %>
+                                <li class="nav-item"><a href="Viewer.aspx?module=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>"></i><%=mm.name %></a></li>
+                                <%
+                                    End If %>
+
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>
+                        <%
+                                End If
+                            Next
+
+                        %>
+
+                        <%
+                            If BSAB_Regulat.Helper.IsInRole("1", Session("CURRENT_USER_ROLES")) Then
+
+                        %>
+
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-copy"></i><span>Modules</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <%For Each mm In db.modules.Where(Function(f) (f.module_type_id = 2 Or f.module_type_id = 6) And f.is_active And f.is_show And Not f.is_deleted).OrderBy(Function(f) f.name)
+                                        Dim show = True
+                                %>
+
+
+
+                                <% 
+                                    If true Then
+                                        If True Then
+                                            show = True
+                                        Else
+                                            show = False
+                                        End If
+                                    End If       %>
+                                <% If show Then
+                                %>
+                                <li class="nav-item"><a href="Viewer.aspx?module=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>"></i><%=mm.name %></a></li>
+                                <%
+                                    End If %>
+
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>.
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-cogs"></i><span>Meta Data</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <%For Each mm In db.modules.Where(Function(f) f.module_type_id = 3 And Not f.is_deleted And f.is_show).OrderBy(Function(f) f.name)
+                                %>
+                                <li class="nav-item"><a href="Viewer.aspx?module=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>"></i><%=mm.name %></a></li>
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>
+
+                        <%End If  %>
+                        <% If true Then
+                        %>
+
+                        
+                        <%
+
+                            If BSAB_Regulat.Helper.IsInRole("1", Session("ROLES")) Then
+                        %>
+
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-cogs"></i><span>Systems Administration</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <%For Each mm In db.modules.Where(Function(f) f.module_type_id = 1 And Not f.is_deleted And f.is_show).OrderBy(Function(f) f.name)
+                                %>
+                                <li class="nav-item"><a href="Viewer.aspx?module=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>"></i><%=mm.name %></a></li>
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>
+                        <%
+                            End If                            %>
+
+
+                        <%
+
+                            If BSAB_Regulat.Helper.IsInRole("1", Session("ROLES")) Then
+                        %>
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-cogs"></i><span>Module Builder</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link" data-toggle="modal" data-target="#modal_add_a_module"><i class="icon-add"></i>Create New Module </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="ModuleBuilder.aspx" class="nav-link"><i class="icon-list"></i>Module Builder </a>
+                                </li>
+
+
+                                <%For Each mm In db.modules.Where(Function(f) Not f.is_deleted And f.is_show And f.module_type_id <> 6).OrderBy(Function(f) f.name)
+                                %>
+                                <li class="nav-item"><a href="ModuleBuilder.aspx?id=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %> "></i><%=mm.name %></a></li>
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>
+
+                        <%
+                            End If                            %>
+
+
+
+                        <%
+                            End If%>
+
+
+                        <!-- /layout -->
+
+                    </ul>
+
+                </div>
+                <!-- /main navigation -->
+
+            </div>
+            <!-- /sidebar content -->
+
+        </div>
+
+                <%
+            End If
+
+            %>
+
+
+            <%
+                If not Helper.IsAdmin(db) And Not UserLoginProfile Is Nothing Then
+                %>
+        
+        <div class="sidebar sidebar-light sidebar-main sidebar-expand-lg align-self-start">
+
+            <!-- Sidebar content -->
+            <div class="sidebar-content">
+
+                <!-- Header -->
+                <div class="sidebar-section sidebar-header">
+                    <div class="sidebar-section-body d-flex align-items-center justify-content-center pb-0">
+                        <h6 class="sidebar-resize-hide flex-1 mb-0">Navigation</h6>
+                        <div>
+                            <button type="button" class="btn btn-outline-light text-body border-transparent btn-icon rounded-pill btn-sm sidebar-control sidebar-main-resize d-none d-lg-inline-flex">
+                                <i class="icon-transmission"></i>
+                            </button>
+
+                            <button type="button" class="btn btn-outline-light text-body border-transparent btn-icon rounded-pill btn-sm sidebar-mobile-main-toggle d-lg-none">
+                                <i class="icon-cross2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- /header -->
+
+
+                <!-- User menu -->
+                <div class="sidebar-section sidebar-user">
+                    <div class="sidebar-section-body d-flex justify-content-center">
+                        <a href="#">
+                            <img src="Action?action=view-image&param=<%=user.photo %>" class="rounded-circle" alt="">
+                        </a>
+
+                        <div class="sidebar-resize-hide flex-1 ml-3">
+                            <div class="font-weight-semibold"><%=user.first_name %>  <%=user.last_name %></div>
+                            <div class="font-size-sm line-height-sm text-muted">
+                                <%=user.position %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /user menu -->
+
+
+                <!-- Main navigation -->
+                <div class="card-body p-0">
+                    <ul class="nav nav-sidebar" data-nav-type="accordion">
+
+                        <!-- Main -->
+                        <li class="nav-item-header mt-0">
+                            <div class="text-uppercase font-size-xs line-height-xs">Main</div>
+                            <i class="icon-menu" title="Main"></i></li>
+                        <li class="nav-item "><a href="Default.aspx" class="nav-link"><i class="icon-home"></i><span> Home</span></a></li>
+
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-copy"></i><span>My Submissions</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <%For Each mm In UserLoginProfile.formSubmissions
+                                        Dim show = True
+                                %>
+
+                                <li class="nav-item"><a href="Submissions.aspx?id=<%=mm.formSubmission.id.ToString %>" class="nav-link"><i class="<%=mm.form.icon %>" "></i><%=mm.formSubmission.name %></a></li>
+                                
+
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>
+                       
+                        <li class="nav-item nav-item-submenu">
+                            <a href="#" class="nav-link"><i class="icon-copy"></i><span>My Forms</span></a>
+
+                            <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                <%For Each mm In UserLoginProfile.forms
+                                        Dim show = True
+                                %>
+
+                                <li class="nav-item"><a href="Form.aspx?id=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>" "></i><%=mm.name %></a></li>
+                                
+
+                                <%
+                                    Next %>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item "><a href="FirmProfile.aspx" class="nav-link"><i class="<%=edit_entity_page.module.icon %>" "></i><span><%=edit_entity_page.name %></span></a></li>
+
+
+
+                        <!-- /layout -->
+
+                    </ul>
+
+                </div>
+                <!-- /main navigation -->
+
+            </div>
+            <!-- /sidebar content -->
+
+        </div>
+
+                <%
+                    End If
+
+            %>
+
+
+        <!-- /main sidebar -->
+        <div id="modal_add_a_module" class="modal fade" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Add Module </h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <%= BSAB_Regulat.BuilderHelper.Form(db.modules.Single(Function(f) f.id = 1).module_pages.Single(Function(f) f.page_type_id = 1), "_add_module", HttpContext.Current.Request.Url.AbsoluteUri, Nothing, Nothing) %>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                        <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div id="search-form" class="modal fade" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Search Forms</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+
+                            <form method="post" action="Action/" onSubmit='event.preventDefault(); return createFormAjax(this);'>
+                            <input name="page" value="create-form" type="hidden" />
+                            <div class="form-group">
+                            <label>
+                                Form Name
+                            </label>
+                            <input class="form-control" id="search-name" name="name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Form Reference
+                            </label>
+                            <input class="form-control" id="search-reference" name="reference">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Form Type
+                            </label>
+                            <select class="form-control select select2 mb-3 select2-multiple" multiple="multiple" data-fouc  id="search-formID" name="search-form[]">
+                                
+                                <%
+
+                                    For Each form In db.forms.Where(Function(f) f.type = 2).OrderBy(Function(f) f.name)
+                                %>
+                                <%--<option value="<%=form.id.ToString %>"><%=form.name %></option>--%>
+                                <%
+                Next
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Select Entity
+                            </label>
+                            <select class="form-control select select2 mb-3 select2-multiple" multiple="multiple" data-fouc  id="search-entityID" name="search-entity[]">
+                                
+                                <%
+
+                For Each form In db.entities.OrderBy(Function(f) f.entity_name)
+                                %>
+                                <option value="<%=form.id %>"><%=form.entity_name %></option>
+                                <%
+                Next
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Select Entity Group
+                            </label>
+                            <select class="form-control select select2 mb-3 select2-multiple" multiple="multiple" data-fouc  id="asearch-entityGroupID" name="search-entityGroup[]">
+                               
+                                <%
+
+                For Each form In db.entity_groups.OrderBy(Function(f) f.entity_group_name)
+                                %>
+                                <option value="<%=form.id %>"><%=form.entity_group_name %></option>
+                                <%
+                Next
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Form Date
+                            </label>
+                            
+                            <div class="input-group col-md-6">
+                                <span class="input-group-prepend">
+                                    <span class="input-group-text"><i class="icon-calendar3"></i></span>
+                                </span>
+                                <input id="create-reporting-date-from" name="formDate-from" type="text" class="form-control pickadate-selectors">
+                            </div>
+                            <div class="input-group col-md-6">
+                                <span class="input-group-prepend">
+                                    <span class="input-group-text"><i class="icon-calendar3"></i></span>
+                                </span>
+                                <input id="create-reporting-date-to" name="formDate-to" type="text" class="form-control pickadate-selectors">
+                            </div>
+
+
+                        </div>
+                        <div class="form-group-inline">
+                            <label>
+                                Due Date
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-prepend">
+                                    <span class="input-group-text"><i class="icon-calendar3"></i></span>
+                                </span>
+                                <input id="create-due-date" name="formDueDate" type="text" class="form-control pickadate-selectors">
+                            </div>
+
+
+                        </div>
+                            <button type="submit" class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Create Forms</button>
+                        </form>
+
+
+                        
+
+                        <% %>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                        <button onclick="SearchForms();" class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Search Forms</button>
+
+                        <script type="text/javascript">
+                            function SearchForms() {
+                            }
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="create-form" class="modal fade" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Create Forms</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+
+                    <div class="modal-body" id="create-form-body">
+                        <form method="post" action="Action/" onSubmit='event.preventDefault(); return createFormAjax(this);'>
+                            <input name="page" value="create-form" type="hidden" />
+                            <div class="form-group">
+                            <label>
+                                Form Name
+                            </label>
+                            <input class="form-control" id="create-name" name="name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Form Reference
+                            </label>
+                            <input class="form-control" id="create-reference" name="reference">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Form Type
+                            </label>
+                            <select class="form-control select select2 mb-3 select2-multiple" multiple="multiple" data-fouc  id="create-formID" name="form[]">
+                                
+                                <%
+
+                For Each form In db.forms.Where(Function(f) f.type = 2).OrderBy(Function(f) f.name)
+                                %>
+                                <option value="<%=form.id %>"><%=form.name %></option>
+                                <%
+                Next
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Select Entity
+                            </label>
+                            <select class="form-control select select2 mb-3 select2-multiple" multiple="multiple" data-fouc  id="create-entityID" name="entity[]">
+                                
+                                <%
+
+                For Each form In db.entities.OrderBy(Function(f) f.entity_name)
+                                %>
+                                <option value="<%=form.id %>"><%=form.entity_name %></option>
+                                <%
+                Next
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Select Entity Group
+                            </label>
+                            <select class="form-control select select2 mb-3 select2-multiple" multiple="multiple" data-fouc  id="create-entityGroupID" name="entityGroup[]">
+                               
+                                <%
+
+                For Each form In db.entity_groups.OrderBy(Function(f) f.entity_group_name)
+                                %>
+                                <option value="<%=form.id %>"><%=form.entity_group_name %></option>
+                                <%
+                Next
+                                %>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                Form Date
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-prepend">
+                                    <span class="input-group-text"><i class="icon-calendar3"></i></span>
+                                </span>
+                                <input id="create-reporting-date" name="formDate" type="text" class="form-control pickadate-selectors">
+                            </div>
+
+
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                Due Date
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-prepend">
+                                    <span class="input-group-text"><i class="icon-calendar3"></i></span>
+                                </span>
+                                <input id="create-due-date" name="formDueDate" type="text" class="form-control pickadate-selectors">
+                            </div>
+
+
+                        </div>
+                            <button type="submit" class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Create Forms</button>
+                        </form>
+
+
+                        
+
+                        <% %>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                        
+
+                        <script type="text/javascript">
+                            function CreateForms() {
+
+                            }
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <%-- <%
+            If BSAB_Regulat.Helper.IsSyncReady Then
+                %>
+         <div id="sync-data" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Synchronize System</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body" id="sync-body">
+
+                    
+                    
+                </div>
+                <script>
+                    function syncSystem() {
+                        
+                    }
+                </script>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+        <%
+            End If
+            %>--%>
+
+
+        <!-- Main content -->
+        <div class="content-wrapper" >
+
+            <!-- Content area -->
+            <div class="content">
+            <div class="container">
+
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+
+            </div>
+            </div>
+            <!-- /content area -->
+
+        </div>
+        <!-- /main content -->
+
+    </div>
+    <!-- /page content -->
+
+
+    <!-- Footer -->
+    <div class="navbar navbar-expand-lg navbar-light border-bottom-0 border-top">
+        <div class="text-center d-lg-none w-100">
+            <button type="button" class="navbar-toggler dropdown-toggle" data-toggle="collapse" data-target="#navbar-footer">
+                <i class="icon-unfold mr-2"></i>
+                Footer
+            </button>
+        </div>
+
+        <div class="navbar-collapse collapse" id="navbar-footer">
+            <span class="navbar-text">&copy; <%=Date.Now.Year.ToString & " " & BSAB_Regulat.Application.SystemSetting.copy_right_text_1 %> 
+            </span>
+
+            <ul class="navbar-nav ml-lg-auto">
+                <li class="nav-item">
+                    <a class="navbar-nav-link">
+                        <i class="icon-watch mr-2"></i><span id='ct' style="font-size: 14px;">Current Time</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- /footer -->
+
+
+    <!-- Notifications -->
+    <%--    <div id="notifications" class="modal modal-right fade" tabindex="-1" aria-modal="true" role="dialog">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-transparent border-0 align-items-center">
+                    <h5 class="modal-title font-weight-semibold">Notifications</h5>
+                    <button type="button" class="btn btn-icon btn-light btn-sm border-0 rounded-pill ml-auto" data-dismiss="modal"><i class="icon-cross2"></i></button>
+                </div>
+
+                <div class="modal-body p-0">
+                    <div class="bg-light text-muted py-2 px-3">New notifications</div>
+                    <div class="p-3">
+                        <div class="d-flex mb-3">
+                            <a href="#" class="mr-3">
+                                <img src="Content/Template/global_assets/images/demo/users/face1.jpg" width="36" height="36" class="rounded-circle" alt="">
+                            </a>
+                            <div class="flex-1">
+                                <a href="#" class="font-weight-semibold">James</a> has completed the task <a href="#">Submit documents</a> from <a href="#">Onboarding</a> list
+
+								<div class="bg-light border rounded p-2 mt-2">
+                                    <label class="custom-control custom-checkbox custom-control-inline mx-1">
+                                        <input type="checkbox" class="custom-control-input" checked disabled>
+                                        <del class="custom-control-label">Submit personal documents</del>
+                                    </label>
+                                </div>
+
+                                <div class="font-size-sm text-muted mt-1">2 hours ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <a href="#" class="mr-3">
+                                <img src="Content/Template/global_assets/images/demo/users/face3.jpg" width="36" height="36" class="rounded-circle" alt="">
+                            </a>
+                            <div class="flex-1">
+                                <a href="#" class="font-weight-semibold">Margo</a> was added to <span class="font-weight-semibold">Customer enablement</span> channel by <a href="#">William Whitney</a>
+
+                                <div class="font-size-sm text-muted mt-1">3 hours ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="mr-3">
+                                <div class="bg-danger-100 text-danger rounded-pill">
+                                    <i class="icon-undo position-static p-2"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                Subscription <a href="#">#466573</a> from 10.12.2021 has been cancelled. Refund case <a href="#">#4492</a> created
+
+								<div class="font-size-sm text-muted mt-1">4 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-light text-muted py-2 px-3">Older notifications</div>
+                    <div class="p-3">
+                        <div class="d-flex mb-3">
+                            <a href="#" class="mr-3">
+                                <img src="Content/Template/global_assets/images/demo/users/face4.jpg" width="36" height="36" class="rounded-circle" alt="">
+                            </a>
+                            <div class="flex-1">
+                                <a href="#" class="font-weight-semibold">Christine</a> commented on your community <a href="#">post</a> from 10.12.2021
+
+								<div class="font-size-sm text-muted mt-1">2 days ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <a href="#" class="mr-3">
+                                <img src="Content/Template/global_assets/images/demo/users/face24.jpg" width="36" height="36" class="rounded-circle" alt="">
+                            </a>
+                            <div class="flex-1">
+                                <a href="#" class="font-weight-semibold">Mike</a> added 1 new file(s) to <a href="#">Product management</a> project
+
+								<div class="bg-light rounded p-2 mt-2">
+                                    <div class="d-flex align-items-center mx-1">
+                                        <div class="mr-2">
+                                            <i class="icon-file-pdf text-danger icon-2x position-static"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            new_contract.pdf
+											<div class="font-size-sm text-muted">112KB</div>
+                                        </div>
+                                        <div class="ml-2">
+                                            <a href="#" class="btn btn-dark-100 text-body btn-icon btn-sm border-transparent rounded-pill">
+                                                <i class="icon-arrow-down8"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="font-size-sm text-muted mt-1">1 day ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="mr-3">
+                                <div class="bg-success-100 text-success rounded-pill">
+                                    <i class="icon-calendar3 position-static p-2"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                All hands meeting will take place coming Thursday at 13:45. <a href="#">Add to calendar</a>
+
+                                <div class="font-size-sm text-muted mt-1">2 days ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <a href="#" class="mr-3">
+                                <img src="Content/Template/global_assets/images/demo/users/face25.jpg" width="36" height="36" class="rounded-circle" alt="">
+                            </a>
+                            <div class="flex-1">
+                                <a href="#" class="font-weight-semibold">Nick</a> requested your feedback and approval in support request <a href="#">#458</a>
+
+                                <div class="font-size-sm text-muted mt-1">3 days ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="mr-3">
+                                <div class="bg-primary-100 text-primary rounded-pill">
+                                    <i class="icon-people position-static p-2"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <span class="font-weight-semibold">HR department</span> requested you to complete internal survey by Friday
+
+								<div class="font-size-sm text-muted mt-1">3 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>--%>
+    <!-- /notifications -->
+
+
+
+    <script type="text/javascript">
+        
+        // Dropdown selectors
+        $('.pickadate-selectors').pickadate({
+
+            format: 'yyyy-mm-dd',
+            formatSubmit: 'yyyy-mm-dd',
+            locale: {
+                format: 'yyyy-mm-dd'
+            },
+            selectYears: true,
+            selectMonths: true
+        });
+        function confirmationAlertLink(stitle, sconfirmButtonText, sdenyButtonText, url) {
+            Swal.fire({
+                title: stitle,
+                showDenyButton: false,
+                showCancelButton: true,
+                confirmButtonText: sconfirmButtonText,
+                denyButtonText: sdenyButtonText,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    location.href = url;
+                } else if (result.isDenied) {
+                    Swal.fire('Operation Cancelled!', '', 'info')
+                }
+            })
+        }
+
+        function createFormAjax(form) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved",
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            $("#create-form-body").empty().append(data);
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    
+                }
+            });
+
+
+        }
+
+
+        function postFormAjax(form) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+                    Swal.fire({
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Your work has been saved',
+                        showConfirmButton: false,
+                        timer: 1500
+                    })
+                    window.location.href = data;
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function silentSave(f, container, page, id, prefix) {
+
+            var form = document.getElementById(f);
+            var formdata = new FormData(form);
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+                success: function (data, status, xhr) {
+                    // alert(data);
+                    $.get("Action?action=get-form&page=" + page + "&data=" + id + "&prefix=" + prefix, function (data, status) {
+                        $("#" + container).empty().append(data);
+                        $(".select").select2();
+                        $(".summernote").summernote();
+                        $('.pickadate-selectors').pickadate({
+
+                            format: 'dd/mm/yyyy',
+                            formatSubmit: 'dd/mm/yyyy',
+                            locale: {
+                                format: 'dd/mm/yyyy'
+                            },
+                            selectYears: true,
+                            selectMonths: true
+                        });
+                        // Display color palette
+                        $('.colorpicker-flat-palette').spectrum({
+                            flat: true,
+                            showPalette: true,
+                            showPaletteOnly: true,
+                            togglePaletteOnly: true,
+                            togglePaletteMoreText: 'More',
+                            togglePaletteLessText: 'Less',
+                            palette: demoPalette
+                        });
+                        $('.file-input').fileinput({
+                            browseLabel: 'Browse',
+                            browseIcon: '<i class="icon-file-plus mr-2"></i>',
+                            uploadIcon: '<i class="icon-file-upload2 mr-2"></i>',
+                            removeIcon: '<i class="icon-cross2 font-size-base mr-2"></i>',
+                            layoutTemplates: {
+                                icon: '<i class="icon-file-check"></i>',
+                                modal: modalTemplate
+                            },
+                            initialCaption: "No file selected",
+                            previewZoomButtonClasses: previewZoomButtonClasses,
+                            previewZoomButtonIcons: previewZoomButtonIcons,
+                            fileActionSettings: fileActionSettings
+                        });
+                    });
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                }
+            });
+        }
+        function silentAdd(f, container, page, id, prefix) {
+
+            var form = document.getElementById(f)
+            var formdata = new FormData(form);
+            //alert(formdata);
+            $.ajax("Action?action=get-form-add&page=" + page + "&data=" + id + "&prefix=" + prefix, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+                success: function (data, status, xhr) {
+                    $("#" + container).empty().append(data);
+                    $(".select").select2();
+                    $(".summernote").summernote();
+                    $('.pickadate-selectors').pickadate({
+
+                        format: 'dd/mm/yyyy',
+                        formatSubmit: 'dd/mm/yyyy',
+                        locale: {
+                            format: 'dd/mm/yyyy'
+                        },
+                        selectYears: true,
+                        selectMonths: true
+                    });
+                    $('#datetime').AnyTime_picker({
+                        format: '%Y-%m-%d %H:%i',
+                    });
+                    // Display color palette
+                    $('.colorpicker-flat-palette').spectrum({
+                        flat: true,
+                        showPalette: true,
+                        showPaletteOnly: true,
+                        togglePaletteOnly: true,
+                        togglePaletteMoreText: 'More',
+                        togglePaletteLessText: 'Less',
+                        palette: demoPalette
+                    });
+                    $('.file-input').fileinput({
+                        browseLabel: 'Browse',
+                        browseIcon: '<i class="icon-file-plus mr-2"></i>',
+                        uploadIcon: '<i class="icon-file-upload2 mr-2"></i>',
+                        removeIcon: '<i class="icon-cross2 font-size-base mr-2"></i>',
+                        layoutTemplates: {
+                            icon: '<i class="icon-file-check"></i>',
+                            modal: modalTemplate
+                        },
+                        initialCaption: "No file selected",
+                        previewZoomButtonClasses: previewZoomButtonClasses,
+                        previewZoomButtonIcons: previewZoomButtonIcons,
+                        fileActionSettings: fileActionSettings
+                    });
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                }
+            });
+        }
+
+
+
+        function searchAjaxPagination(button, m, start, end, page) {
+            document.getElementById("start").value = start
+            document.getElementById("end").value = end
+            document.getElementById("pagination").value = page
+
+            //var form = document.getElementById("form-" + m)
+            //form.submit();
+            document.getElementById("button-" + m + "-" + start + "-" + end).innerHTML = "<i class='icon-spinner4 spinner mr-2'></i>"
+            $("#filter-submit-" + m).click();
+        }
+
+        function searchAjax(form, m, button) {
+
+            //alert("Searching...");
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            $("#" + form.id + "-button-icon").removeClass('icon-search4 ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            $("#" + form.id + "-button-icon").attr('disabled', 'disabled');
+
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    $("#" + button).click();
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-search4 mr-2')
+                    $("#" + form.id + "-button-icon").removeAttr('disabled');
+                    //alert(data)
+                    var table = $('#card-table').DataTable();
+                    table.clear();
+                    table.draw();
+                    $('#card-table').empty().append('<tbody>' + data + '</tbody>');
+                    table.draw();
+                    $(".filter-pagination").removeClass("btn-primary filter-pagination")
+                    $(".filter-pagination").removeClass("btn-light filter-pagination")
+                    $(".filter-pagination").addClass("btn-light filter-pagination")
+                    document.getElementById("button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).innerHTML = document.getElementById("start").value + " - " + document.getElementById("end").value
+                    $("#button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).removeClass("btn-light filter-pagination");
+                    $("#button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).addClass("btn btn-primary filter-pagination");
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-search4 mr-2')
+                }
+            });
+
+
+
+        }
+
+        function postTableRowFormAjax(form) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2')
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+
+
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function postTableCardFormAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2');
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2');
+
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    //alert("Ok: " + data + ' and data=' + formdata)
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2');
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2');
+
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2');
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2');
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-danger',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Unsuccessful',
+                        text: "An error occured while saving: " + errorMessage,
+                        type: 'error',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+
+                        }
+                    });
+                }
+            });
+
+
+        }
+
+        function postFormTableRowAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2')
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2')
+
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    //alert("Ok: " + data + ' and data=' + formdata)
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-danger',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Unsuccessful',
+                        text: "An error occured while saving: " + errorMessage,
+                        type: 'error',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+
+                        }
+                    });
+                }
+            });
+
+
+        }
+
+        function updateFieldAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved: " + data,
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            window.location.href = form.elements["return_url"].value;
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function importDataAjax(form, container) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved",
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            $("#" + container).empty().append(data);
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function deleteAjax(module_id, data_id, return_url) {
+            Swal.fire({
+                title: 'Deletion Confirmation',
+                text: "You are about to delete this record. Are you sure? ",
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: 'Delete',
+                denyButtonText: 'Cancel deletion',
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    $.ajax("Action.aspx/?action=delete&module=" + module_id + "&data=" + data_id , {
+                        type: "GET",  // http method
+                        dataType: 'text',
+                        contentType: 'application/x-www-form-urlencoded',
+                        success: function (data, status, xhr) {
+                            window.location.href = return_url;
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+                } else if (result.isDenied) {
+                    Swal.fire('Deletion operation cancelled!', '', 'info')
+                }
+            })
+
+
+
+
+
+
+        }
+
+
+        function postFormAjaxMsg(form, title, subtitle, yestext, notext) {
+
+            Swal.fire({
+                title: title,
+                text: subtitle,
+                showDenyButton: true,
+                showCancelButton: false,
+                confirmButtonText: yestext,
+                denyButtonText: notext,
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    var formdata = new FormData(form);
+                    $.ajax(form.action, {
+                        type: form.method,  // http method
+                        data: formdata,  // data to submit
+                        cache: false,
+                        contentType: false,
+                        processData: false,
+                        enctype: 'multipart/form-data',
+
+                        success: function (data, status, xhr) {
+                            window.location.href = data;
+
+                          },
+                          error: function (jqXhr, textStatus, errorMessage) {
+                             
+                          }
+                      });
+
+                } else if (result.isDenied) {
+                    Swal.fire('Operation cancelled', '', 'info')
+                }
+            })
+
+        }
+
+
+        function deleteAction(url, return_url) {
+            Swal.fire({
+                title: "Delete Confirmation",
+                text: "You are about to delete this record. Are you sure? ", 
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete Record",
+                denyButtonText: "No, Cancel",
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    $.ajax(url, {
+                        type: "GET",  // http method
+                        cache: false,
+                        contentType: false,
+                        processData: false,
+                        enctype: 'multipart/form-data',
+
+                        success: function (data, status, xhr) {
+                            window.location.href = return_url;
+
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+
+                } else if (result.isDenied) {
+                    Swal.fire('Operation cancelled', '', 'info')
+                }
+            })
+
+
+
+        }
+
+
+
+        function SubmitForm() {
+            $("#MainContent_Save").click();
+        }
+
+
+
+
+        function PostForm(form) {
+            //alert( form)
+            $("#" + form).submit();
+        }
+        (function ($) {
+            $.fn.getFormData = function () {
+                var data = {};
+                var dataArray = $(this).serializeArray();
+                for (var i = 0; i < dataArray.length; i++) {
+                    data[dataArray[i].name] = dataArray[i].value;
+                }
+                return data;
+            }
+        })(jQuery);
+
+
+
+        function uploadAjax(id, url) {
+            $('#' + id).fileinput({
+                browseLabel: 'Browse',
+                uploadUrl: url, // server upload action
+                uploadAsync: true,
+                maxFileCount: 5,
+                initialPreview: [],
+                browseIcon: '<i class="icon-file-plus mr-2"></i>',
+                uploadIcon: '<i class="icon-file-upload2 mr-2"></i>',
+                removeIcon: '<i class="icon-cross2 font-size-base mr-2"></i>',
+                fileActionSettings: {
+                    removeIcon: '<i class="icon-bin"></i>',
+                    removeClass: '',
+                    uploadIcon: '<i class="icon-upload"></i>',
+                    uploadClass: '',
+                    zoomIcon: '<i class="icon-zoomin3"></i>',
+                    zoomClass: '',
+                    indicatorNew: '<i class="icon-file-plus text-success"></i>',
+                    indicatorSuccess: '<i class="icon-checkmark3 file-icon-large text-success"></i>',
+                    indicatorError: '<i class="icon-cross2 text-danger"></i>',
+                    indicatorLoading: '<i class="icon-spinner2 spinner text-muted"></i>',
+                },
+                layoutTemplates: {
+                    icon: '<i class="icon-file-check"></i>',
+                    modal: modalTemplate
+                },
+                initialCaption: 'No file selected',
+                previewZoomButtonClasses: previewZoomButtonClasses,
+                previewZoomButtonIcons: previewZoomButtonIcons
+            });
+        }
+
+
+        function formatDate(date, container, format) {
+            $("#" + container).empty.append(format(new Date(date), format))
+        }
+        
+
+
+    </script>
+    <%If Not Session("SweetStatus") Is Nothing Then
+    %>
+    <script>
+        $(document).ready(function () {
+            Swal.fire({
+
+                icon: '<%=Session("SweetStatus") %>',
+                title: '<%=Session("SweetMessage") %>',
+                showConfirmButton: false,
+                timer: 1500
+            })
+        });
+
+
+
+
+    </script>
+    <%
+            Session.Remove("SweetStatus")
+            Session.Remove("SweetMessage")
+        End If %>
+
+
+</body>
+</html>

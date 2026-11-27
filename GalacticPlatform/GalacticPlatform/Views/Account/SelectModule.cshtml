@@ -1,0 +1,50 @@
+﻿@using ThePlatformCore.ViewModel;
+@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@model ModuleViewModel;
+@{
+    Layout = "_Layout";
+}
+
+@{  
+    var system = Model.Db.system_setting.FirstOrDefault();
+}
+
+<!-- Login form -->
+  <div class="card mb-0">
+        <div class="card-body">
+            <div class="text-center mb-3">
+                <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
+                    <img src="/Action/Download?id=@system?.logo" class="h-48px" alt="">
+                </div>
+                <h5 class="mb-0">Select Profile to login to</h5>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-control-feedback form-control-feedback-start form-group">
+                    <select onchange="return ChangeProfile();" id="profileID" class="form-control select" name="profileID">
+                        <option> -- Select Profile -- </option>
+                        @{
+                            foreach(var p in Model.Profiles)
+                            {
+                                    <option value="@p.UserProfile.id.ToString()">@p.Entity.entity_name</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            
+
+            <script>
+            function ChangeProfile() {
+                location.href = '/Account/SetProfile/?profileID=' + document.getElementById("profileID").value + "";
+                }
+            </script>
+
+        </div>
+    </div>
+<!-- /login form -->
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

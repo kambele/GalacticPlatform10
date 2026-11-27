@@ -1,0 +1,23 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model ModuleViewModel;
+@{
+    ViewData["Title"] = Model.Module.name;
+    ViewData["SubTitle"] = Model.Page.name;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+}
+
+
+
+@{
+
+  
+  
+	var html = BuilderHelper.ShowTablehtml(Model.Page, "Table_" + Model.Page.id.ToString(), Url.Action("Index", "Module", new { name = Model.Module.slug }), Model.DataTable, Model.DataTable, Model.Session, Model.Form, null, true, false, "", false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic", "/PostAjax/", false, true, false);
+}
+@Html.Raw(html)
+
+@section SideBarRight {
+	}

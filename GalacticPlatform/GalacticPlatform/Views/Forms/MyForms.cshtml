@@ -1,0 +1,191 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model FormViewModel;
+@{
+    ViewData["Title"] = "My";
+    ViewData["SubTitle"] = "Forms";
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+}
+
+<div class="row">
+    <div class="card">
+    <div class="card-body">
+            @{
+                if (Model != null)
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+
+                                    <th></th>
+                                    <th>Form Name</th>
+                                    <th>Current Sequence</th>
+                                    <th>Status</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var s in Model.Forms)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                <button onclick="location.href ='/Forms/FormDesign/@s.FormSet.id.ToString()';" class="btn btn-secondary btn-sm"><i class=""></i> Design</button>
+                                            </td>
+                                            <td>@s.FormSet.name</td>
+                                            <td>
+                                                @{
+                                                    if (s.FormSet.current_seq_number != null)
+                                                    {
+                                                        @s.FormSet.current_seq_number.Value.ToString()
+                                                    }
+                                                }
+                                            
+                                            </td>                                            
+                                            <td>
+                                                <span class="">@s.FormSet.status</span>
+                                            </td>
+
+                                        </tr>
+
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                }
+
+            }
+    </div>
+    </div>
+
+
+</div>
+
+<script>
+    function showModal(id) {
+        $('#' + id).modal('show');
+    }
+</script>
+
+@section SideBarRight {
+
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+            <!-- Header -->
+            <div class="sidebar-section sidebar-section-body d-flex align-items-center pb-0">
+                <h5 class="mb-0">Sidebar</h5>
+                <div class="ms-auto">
+                    <button type="button" class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-control sidebar-end-toggle d-none d-xl-inline-flex">
+                        <i class="ph-arrows-left-right"></i>
+                    </button>
+
+                    <button type="button" class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-mobile-end-toggle d-xl-none">
+                        <i class="ph-x"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- /header -->
+            <!-- Sidebar search -->
+            <!-- /sidebar search -->
+            <!-- Actions -->
+            <!-- Actions -->
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Actions</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-actions" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-actions">
+                    <div class="sidebar-section-body">
+                        <button data-bs-toggle="modal" data-bs-target="#Edit_@Model.Id" type="button" class="btn btn-primary">
+                            <i class="ph-pencil"></i>
+                            Edit
+                        </button>
+
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- /actions -->
+            <!-- Sub navigation -->
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Navigation</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-navigation">
+                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                        <li class="nav-item-header opacity-50">Form Builder</li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modal_add_item">
+                                <i class="ph-plus-circle me-3"></i>
+                                Create a Form
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+            <!-- /latest updates -->
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+}
+<div id="modal_add_item" class="modal fade" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Create a form</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                @{
+                    var hiddens = new List<FormValue>();
+                    module m = Model.Db.modules.Single(f => f.name == "Forms");
+                    m.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                    hiddens.Add(new BSAB_RegulatGen.FormValue("module_id", m.id.ToString()));
+                    hiddens.Add(new BSAB_RegulatGen.FormValue("entity_id", Model.Session["CURRENT_USER_ENTITY_ID"]));
+                    hiddens.Add(new BSAB_RegulatGen.FormValue("type", "2"));
+                    module_pages page = Model.Db.module_pages.Single(f => f.name == "Add Forms");
+                    page.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                }
+                @Html.Raw(BSAB_RegulatGen.BuilderHelper.Form2html(page, "_add_item", Model.ReturnUrl,Model.Form, Model.Session, null, hiddens, null, false, null, "", true, true, "/PostAjax/", "", true, false))
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+

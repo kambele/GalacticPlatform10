@@ -1,0 +1,15 @@
+@ApiL3App_HostAddress = https://localhost:7234
+
+GET {{ApiL3App_HostAddress}}/health
+Accept: application/json
+
+###
+
+POST {{ApiL3App_HostAddress}}/api/v1/relay/CLIENT-ENDPOINT-CODE
+Content-Type: application/json
+
+{
+  "message": "relay sample"
+}
+
+###

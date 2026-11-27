@@ -1,0 +1,31 @@
+﻿@using ThePlatformCore.ViewModel;
+@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@model ModuleViewModel;
+@{
+    Layout = "_Layout";
+}
+
+@{  
+    var system = Model.Db.system_setting.FirstOrDefault();
+}
+<!-- Login form -->
+  <div class="card mb-0">
+        <div class="card-body">
+            <div class="text-center mb-3">
+                <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
+                    <img src="/Action/Download?id=@system?.logo" class="h-48px" alt="">
+                </div>s
+                <h5 class="mb-0">404</h5>
+            <p>Page or Resource not found</p>
+            </div>
+
+            
+
+        </div>
+    </div>
+<!-- /login form -->
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

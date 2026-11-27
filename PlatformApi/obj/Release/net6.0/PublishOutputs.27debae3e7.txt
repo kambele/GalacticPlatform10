@@ -1,0 +1,11 @@
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/PlatformApi
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/appsettings.Development.json
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/appsettings.json
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/PlatformApi.dll
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/PlatformApi.deps.json
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/PlatformApi.runtimeconfig.json
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/PlatformApi.pdb
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/Microsoft.OpenApi.dll
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/Swashbuckle.AspNetCore.Swagger.dll
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/Swashbuckle.AspNetCore.SwaggerGen.dll
+/root/Platform/PlatformApi/bin/Release/net6.0/publish/Swashbuckle.AspNetCore.SwaggerUI.dll

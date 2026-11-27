@@ -1,0 +1,284 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model AppViewModel;
+@{
+    Layout = null;
+    var data = DatabaseHelp.GetModuleData(Model.Module, Model.Id).Rows;
+    var d = data[0];
+    var editAppHtml = BSAB_RegulatGen.BuilderHelper.Form2html(Model.Module.module_pages.FirstOrDefault(f => f.page_type_id == 2), "Edit-" + Model.Id, Model.ReturnUrl, Model.Form, Model.Session, d);
+}
+@{
+    if (Model.Menu != null)
+    {
+        <form id="DeleteAppMenuForm" method="post" action="/api/ActionAPi/" onsubmit="">
+            
+            <input type="hidden" name="dataID" value="@Model.Id" />
+            <input type="hidden" name="actionName" value="DeleteAppMenu" />
+            <input type="hidden" name="prefix" value="" />
+            <input type="hidden" name="MenuKey" value="@Model.Menu.Key" />
+        </form>
+        <form method="post" action="/api/ActionAPi/" onsubmit="event.preventDefault(); return postApiActionContainer(this, 'appDesigner','/App/MenuDesigner/?id=@Model.Id&key=@Model.Menu.Key');">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title">@Model.Menu.Title</h6>
+                            <p class="" style="text-align: right;">
+                                <button style="visibility: hidden;" id="editBtn" onclick="return checkEdit();" class="btn btn-primary btn-sm"><i class="icon-pencil"></i> Edit App</button>
+
+                                <button type="button" id="createParentBtn" data-bs-toggle="modal" data-bs-target="#createAppSubMenu_@Model.Menu.Key" class="btn btn-secondary btn-sm"><i class="ph-circles-three-plus me-3"></i> Create Sub Menu</button>
+                                <button id="buildBtn" onclick="return checkTree();" class="btn btn-success btn-sm"><i class="ph-robot"></i> Build</button>
+                                <button onclick="event.preventDefault(); return postApiActionMsg(document.getElementById('DeleteAppMenuForm'), '@Model.ReturnUrl','Delete App Menu', 'Yes, Delete!','Cancel','Deletion Cancelled!');" type="button" class="btn btn-danger btn-sm"><i class="icon-trash  mr-1"></i> Delete</button>
+
+
+
+                            </p>
+                        </div>
+                        <div class="card-body">
+
+                            <div class="card-group-vertical">
+                                <div class="card border shadow-none">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">
+                                            <a data-bs-toggle="collapse" class="d-flex align-items-center text-body" href="#collapsible-card-indicator-left1">
+                                                <i class="ph-caret-down collapsible-indicator me-2"></i>
+                                                Edit @Model.Menu.Title
+                                            </a>
+                                        </h6>
+                                    </div>
+
+                                    <div id="collapsible-card-indicator-left1" class="collapse show">
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label>Menu Name</label>
+                                                <input value="@Model.Menu.AppMenuDefinition.Name" type="text" name="Name" class="form-control" placeholder="App Menu Name" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Sort Order</label>
+                                                <input value="@Model.Menu.AppMenuDefinition.Sort_Order" type="number" name="Sort_Order" class="form-control" placeholder="Sort Order" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Main View Type</label>
+                                                <select asp-for="@Model.Menu.AppMenuDefinition.ViewType" class="form-control" id="AddParentMenuContainer" name="ViewType">
+                                                    <option> -- Container -- </option>
+                                                    @{
+                                                        if (Model.AppModel != null)
+                                                        {
+                                                            foreach (var v in Model.AppModel.viewTypes)
+                                                            {
+                                                                <option value="@v.Name">@v.Name</option>
+                                                            }
+                                                        }
+
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Debug</label>
+                                                <select asp-for="@Model.Menu.AppMenuDefinition.IsDebug" class="form-control" name="IsDebug">
+                                                    <option value="True">True</option>
+                                                    <option value="False">False</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <input type="hidden" name="dataID" value="@Model.Id" />
+                                                <input type="hidden" name="actionName" value="EditAppMenu" />
+                                                <input type="hidden" name="prefix" value="" />
+                                                <input type="hidden" name="MenuKey" value="@Model.Menu.Key" />
+                                            </div>
+
+
+
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card border shadow-none">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">
+                                            <a class="collapsed d-flex align-items-center text-body" data-bs-toggle="collapse" href="#collapsible-card-indicator-left2">
+                                                <i class="ph-caret-down collapsible-indicator me-2"></i>
+                                                Properties
+                                            </a>
+                                        </h6>
+                                    </div>
+
+                                    <div id="collapsible-card-indicator-left2" class="collapse show">
+                                        <div class="card-body">
+                                            @{
+                                                if (Model != null)
+                                                {
+                                                    if (Model.ViewTypes != null)
+                                                    {
+                                                        foreach (var vt in Model.ViewTypes)
+                                                        {
+                                                            if (vt.Name == Model.Menu.AppMenuDefinition.ViewType)
+                                                            {
+                                                                if (vt.Properties != null)
+                                                                {
+                                                                    foreach (var p in vt.Properties)
+                                                                    {
+                                                                        var value = "";
+                                                                        var hasValue = false;
+                                                                        if (Model.Menu.AppMenuDefinition.appViewProperties.ContainsKey(p.Name))
+                                                                        {
+                                                                            value = Model.Menu.AppMenuDefinition.appViewProperties[p.Name].ToString();
+                                                                            hasValue = true;
+                                                                        }
+                                                                        <div class="form-group">
+                                                                            <label>@p.Name</label>
+
+                                                                            @{
+                                                                                if (hasValue == false)
+                                                                                {
+                                                                                    if (p.DefaultVaule != null)
+                                                                                    {
+                                                                                        value = p.DefaultVaule;
+                                                                                    }
+                                                                                }
+
+                                                                                if (p.ControlType == ControlType.SHORT_TEXT)
+                                                                                {
+                                                                                    <input value="@value" type="text" name="@p.Name" class="form-control" placeholder="@p.Name" />
+                                                                                }
+                                                                                if (p.ControlType == ControlType.LONG_TEXT)
+                                                                                {
+                                                                                    <textarea name="@p.Name" class="form-control" placeholder="@p.Description">@value</textarea>
+                                                                                }
+
+                                                                                if (p.ControlType == ControlType.HTML)
+                                                                                {
+                                                                                    <textarea name="@p.Name" class="form-control" placeholder="@p.Description">@value</textarea>
+                                                                                }
+                                                                                if (p.ControlType == ControlType.DROPDOWN)
+                                                                                {
+                                                                                    <select asp-for="@value" name="@p.Name" class="form-control" >
+                                                                                    <option> -- Select --</option>
+                                                                                        @{
+                                                                                            if(p.Options != null)
+                                                                                            {
+                                                                                                foreach (var oo in p.Options)
+                                                                                                {
+                                                                                                    <option value="@oo.Key">@oo.Value</option>
+                                                                                                }
+                                                                                            }
+                                                                                           
+                                                                                        }
+                                                                                    </select>
+                                                                                }
+
+                                                                            }
+
+
+
+                                                                        </div>
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card border shadow-none">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">
+                                            <a class="collapsed d-flex align-items-center text-body" data-bs-toggle="collapse" href="#collapsible-card-indicator-left3">
+                                                <i class="ph-caret-down collapsible-indicator me-2"></i>
+                                                Preview
+                                            </a>
+                                        </h6>
+                                    </div>
+
+                                    <div id="collapsible-card-indicator-left3" class="collapse ">
+                                        <div class="card-body">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                        <div class="card-footer">
+                            <div class="form-group">
+                                <button id="updateBtn" type="submit" class="btn bg-primary"><i id="updateBtnIcon" class="icon-checkmark4  mr-1"></i> Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+        <div id="createAppSubMenu_@Model.Menu.Key" class="modal fade">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Add Sub Menu for: @Model.Menu.Title</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                    </div>
+
+                    <div class="modal-body">
+                        <form method="post" action="/api/ActionAPi/" onsubmit="event.preventDefault(); return postApiAction(this, '@Model.ReturnUrl');">
+                            <div class="form-group">
+                                <label>Menu Name</label>
+                                <input value="" type="text" name="Name" class="form-control" placeholder="App Menu Name" />
+                            </div>
+                            <div class="form-group">
+                                <label>Sort Order</label>
+                                <input value="" type="number" name="Sort_Order" class="form-control" placeholder="Sort Order" />
+                            </div>
+                            <div class="form-group">
+                                <label>Main View Type</label>
+                                <select class="form-control" id="AddParentMenuContainer" name="ViewType">
+                                    <option> -- Container -- </option>
+                                    @{
+                                        if (Model.AppModel != null)
+                                        {
+                                            foreach (var v in Model.AppModel.viewTypes)
+                                            {
+                                                <option value="@v.Name">@v.Name</option>
+                                            }
+                                        }
+
+                                    }
+
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <input type="hidden" name="dataID" value="@Model.Id" />
+                                <input type="hidden" name="actionName" value="AddAppMenu" />
+                                <input type="hidden" name="prefix" value="" />
+                                <input type="hidden" name="MenuKey" value="@Model.Menu.Key" />
+                                <br />
+                                <br />
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn bg-primary"><i class="icon-checkmark4  mr-1"></i> Create</button>
+                            </div>
+
+                        </form>
+
+
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+
+

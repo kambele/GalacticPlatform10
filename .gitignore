@@ -1,0 +1,11 @@
+ThePlatformCore/ThePlatformCore/Data/Migrations
+ThePlatformCore\ThePlatformCore\appsettings.json
+ThePlatformCore\ThePlatformCore\web.config
+ThePlatformCore\ThePlatformCore\bin\Debug\net7.0\ThePlatformCore.dll.config
+ThePlatformCore/ThePlatformCore/obj
+BSAB_Regulat/BSAB_Regulat/obj
+ThePlatformCore/ThePlatformCore/bin
+.vs
+ThePlatformCore/ThePlatformCore/obj/Debug/net7.0/ThePlatformCore.pdb
+BSAB_Regulat/BSAB_Regulat/obj/Debug/BSAB_Regulat.pdb
+ThePlatformCore/ThePlatformCore/obj/Debug/net7.0/ThePlatformCore.pdb

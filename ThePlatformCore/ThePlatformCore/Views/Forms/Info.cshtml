@@ -1,0 +1,339 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model FormViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = "_LayoutPlatformLimitless";
+    var data = UIHelper.GetModuleData(Model.Id, Model.Session);
+    ViewData["Title"] = Model.FormItem.name;
+    ViewData["SubTitle"] = Model.Module.name;
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+}
+
+<!-- Wizard with validation -->
+<div class="row">
+    <div class="col-md-12">
+
+
+        <div class="card col-md-8" style="margin: auto;">
+            <div class="card-header">
+                <h6 class="mb-0">@Model.FormItem.name</h6>
+            </div>
+
+            <form class="wizard-form steps-validation" action="#">
+                <h6>About @Model.FormItem.name</h6>
+                <fieldset>
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between">
+                            <span class="fw-semibold">Owner:  <a href="#">@Model.Entity.entity_name</a></span>
+                            <span class="text-success fw-semibold">Due in 3 days</span>
+                        </div>
+
+                        <div class="card-body">
+                            <h6 class="card-title">Description:</h6>
+                            <p class="card-text">@Model.FormItem.name</p>
+                        </div>
+
+                        <div class="card-footer bg-light d-flex justify-content-between">
+                            Issued 26.12.2017
+
+                            <ul class="list-inline mb-0">
+                                <li class="list-inline-item"><a href="#">Edit</a></li>
+                                <li class="list-inline-item"><a href="#">Delete</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <h6>Instructions</h6>
+                <fieldset>
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between">
+                            <span class="fw-semibold">Owner:  <a href="#">@Model.Entity.entity_name</a></span>
+                            <span class="text-success fw-semibold">Due in 3 days</span>
+                        </div>
+
+                        <div class="card-body">
+                            <h6 class="card-title">Instructions:</h6>
+                            <p class="card-text">@Model.FormItem.instructions</p>
+                        </div>
+
+                        <div class="card-footer bg-light d-flex justify-content-between">
+                            Issued 26.12.2017
+
+                            <ul class="list-inline mb-0">
+                                <li class="list-inline-item"><a href="#">Edit</a></li>
+                                <li class="list-inline-item"><a href="#">Delete</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <h6>Form Sections</h6>
+                <fieldset>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Company: <span class="text-danger">*</span></label>
+                                <input type="text" name="experience-company" placeholder="Company name" class="form-control required">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Position: <span class="text-danger">*</span></label>
+                                <input type="text" name="experience-position" placeholder="Company name" class="form-control required">
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <label class="form-label">From:</label>
+                                    <div class="row">
+                                        <div class="col-lg-6">
+                                            <div class="mb-3">
+                                                <select name="education-from-month" class="form-select">
+                                                    <option value="January" selected>January</option>
+                                                    <option value="...">...</option>
+                                                    <option value="December">December</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-6">
+                                            <div class="mb-3">
+                                                <select name="education-from-year" class="form-select">
+                                                    <option value="1995" selected>1995</option>
+                                                    <option value="...">...</option>
+                                                    <option value="1980">1980</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <label class="form-label">To:</label>
+                                    <div class="row">
+                                        <div class="col-lg-6">
+                                            <div class="mb-3">
+                                                <select name="education-to-month" class="form-select">
+                                                    <option value="January" selected>January</option>
+                                                    <option value="...">...</option>
+                                                    <option value="December">December</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-6">
+                                            <div class="mb-3">
+                                                <select name="education-to-year" class="form-select">
+                                                    <option value="1995" selected>1995</option>
+                                                    <option value="...">...</option>
+                                                    <option value="1980">1980</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Brief description:</label>
+                                <textarea name="experience-description" rows="4" cols="4" placeholder="Tasks and responsibilities" class="form-control"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Recommendations:</label>
+                                <input type="file" class="form-control">
+                                <span class="form-text text-muted">Accepted formats: pdf, doc. Max file size 2Mb</span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <h6>Create a Submission</h6>
+                <fieldset>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Applicant resume:</label>
+                                <input type="file" class="form-control">
+                                <span class="form-text text-muted">Accepted formats: pdf, doc. Max file size 2Mb</span>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Where did you find us?</label>
+                                <select name="source" class="form-select">
+                                    <option value="monster" selected>Monster.com</option>
+                                    <option value="linkedin">LinkedIn</option>
+                                    <option value="google">Google</option>
+                                    <option value="adwords">Google AdWords</option>
+                                    <option value="other">Other source</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Availability:</label>
+
+                                <label class="form-check mb-1">
+                                    <input type="radio" class="form-check-input" name="availability" checked>
+                                    <span class="form-check-label">Immediately</span>
+                                </label>
+
+                                <label class="form-check mb-1">
+                                    <input type="radio" class="form-check-input" name="availability">
+                                    <span class="form-check-label">1 - 2 weeks</span>
+                                </label>
+
+                                <label class="form-check mb-1">
+                                    <input type="radio" class="form-check-input" name="availability">
+                                    <span class="form-check-label">3 - 4 weeks</span>
+                                </label>
+
+                                <label class="form-check">
+                                    <input type="radio" class="form-check-input" name="availability">
+                                    <span class="form-check-label">More than 1 month</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Additional information:</label>
+                                <textarea name="additional-info" rows="5" cols="5" placeholder="If you want to add any info, do it here." class="form-control"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- /wizard with validation -->
+@section SideBarRight {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Navigation</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-navigation">
+                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Latest updates</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-updates">
+                    <div class="sidebar-section-body">
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Drop the IE <a href="#">specific hacks</a> for temporal inputs
+                                <div class="fs-sm opacity-50">4 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2">
+                                    <i class="ph-git-commit"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Add full font overrides for popovers and tooltips
+                                <div class="fs-sm opacity-50">36 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2">
+                                    <i class="ph-git-branch"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Chris Arney</a> created a new <span class="fw-semibold">Design</span> branch
+                                <div class="fs-sm opacity-50">2 hours ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2">
+                                    <i class="ph-git-merge"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Eugene Kopyov</a> merged <span class="fw-semibold">Master</span> and <span class="fw-semibold">Dev</span> branches
+                                <div class="fs-sm opacity-50">Dec 18, 18:36</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Have Carousel ignore keyboard events
+                                <div class="fs-sm opacity-50">Dec 12, 05:46</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /latest updates -->
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+}
+

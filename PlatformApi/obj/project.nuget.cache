@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "dgSpecHash": "WTGjcfQ0PII+w3MLuE9K66yYN9jQ7dzlvDCMngYV6RrYffFonG4rj74o0WZBtvqeyEaSTmU7GL5CykaeZ+oMMg==",
+  "success": true,
+  "projectFilePath": "D:\\Development\\Platform\\PlatformApi\\PlatformApi.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\mshigwedha\\.nuget\\packages\\microsoft.extensions.apidescription.server\\6.0.5\\microsoft.extensions.apidescription.server.6.0.5.nupkg.sha512",
+    "C:\\Users\\mshigwedha\\.nuget\\packages\\microsoft.openapi\\1.2.3\\microsoft.openapi.1.2.3.nupkg.sha512",
+    "C:\\Users\\mshigwedha\\.nuget\\packages\\swashbuckle.aspnetcore\\6.5.0\\swashbuckle.aspnetcore.6.5.0.nupkg.sha512",
+    "C:\\Users\\mshigwedha\\.nuget\\packages\\swashbuckle.aspnetcore.swagger\\6.5.0\\swashbuckle.aspnetcore.swagger.6.5.0.nupkg.sha512",
+    "C:\\Users\\mshigwedha\\.nuget\\packages\\swashbuckle.aspnetcore.swaggergen\\6.5.0\\swashbuckle.aspnetcore.swaggergen.6.5.0.nupkg.sha512",
+    "C:\\Users\\mshigwedha\\.nuget\\packages\\swashbuckle.aspnetcore.swaggerui\\6.5.0\\swashbuckle.aspnetcore.swaggerui.6.5.0.nupkg.sha512"
+  ],
+  "logs": []
+}

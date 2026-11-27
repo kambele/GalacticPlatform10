@@ -1,0 +1,124 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@model ReportViewModel;
+@{
+	//ViewData["Title"] = Model.Module.name;
+	//ViewData["SubTitle"] = Model.Page.name;
+	Layout = "_LayoutPlatformLimitless";
+
+	ViewData["Title"] = Model.Title;
+	ViewData["SubTitle"] = "Filter";
+
+	var html = "";
+}
+
+<div id="detail-container">
+	<div class="card-group-vertical">
+		<div class="card border shadow-none">
+			<div class="card-header card-header bg-primary text-white d-flex justify-content-between">
+				<h6 class="mb-0 text-white">
+					<a id="buttonFilter" data-bs-toggle="collapse" class="d-flex align-items-center  text-white" href="#collapsible-card-indicator-left1">
+						<i class="ph-caret-down collapsible-indicator me-2"></i>
+						Render @Model.Title
+					</a>
+				</h6>
+			</div>
+
+			<div id="collapsible-card-indicator-left1" class="collapse show">
+				<div class="card-body" id="FilterContainer">
+					@{
+						var fdatatable = DatabaseHelp.GetQueryDatatable(Helper.ParseQueryHtml(null, null, "SELECT TOP 1 " + Model.Report.query.Substring(6).Replace("[QUERY]", ""), Model.Session, Model.Form));
+						var q = BuilderHelper.ParseReportQuery(fdatatable, Model.Report, Model.Report.query, Model.Session, Model.Form);
+
+						HttpContextAccessor.HttpContext.Session.SetString("Report_" + Model.Report.id.ToString(), q);
+						var datatable = DatabaseHelp.GetQueryDatatable(q);
+						var filter = BuilderHelper.ParseReportFilterQuery(fdatatable, Model.Report, Model.Report.query, Model.Session);
+						BuilderHelper.FilterFormForDataTable(Model.Report,ref html, Model.ReturnUrl, Model.Session, Model.Form,ref datatable);
+					}
+					@Html.Raw(html)
+				</div>
+			</div>
+		</div>
+		<div class="card border shadow-none">
+			<div class="card-header card-header bg-primary text-white d-flex justify-content-between">
+				<h6 class="mb-0 text-white">
+					<a id="buttonResult" data-bs-toggle="collapse" class="d-flex align-items-center  text-white" href="#collapsible-card-indicator-left2">
+						<i class="ph-caret-down collapsible-indicator me-2"></i>
+						Result @Model.Title
+					</a>
+				</h6>
+			</div>
+
+			<div id="collapsible-card-indicator-left2" class="collapse ">
+				<div class="card-body" id="SearchContainer">
+					
+
+				</div>
+				@{
+					if (Model.Session != null)
+					{
+						if (Model.Session.ContainsKey("filter_" + Model.Report.id.ToString()))
+						{
+							<script>
+								$(document).ready(function () {
+									$("#filter-submit").click();
+								});
+							</script>
+						}
+					}
+				}
+				
+			</div>
+		</div>
+
+
+
+
+
+
+	</div>
+</div>
+
+
+@section SideBarRight {
+	@* <div class="sidebar sidebar-end sidebar-expand-xl">
+
+		<!-- Expand button -->
+		<button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+			<i class="ph-caret-left"></i>
+		</button>
+		<!-- /expand button -->
+		<!-- Sidebar content -->
+		<div class="sidebar-content">
+
+
+			<div class="sidebar-section">
+				<div class="sidebar-section-header border-bottom">
+					<span class="fw-semibold">Search Filter</span>
+					<div class="ms-auto">
+						<a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+							<i class="ph-caret-down collapsible-indicator"></i>
+						</a>
+					</div>
+				</div>
+
+				<div class="collapse show" id="sidebar-navigation">
+					@{
+						Controls.FilterForm2HtmlOnly(Model.Module, Model.Session, Model.Form, Model.Page.id.ToString(), ref html, Model.ReturnUrl, Model.DataTable);
+					}
+					@Html.Raw(html)
+				</div>
+			</div>
+
+			
+			<!-- /latest updates -->
+
+		</div>
+		<!-- /sidebar content -->
+
+	</div> *@
+}
+

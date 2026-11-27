@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>D:\Development\Platform\ThePlatformCore\ThePlatformCore\bin\Release\net7.0\publish\</_PublishTargetUrl>
+    <History>True|2024-01-17T13:58:40.4067467Z;True|2024-01-17T15:20:05.2207632+02:00;True|2024-01-17T14:53:14.2092418+02:00;True|2024-01-17T14:29:37.0887175+02:00;True|2024-01-17T14:25:30.1485878+02:00;True|2024-01-17T11:54:49.1863579+02:00;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>

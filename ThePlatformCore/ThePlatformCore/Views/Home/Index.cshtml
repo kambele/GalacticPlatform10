@@ -1,0 +1,195 @@
+﻿@using System.Data;
+@using ThePlatformCore.ViewModel;
+@using Microsoft.AspNetCore.Mvc;
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@model ModuleViewModel;
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = "_LayoutPlatformLimitless";
+
+    BSAB_Regulat.module m = (BSAB_Regulat.module)ViewBag.Module;
+    BSAB_Regulat.module_pages p = (BSAB_Regulat.module_pages)ViewBag.Page;
+    DataTable data = (DataTable)ViewBag.Data;
+    // var account = BSAB_Regulat.DatabaseHelp.GetModuleDataWhere(Model.Db.modules.Single(f => f.database_table == "accounts")," user = " + Model.AppUser.id.ToString());
+    var aacount = BSAB_Regulat.Helper.GetModuleData(Model.Db.modules.Single(f => f.id == 90250), "[user] = '" + Model.AppUser.id.ToString() + "' ", "", "");
+    DataRow r = null;
+    foreach (DataRow row in aacount.Rows)
+    {
+        r = row;
+    }
+}
+<div class="text-center">
+    <h1 class="display-4">Welcome @Model.AppUser.first_name!</h1>
+</div>
+<div class="card card-body">
+    <div class="row text-center">
+        <div class="col-4">
+            <p><i class="ph-users-three bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["balance"]</h5>
+            <span class="text-muted fs-sm">BALANCE</span>
+        </div>
+
+        <div class="col-4">
+            <p><i class="ph-thumbs-up bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["commission"]</h5>
+            <span class="text-muted fs-sm">COMMISSION</span>
+        </div>
+
+        <div class="col-4">
+            <p><i class="ph-coins bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["points"]</h5>
+            <span class="text-muted fs-sm">POINTS</span>
+        </div>
+    </div>
+</div>
+<div class="col-md-12"> 
+    <div class="row">
+        @{
+            foreach (var a in Model.Db.apps.Where(f => f.status == "Active"))
+            {
+                <div class="col-md-4">
+
+                    <div class="d-flex btn-group" style="margin: 10px 0 10px 0;">
+                        <button onclick="location.href = '/App/Launch/@a.id.ToString()';" type="button" class="btn btn-light w-100 flex-column rounded-0 rounded-start py-2">
+                            <i class="@a.icon text-purple ph-2x mb-1"></i>
+                            @a.app_name
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+@section SideBarRight {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+
+            @* 			<div class="sidebar-section">
+        <div class="sidebar-section-header border-bottom">
+        <span class="fw-semibold">Navigation</span>
+        <div class="ms-auto">
+        <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+        <i class="ph-caret-down collapsible-indicator"></i>
+        </a>
+        </div>
+        </div>
+
+        <div class="collapse show" id="sidebar-navigation">
+        <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+        <li class="nav-item-header opacity-50">Actions</li>
+        <li class="nav-item">
+        <a href="#" class="nav-link">
+        <i class="@p.icon me-3"></i>
+        @p.name
+        </a>
+        </li>
+        <li class="nav-item-header opacity-50">Related Records</li>
+        <li class="nav-item">
+        <a href="#" class="nav-link">
+        <i class="@p.icon me-3"></i>
+        @p.name
+        </a>
+        </li>
+
+
+
+        </ul>
+        </div>
+        </div> *@
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Latest updates</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-updates">
+                    <div class="sidebar-section-body">
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Drop the IE <a href="#">specific hacks</a> for temporal inputs
+                                <div class="fs-sm opacity-50">4 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2">
+                                    <i class="ph-git-commit"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Add full font overrides for popovers and tooltips
+                                <div class="fs-sm opacity-50">36 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2">
+                                    <i class="ph-git-branch"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Chris Arney</a> created a new <span class="fw-semibold">Design</span> branch
+                                <div class="fs-sm opacity-50">2 hours ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2">
+                                    <i class="ph-git-merge"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Eugene Kopyov</a> merged <span class="fw-semibold">Master</span> and <span class="fw-semibold">Dev</span> branches
+                                <div class="fs-sm opacity-50">Dec 18, 18:36</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Have Carousel ignore keyboard events
+                                <div class="fs-sm opacity-50">Dec 12, 05:46</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /latest updates -->
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+}
+

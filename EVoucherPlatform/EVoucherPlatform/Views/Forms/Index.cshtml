@@ -1,0 +1,131 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model FormViewModel;
+@{
+    ViewData["Title"] = "Online";
+    ViewData["SubTitle"] = "Forms";
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+}
+<div class="row">
+    @{
+        if (Model != null)
+
+
+            if (!BSAB_RegulatGen.Helper.IsBaseSystem(Model.Session) && BSAB_RegulatGen.Helper.IsEntityUserCompany(Model.Session))
+            {
+                <p style="text-align: right;">
+
+                    @Html.Raw(ViewBag.AddForm)
+                </p>
+            }
+
+        <table class="table" style="width: 100%;border-collapse:separate;  border-spacing: 0 3px;">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Form</th>
+                    <th>Owner</th>
+                    <th>Date Issued</th>
+                    <th>Due Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    DataTable forms = Helper.GetQueryDataTable("SELECT * FROM forms WHERE status = 'Active' AND type = 2 AND entity > 0 AND is_deleted = 0 ORDER BY name", Helper.GetDataSessionConnectionString(Model.Session));
+                    foreach (DataRow row in forms.Rows)
+                    {
+                        DataTable entities = Helper.GetQueryDataTable("SELECT * FROM entities WHERE id = '" + row["entity"].ToString() + "'", Helper.GetDataSessionConnectionString(Model.Session));
+                        DataRow entity = entities.Rows[0];
+
+                        <tr style="background-color: white;cursor: pointer;" onclick="location.href = '/Forms/Info/@row["id"].ToString()';">
+                            <td class="card-body border-start border-start-width-3 border-start-success  rounded-0">
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <a href="#" class="d-inline-block me-3">
+                                        <img src="@Helper.GetImageSource(entity["logo"].ToString())" class="rounded-circle" width="40" height="40" alt="">
+                                    </a>
+                                    <div>
+                                        <a href="#" class="text-body fw-semibold">@row["name"].ToString()</a>
+                                        <div class="d-flex align-items-center text-muted fs-sm">
+
+                                            @entity["entity_name"].ToString()
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                            <td>
+                                @entity["entity_name"].ToString()
+                            </td>
+                            <td>
+                                @{
+                                    if (row["date_issued"] != null)
+                                    {
+                                        try
+                                        {
+                                            <span class="text-success fw-semibold"> @Html.Raw(DateTime.Parse(row["date_issued"].ToString()).ToString("dd MMMM yyyy") + " at " + DateTime.Parse(row["date_issued"].ToString()).ToString("HH:mm"))</span>
+
+                                        }
+                                        catch (Exception ex)
+                                        {
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success fw-semibold">No issue date</span>
+                                    }
+                                }
+
+                            </td>
+                            <td>
+                                @{
+                                    if (row["due_date"] != null)
+                                    {
+                                        try{
+                                            <span class="text-success fw-semibold"> @Html.Raw(DateTime.Parse(row["due_date"].ToString()).ToString("dd MMMM yyyy") + " at " + DateTime.Parse(row["due_date"].ToString()).ToString("HH:mm"))</span>
+
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            <span class="text-success fw-semibold">No due date</span>
+                                        }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success fw-semibold">No due date</span>
+                                        }
+                                    }
+
+                                </td>
+
+                            </tr>
+
+
+                        }
+                    }
+
+                </tbody>
+            </table>
+
+
+
+
+        }
+
+    
+
+</div>
+
+<script>
+    function showModal(id) {
+        $('#' + id).modal('show');
+    }
+</script>
+
+@section SideBarRight {
+}

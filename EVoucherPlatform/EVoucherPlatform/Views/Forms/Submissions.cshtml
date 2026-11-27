@@ -1,0 +1,117 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model FormViewModel;
+@{
+    ViewData["Title"] = "My";
+    ViewData["SubTitle"] = "Applications";
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+}
+
+<div class="row">
+    <div class="card">
+    <div class="card-body">
+            @{
+                if (Model != null)
+                {
+                    <div class="table-responsive">
+                        <table class="table" style="width: 100%;border-collapse:separate;  border-spacing: 0 3px;">
+                            <thead>
+                                <tr>
+
+                                    <th></th>
+                                    <th>Form Type</th>
+                                    <th>Form Name</th>
+                                    <th>Reference</th>
+                                    <th>Date Created</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var s in Model.Submissions)
+                                    {
+                                        <tr style="cursor: pointer;" onclick="location.href ='/Forms/FormSet/@s.Form.id.ToString()?submission=@s.form_Submissions.id.ToString()';">
+
+                                            <td class="card-body border-start border-start-width-3 border-start-@s.form_Status.style.Replace("btn-","")  rounded-0">
+                                            </td>
+                                            
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <a href="#" class="d-inline-block me-3">
+                                                        <img src="@Helper.GetImageSource(s.Entity.logo.ToString())" class="rounded-circle" width="40" height="40" alt="">
+                                                    </a>
+                                                    <div>
+                                                        <a href="#" class="text-body fw-semibold">@s.Form.name</a>
+                                                        <div class="d-flex align-items-center text-muted fs-sm">
+                                                            
+                                                            @s.Entity.entity_name
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            
+                                            </td>
+                                            <td> <span class="text-body fw-semibold">@s.form_Submissions.name </span></td>
+                                            <td>@s.form_Submissions.reference</td>
+                                            <td>
+                                                @{
+                                                    if (s.form_Submissions.created_on != null)
+                                                    {
+                                                        @s.form_Submissions.created_on.Value.ToString("dd MMM yyyy")
+                                                    }
+                                                }
+
+                                            </td>
+                                            <td>
+                                                @{
+                                                    if (s.form_Submissions.due_date != null)
+                                                    {
+                                                        @s.form_Submissions.due_date.Value.ToString("dd MMM yyyy")
+                                                    }
+                                                }
+
+                                            </td>
+                                            <td>
+                                                @{
+                                                    if(s.form_Status != null)
+                                                    {
+                                                        if (s.FormSet.StatusTheme != String.Empty && s.form_Status.form_status_name != String.Empty)
+                                                        {
+                                                            <span class="text-@s.FormSet.StatusTheme">@s.form_Status.form_status_name</span>
+                                                        }
+                                                    }
+
+                                                    
+                                                }
+                                               
+                                            </td>
+
+                                        </tr>
+
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                }
+
+            }
+    </div>
+    </div>
+
+
+</div>
+
+<script>
+    function showModal(id) {
+        $('#' + id).modal('show');
+    }
+</script>
+
+@section SideBarRight {
+}

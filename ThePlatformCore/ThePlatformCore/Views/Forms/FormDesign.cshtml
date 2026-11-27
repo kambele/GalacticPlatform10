@@ -1,0 +1,811 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model FormViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = "_LayoutPlatformLimitless";
+    var data = UIHelper.GetModuleData(Model.Id, Model.Session);
+    ViewData["Title"] = Model.FormItem.name;
+    ViewData["SubTitle"] = "Form Editor";
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+}
+
+<!-- Wizard with validation -->
+<div class="row">
+    <div class="col-md-12">
+
+
+        <div class="card col-md-12" style="margin: auto;">
+            <div class="card-header bg-light ">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><span>Form Name:</span> <strong>@Model.FormItem.name</strong></p>
+                        <p><span>Form Owner:</span> <strong>@Model.FormDesignPack.Entity.entity_name</strong></p>
+                        <p><span>Status:</span> <strong><span class="text-success fw-semibold">@Model.FormItem.status</span></strong></p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-inline-flex ms-auto" id="MenuSection">
+                            <a type="button" class="btn btn-sm btn-xs btn-outline-primary" data-bs-toggle="modal" data-bs-target="#_add_form_item-@Model.FormItem.id.ToString()" href="#">
+                                <i class="icon-database-add"></i> @Html.Raw("&nbsp;") Add Section
+                            </a>
+                        
+                </div>
+                        @{
+                            var hiddensAddForm = new List<FormValue>();
+
+                            
+                            hiddensAddForm.Add(new FormValue("type", "1"));
+                            hiddensAddForm.Add(new FormValue("status", "Active"));
+                            hiddensAddForm.Add(new FormValue("entity", Model.FormItem.entity.ToString()));
+                            hiddensAddForm.Add(new FormValue("form", Model.FormItem.id.ToString()));
+                            // var mpAdd = Model.Db.modules.Single(f => f.database_table == "module_items").module_pages.First(f => f.page_type_id == 1);
+                            var mpAddForm = Model.Db.module_pages.Single(f => f.name == "Add Section");
+                            try
+                            {
+                                <div id="_add_form_item-@Model.FormItem.id.ToString()" class="modal fade" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary text-white d-flex justify-content-between">
+                                                <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;@Model.FormItem.name : Add Form</h5>
+                                                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                            </div>
+
+                                            <div class="modal-body">
+                                                @{
+                                                    
+                                                }
+                                                @Html.Raw(BSAB_Regulat.BuilderHelper.Form2html(mpAddForm, "_add_form_item-" + @Model.FormItem.id.ToString(), Model.ReturnUrl,Model.Form, Model.Session, null, hiddensAddForm, null, false, null, "", true, true, "/PostAjax/", "", true, true))
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            catch (Exception e)
+                            {
+                                @Html.Raw(e.Message)
+                                @Html.Raw(e.StackTrace)
+
+                            }
+                        }
+                    </div>
+
+                </div>
+            </div>
+            <div class="card-body border-left-3 border-left-success-400 rounded-left-0">
+                <div class="wizard-form form-steps">
+                    <h6>Start</h6>
+                    <fieldset>
+                    </fieldset>
+                    @{
+                        if (Model.FormDesignPack != null)
+                        {
+                            if (Model.FormDesignPack.Forms != null)
+                            {
+                                if (Model.FormDesignPack.Forms.Count > 0)
+                                {
+                                    foreach (var form in Model.FormDesignPack.Forms)
+                                    {
+                                        <h6>@form.Form.name</h6>
+                                        <fieldset>
+                                        <div>
+                                            <div class="card border-start border-start-width-2 border-start-secondary border-end border-end-width-2 border-end-secondary rounded-0">
+                                                <div class="card-header bg-light d-flex justify-content-between">
+                                                    <h6 class="mb-0">
+                                                        <a data-bs-toggle="collapse" class="text-body" href="#collapsible-card-A">@form.Form.name</a>
+                                                    </h6>
+                                                    <div class="d-inline-flex ms-auto" id="MenuSection">
+
+                                                            <a type="button" class="btn btn-sm btn-xs btn-outline-primary" data-bs-toggle="modal" data-bs-target="#_add_form_section_item-@form.Form.id.ToString()" href="#">
+                                                                <i class="icon-plus-circle2 "></i> @Html.Raw("&nbsp;") Add Section Form
+                                                            </a>
+
+                                                            @{
+                                                                if (form.Form.type == 1)
+                                                                {
+                                                                    
+                                                                }
+                                                            }
+                                                            
+                                                            @Html.Raw("&nbsp;")
+                                                    <a type="button" class="btn btn-sm btn-xs btn-outline-primary" data-bs-toggle="modal" data-bs-target="#_edit_form_item-@form.Form.id.ToString()" href="#">
+                                                            <i class="icon-pencil"></i> @Html.Raw("&nbsp;") Edit Section
+                                                        </a>
+
+                                                        @{
+                                                           var mpEditForm = Model.Db.module_pages.Single(f => f.name == "Edit Section");
+                                                                var row = BSAB_Regulat.DatabaseHelp.GetModuleData(mpEditForm.module, form.Form.id.ToString()).Rows;
+                                                                var r = row[0];
+                                                            try
+                                                            {
+                                                                <div id="_edit_form_item-@form.Form.id.ToString()" class="modal fade" tabindex="-1">
+                                                                    <div class="modal-dialog">
+                                                                        <div class="modal-content">
+                                                                            <div class="modal-header bg-primary text-white d-flex justify-content-between">
+                                                                                <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;@Model.FormItem.name : Edit Form</h5>
+                                                                                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                                            </div>
+
+                                                                            <div class="modal-body">
+                                                                                @{
+                                                                                        
+
+                                                                                    }
+                                                                                @Html.Raw(BSAB_Regulat.BuilderHelper.Form2html(mpEditForm, "_edit_form_item-" + form.Form.id.ToString(), Model.ReturnUrl,Model.Form, Model.Session, r, null, null, false, null, "", true, true, "/PostAjax/", "", true, true))
+                                                                            </div>
+
+                                                                            <div class="modal-footer">
+                                                                                <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                                                <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                            catch (Exception e)
+                                                            {
+                                                                @Html.Raw(e.Message)
+                                                                    @Html.Raw(e.StackTrace)
+
+                                                                }
+                                                            }
+
+                                                            @{
+
+                                                                if (form.Form.type == 3)
+                                                                {
+                                                                    if (form.Form.return_form != null )
+                                                                    {
+                                                                        var mpEditReturnForm = Model.Db.module_pages.Single(f => f.name == "Edit Return Forms");
+                                                                        try
+                                                                        {
+                                                                            <div id="_edit_return_form-@form.Form.return_form.ToString()" class="modal fade" tabindex="-1">
+                                                                                <div class="modal-dialog">
+                                                                                    <div class="modal-content">
+                                                                                        <div class="modal-header bg-primary text-white d-flex justify-content-between">
+                                                                                            <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;@form.Form.name : Edit Return Form</h5>
+                                                                                            <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                                                        </div>
+
+                                                                                        <div class="modal-body">
+                                                                                            @{
+                                                                                                var rowr = BSAB_Regulat.DatabaseHelp.GetModuleData(mpEditReturnForm.module, form.Form.return_form.ToString()).Rows;
+                                                                                                var rr = row[0];
+
+                                                                                            }
+                                                                                            @Html.Raw(BSAB_Regulat.BuilderHelper.Form2html(mpEditForm, "_edit_return_form-" + form.Form.return_form.ToString(), Model.ReturnUrl,Model.Form, Model.Session, rr, null, null, false, null, "", true, true, "/PostAjax/", "", true, true))
+                                                                                        </div>
+
+                                                                                        <div class="modal-footer">
+                                                                                            <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                                                            <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+                                                                        catch (Exception e)
+                                                                        {
+                                                                            @Html.Raw(e.Message)
+                                                                            @Html.Raw(e.StackTrace)
+
+                                                                        }
+                                                                    }
+                                                                }
+                                                                
+                                                            }
+
+                                                            @{
+
+                                                                if (form.Form.type == 1)
+                                                                {
+                                                                    var hiddensAddSectionItem = new List<FormValue>();
+
+
+                                                                    //hiddensAddSectionItem.Add(new FormValue("type", "1"));
+                                                                    hiddensAddSectionItem.Add(new FormValue("status", "Active"));
+                                                                    hiddensAddSectionItem.Add(new FormValue("entity", Model.FormItem.entity.ToString()));
+                                                                    hiddensAddSectionItem.Add(new FormValue("form", form.Form.id.ToString()));
+                                                                    // var mpAdd = Model.Db.modules.Single(f => f.database_table == "module_items").module_pages.First(f => f.page_type_id == 1);
+                                                                    var mpAddSectionItem = Model.Db.module_pages.Single(f => f.name == "Add Section Form");
+                                                                    try
+                                                                    {
+                                                                        <div id="_add_form_section_item-@form.Form.id.ToString()" class="modal fade" tabindex="-1">
+                                                                            <div class="modal-dialog">
+                                                                                <div class="modal-content">
+                                                                                    <div class="modal-header bg-primary text-white d-flex justify-content-between">
+                                                                                        <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;@form.Form.name : Add Form</h5>
+                                                                                        <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                                                    </div>
+
+                                                                                    <div class="modal-body">
+                                                                                        @{
+
+                                                                                        }
+                                                                                        @Html.Raw(BSAB_Regulat.BuilderHelper.Form2html(mpAddSectionItem, "_add_form_section_item-" + form.Form.id.ToString(), Model.ReturnUrl,Model.Form, Model.Session, null, hiddensAddSectionItem, null, false, null, "", true, true, "/PostAjax/", "", true, true))
+                                                                                    </div>
+
+                                                                                    <div class="modal-footer">
+                                                                                        <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                                                        <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                    catch (Exception e)
+                                                                    {
+                                                                        @Html.Raw(e.Message)
+                                                                        @Html.Raw(e.StackTrace)
+
+                                                                    }
+                                                                }
+
+                                                                if (form.Form.type == 3)
+                                                                {
+                                                                    if (form.Form.return_form == null)
+                                                                    {
+                                                                       var mpAddSectionItem = Model.Db.module_pages.Single(f => f.name == "Add Return Forms");
+                                                                        try
+                                                                        {
+                                                                            <div id="_add_return_form-@form.Form.id.ToString()" class="modal fade" tabindex="-1">
+                                                                                <div class="modal-dialog">
+                                                                                    <div class="modal-content">
+                                                                                        <div class="modal-header bg-primary text-white d-flex justify-content-between">
+                                                                                            <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;@form.Form.name : Add Return Form</h5>
+                                                                                            <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                                                        </div>
+
+                                                                                        <div class="modal-body">
+                                                                                            @{
+
+                                                                                            }
+                                                                                            @Html.Raw(BSAB_Regulat.BuilderHelper.Form2html(mpAddSectionItem, "_add_return_form-" + form.Form.id.ToString(), Model.ReturnUrl,Model.Form, Model.Session, null, null, null, false, null, "", true, true, "/PostAjax/", "", true, true))
+                                                                                        </div>
+
+                                                                                        <div class="modal-footer">
+                                                                                            <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                                                                            <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+                                                                        catch (Exception e)
+                                                                        {
+                                                                            @Html.Raw(e.Message)
+                                                                            @Html.Raw(e.StackTrace)
+
+                                                                        }
+                                                                    }
+
+                                                                }
+
+                                                            }
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="card-footer bg-light d-flex justify-content-between">
+                                                        @{
+                                                            foreach(var ffss in Model.Db.forms.Where(x => x.form1 == form.Form.id))
+                                                            {
+                                                                var p = Model.Db.module_pages.Single(f => f.name == "Edit Forms");
+                                                                var rowr = BSAB_Regulat.DatabaseHelp.GetModuleData(p.module, ffss.id.ToString()).Rows;
+                                                                var rr = row[0];
+                                                                var html = BuilderHelper.ModalFormHtml(Model.Db.module_pages.Single(f => f.name == "Edit Forms"), "Select Form Return", "Select-" + form.Form.id.ToString(), Model.Form, Model.Session, "Select-" + form.Form.id.ToString(), Model.ReturnUrl, ffss.name, ffss.icon, "btn btn-sm btn-xs btn-outline-primary", r);
+                                                                @Html.Raw("&nbsp;")
+                                                                @Html.Raw(html)
+                                                            }
+                                                        }
+
+                                                    </div>
+                                            </div>
+                                                @{
+
+                                                    foreach(var fs in Model.Db.forms.Where(x => x.form1 == form.Form.id))
+                                                    {
+                                                        if (fs.type == 1)
+                                                        {
+
+                                                            
+                                                            <div class="card border-start border-start-width-2 border-start-secondary border-end border-end-width-2 border-end-secondary rounded-0">
+                                                                <div class="card-header bg-light d-flex justify-content-between">
+                                                                    <h6 class="mb-0">
+                                                                        <a data-bs-toggle="collapse" class="text-body" href="#collapsible-card-@fs.id.ToString()">@fs.name</a>
+                                                                    </h6>
+
+                                                                </div>
+
+                                                                <div id="collapsible-card-@fs.id.ToString()" class="collapse border-top show">
+                                                                    @{
+                                                                        if (fs.module_page != null && fs.module_page != 0)
+                                                                        {
+                                                                            var page = Model.Db.module_pages.Single(x => x.id == fs.module_page);
+                                                                            @Html.Raw(BuilderHelper.Form2html(page, fs.id.ToString() + "-Design", Model.ReturnUrl,  Model.Form, Model.Session, null, null, null, false, null, null, false, false, "","",false, false, true))
+
+                                                                        }
+                                                                    }
+                                                                    
+                                                                </div>
+                                                                <div class="card-footer bg-light d-flex justify-content-between">
+                                                                    <ul class="list-inline mb-0">
+                                                                        <li class="list-inline-item"><a onclick="return loadPageDesigner('@fs.id.ToString()','@Model.ReturnUrl');" data-bs-toggle="modal" data-bs-target="#EditDesigner-@fs.id.ToString()@Html.Raw("-Design")" class="text-secondary" href="#"><i class="ph-sliders  "></i> Design</a></li>
+                                                                    </ul>
+
+                                                                </div>
+                                                            </div>
+
+                                                        }
+                                                        if (fs.type == 3)
+                                                        {
+                                                            <div class="card border-start border-start-width-2 border-start-secondary border-end border-end-width-2 border-end-secondary rounded-0">
+                                                                <div class="card-header bg-light d-flex justify-content-between">
+                                                                    <h6 class="mb-0">
+                                                                        <a data-bs-toggle="collapse" class="text-body" href="#collapsible-card-@fs.id.ToString()">@fs.name</a>
+                                                                    </h6>
+                                                                    <div class="d-inline-flex ms-auto">
+                                                                        @{
+                                                                            
+                                                                                var p = Model.Db.module_pages.Single(f => f.name == "Edit Forms");
+                                                                                var rowr = BSAB_Regulat.DatabaseHelp.GetModuleData(p.module, fs.id.ToString()).Rows;
+                                                                                var rr = rowr[0];
+                                                                                var html = BuilderHelper.ModalFormHtml(Model.Db.module_pages.Single(f => f.name == "Select Return Form"), "Select Form Return", "Select-" + fs.id.ToString(), Model.Form, Model.Session, "Select-" + fs.id.ToString(), Model.ReturnUrl, "Select Return Form", "icon-list2", "btn btn-sm btn-xs btn-outline-primary", rr);
+                                                                                @Html.Raw("&nbsp;")
+                                                                                @Html.Raw(html)
+                                                                            
+                                                                           
+                                                                        }
+                                                                    </div>
+
+                                                                </div>
+
+                                                                <div id="collapsible-card-@fs.id.ToString()" class="collapse border-top show">
+                                                                    <div class="accordion" id="accordion_collapsed-@fs.id.ToString()">
+                                                                        
+                                                                            @{
+                                                                                foreach(var rf in Model.Db.return_formsets.Where(x => x.return_form == fs.return_form && x.is_deleted == false))
+                                                                                {
+                                                                                <div class="accordion-item">
+                                                                                    <h2 class="accordion-header">
+                                                                                        <button class="accordion-button fw-semibold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapsed_item-@rf.id.ToString()" aria-expanded="false">
+                                                                                            @rf.name
+                                                                                        </button>
+                                                                                    </h2>
+                                                                                    <div id="collapsed_item-@rf.id.ToString()" class="accordion-collapse collapse" data-bs-parent="#accordion_collapsed-@fs.id.ToString()" style="">
+                                                                                        <div class="accordion-body">
+                                                                                            <div class="table-responsive">
+                                                                                                <table>
+                                                                                                    <thead>
+                                                                                                    <tr>
+                                                                                                        <th></th>
+                                                                                                        <th></th>
+                                                                                                        <th></th>
+                                                                                                    </tr>
+                                                                                                    </thead>
+                                                                                                    <tbody>
+                                                                                                        @{
+                                                                                                            foreach(var i in Model.Db.return_items.Where(x => x.return_formset == rf.id && x.is_deleted == false).OrderBy(x => x.sort_order))
+                                                                                                            {
+                                                                                                                
+                                                                                                                <tr>
+                                                                                                                <td>
+                                                                                                                        @{
+
+                                                                                                                            var pp = Model.Db.module_pages.Single(f => f.name == "Edit Return Items");
+                                                                                                                            var rr2 = BSAB_Regulat.DatabaseHelp.GetModuleData(pp.module, i.id.ToString()).Rows;
+                                                                                                                            var row2 = rr2[0];
+                                                                                                                            var htmlEditItem = BuilderHelper.ModalFormHtml(pp, pp.name, "EditItem-" + i.id.ToString(), Model.Form, Model.Session, "EditItem-" + i.id.ToString(), Model.ReturnUrl, "", "icon-pencil", "btn btn-sm btn-xs btn-outline-primary", row2);
+                                                                                                                            
+                                                                                                                            @Html.Raw(htmlEditItem)
+                                                                                                                            @Html.Raw("&nbsp;")
+
+                                                                                                                        }
+                                                                                                                </td>
+                                                                                                                <td>@i.name</td>
+                                                                                                                <td></td>
+                                                                                                                </tr>
+                                                                                                            }
+                                                                                                        }
+                                                                                                    
+                                                                                                    </tbody>
+                                                                                                </table>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    </div>
+                                                                                }
+                                                                            }
+                                                                            
+                                                                        
+
+                                                                    </div>
+                                                                </div>
+                                                                <div class="card-footer bg-light d-flex justify-content-between">
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    }
+                                                   
+
+                                                    
+
+                                            }
+                                            </div>
+                                        </fieldset>
+
+
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    <h6>Validate & Publish</h6>
+                    <fieldset>
+                    </fieldset>
+
+
+                </div>
+            </div>
+
+
+            <div class="card-footer bg-light d-flex justify-content-between">
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- /wizard with validation -->
+@section SideBarRight {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+            @{
+
+                if (Model.FormModules != null)
+                {
+                    foreach (var m in Model.FormModules)
+                    {
+                        var deploy = BuilderHelper.ReguireDelopyment(m.Value);
+                        var itemTheme = "";
+                        if (deploy)
+                        {
+                            itemTheme = "danger";
+                        }
+                        else
+                        {
+                            itemTheme = "success";
+                        }
+
+                        <div class="sidebar-section">
+                            <div class="sidebar-section-header border-bottom">
+                                <span class="fw-semibold">@m.Value.name</span>
+                                <div class="ms-auto">
+                                    <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                                        <i class="ph-caret-down collapsible-indicator"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="collapse show" id="sidebar-navigation">
+                                <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                                    <li class="nav-item">
+                                        <a data-bs-toggle="modal" data-bs-target="#_add_item-@m.Value.id.ToString()" href="#" class="nav-link  text-secondary">
+                                            <i class="ph-plus-circle  me-3"></i>
+                                            Add
+                                        </a>
+                                    </li>
+                                    @{
+                                        if (deploy)
+                                        {
+                                            <li class="nav-item">
+                                                <a href="/Action/?actionName=deploy-module&param=@m.Value.id.ToString()&return_url=@Model.ReturnUrl" class="nav-link  text-success">
+                                                    <i class="  ph-arrow-fat-lines-right   me-3"></i>
+                                                    Deploy
+                                                </a>
+                                            </li>
+                                        }
+                                    }
+                                    @{
+                                        foreach (var i in m.Value.module_items.OrderBy(f => f.sort_order))
+                                        {
+                                            <li class="nav-item">
+                                                <a data-bs-toggle="modal" data-bs-target="#EditItem-@i.id.ToString()" href="#" class="nav-link  text-@itemTheme">
+                                                    @{
+                                                        if (i.icon != null && i.icon != "")
+                                                        {
+                                                            <i class="@i.icon  me-3"></i>
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="@m.Value.icon  me-3"></i>
+                                                        }
+                                                    }
+                                                    @i.name
+                                                    
+                                                </a> 
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                }
+
+            }
+          
+@* 
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Latest updates</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-updates">
+                    <div class="sidebar-section-body">
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Drop the IE <a href="#">specific hacks</a> for temporal inputs
+                                <div class="fs-sm opacity-50">4 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2">
+                                    <i class="ph-git-commit"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Add full font overrides for popovers and tooltips
+                                <div class="fs-sm opacity-50">36 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2">
+                                    <i class="ph-git-branch"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Chris Arney</a> created a new <span class="fw-semibold">Design</span> branch
+                                <div class="fs-sm opacity-50">2 hours ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2">
+                                    <i class="ph-git-merge"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Eugene Kopyov</a> merged <span class="fw-semibold">Master</span> and <span class="fw-semibold">Dev</span> branches
+                                <div class="fs-sm opacity-50">Dec 18, 18:36</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Have Carousel ignore keyboard events
+                                <div class="fs-sm opacity-50">Dec 12, 05:46</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> *@
+            <!-- /latest updates -->
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+}
+
+@{
+    if (Model.Submission != null)
+    {
+        if (Model.Submission.FormSet != null)
+        {
+            if (Model.Submission.FormSet.FormList != null)
+            {
+                if (Model.Submission.FormSet.FormList.Count > 0)
+                {
+                    foreach (var form in Model.Submission.FormSet.FormList)
+                    {
+                        if (form.FormSections != null)
+                        {
+                            if (form.FormSections.Count > 0)
+                            {
+                                foreach (var fs in form.FormSections)
+                                {
+
+                                    <div id="Design-@fs.FormSectionPage.id.ToString()" class="modal fade">
+                                        <div class="modal-dialog modal-full">
+                                            <div class="modal-content ">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>Design FormSet: @fs.FormSectionPage.name</h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                                </div>
+
+                                                <div class="modal-body" id="Design-Container-@fs.FormSectionPage.id.ToString()">
+                                                    @Html.Raw(BSAB_Regulat.BuilderHelper.ActionButton("Auto Sort", "auto-sort-page", Model.Id, Model.Id, "btn btn-light", "icon-sort-numeric-asc "))
+
+                                                    <h2>Loading, Please wait...</h2>
+                                                   
+                                                </div>
+
+                                                <div class="modal-footer">
+                                                    <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        }
+
+
+                    }
+                }
+            }
+        }
+    }
+}
+
+@{
+    if (Model.FormModules != null)
+    {
+        foreach (var m in Model.FormModules)
+        {
+
+            foreach (var i in m.Value.module_items.OrderBy(f => f.sort_order))
+            {
+                var mp = Model.Db.modules.Single(f => f.database_table == "module_items").module_pages.First(f => f.page_type_id == 2);
+                var dataItem = DatabaseHelp.GetModuleDataRow(mp.module, i.id.ToString());
+
+                var hiddens = new List<FormValue>();
+
+                hiddens.Add(new FormValue("module_id", mp.module_id));
+
+                @Html.Raw(BuilderHelper.ModalFormAjaxHtml(mp, mp.name, "EditItem-" + i.id.ToString(), null, Model.Session,"EditItem-" + i.id.ToString(), Model.ReturnUrl, "", "", "", dataItem, hiddens, null, false, false))
+            }
+            var hiddensAdd = new List<FormValue>();
+
+            hiddensAdd.Add(new FormValue("module_id", m.Value.id));
+            // var mpAdd = Model.Db.modules.Single(f => f.database_table == "module_items").module_pages.First(f => f.page_type_id == 1);
+            var mpAdd = Model.Db.module_pages.Single(f => f.id == 8);
+            try
+            {
+                <div id="_add_item-@m.Value.id.ToString()" class="modal fade" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary text-white d-flex justify-content-between">
+                                <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Add Module Item</h5>
+                                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                            </div>
+
+                            <div class="modal-body">
+                                @{
+                                    var hiddens = new List<FormValue>();
+                                    hiddens.Add(new BSAB_Regulat.FormValue("module_id", m.Value.id.ToString()));
+                                }
+                                @Html.Raw(BSAB_Regulat.BuilderHelper.Form2html(Model.Db.modules.Single(f => f.id == 10).module_pages.Single(f => f.page_type_id == 1), "_add_item-" + m.Value.id.ToString(), Model.ReturnUrl,Model.Form, Model.Session, null, hiddens, null, false, null, "", true, true, "/PostAjax/", "", true, false))
+                            </div>
+
+                            <div class="modal-footer">
+                                <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                                <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            catch (Exception e)
+            {
+                @Html.Raw(e.Message)
+                @Html.Raw(e.StackTrace)
+
+            }
+
+
+        }
+    }
+
+}
+
+
+<script>
+
+        $(document).ready(function () {
+
+        $('.form-steps').steps({
+            headerTag: 'h6',
+            bodyTag: 'fieldset',
+            transitionEffect: 'fade',
+            enableAllSteps: true,
+            titleTemplate: '<span class="number">#index#</span> #title#',
+            labels: {
+                previous: document.dir == 'rtl' ? '<i class="ph-arrow-circle-right me-2"></i> Previous' : '<i class="ph-arrow-circle-left me-2"></i> Previous',
+                next: document.dir == 'rtl' ? 'Next <i class="ph-arrow-circle-left ms-2"></i>' : 'Next <i class="ph-arrow-circle-right ms-2"></i>',
+                finish: 'Submit form <i class="ph-paper-plane-tilt ms-2"></i>'
+            },
+            onFinished: function (event, currentIndex) {
+                alert('Form submitted.');
+            }
+        });
+    });
+
+
+    function loadPageDesigner(page, return_url) {
+        $.get("/Action?actionName=pageDesigner&page=" + page + "&return_url=" + return_url, function (data, status) {
+            $("#Design-Container-" + page).empty().append(data);
+            $('select').each(function () {
+                $(this).select2({
+                    dropdownParent: $(this).parent().parent()
+                });
+            });
+            $('.date').each(function () {
+                new Datepicker(this, {
+                    format: 'dd/mm/yyyy',
+                    container: '.content-inner',
+                    buttonClass: 'btn',
+                    prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                    nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                });
+            });
+            $('.datetime').each(function () {
+                new Datepicker(this, {
+                    format: 'dd/mm/yyyy hh:mm',
+                    container: '.content-inner',
+                    buttonClass: 'btn',
+                    prevArrow: document.dir == 'rtl' ? '&rarr;' : '&larr;',
+                    nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
+                });
+            });
+            $('.summernote').summernote();
+        });
+
+    }
+</script>
+
+

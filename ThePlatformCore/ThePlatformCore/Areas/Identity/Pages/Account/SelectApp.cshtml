@@ -1,0 +1,98 @@
+﻿@page
+@using System.Data.SqlClient;
+@using System.Data.Entity.Core.EntityClient;
+@model LoginModel
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = "Select Application";
+    var sys = BSAB_Regulat.Helper.GetPlatformSystem();
+    string loginSystem = "";
+    if (HttpContextAccessor.HttpContext != null)
+    {
+        if (HttpContextAccessor.HttpContext.Request.Query != null)
+        {
+            loginSystem = HttpContextAccessor.HttpContext.Request.Query["app"];
+        }
+    }
+
+}
+
+@{
+    if (loginSystem != null && loginSystem != "")
+    {
+        Dictionary<string, object> ses = new Dictionary<string, object>();
+        SqlConnectionStringBuilder sqlBuilder = new SqlConnectionStringBuilder
+                {
+                    DataSource = "191.101.232.112",
+                    InitialCatalog = loginSystem,
+                    PersistSecurityInfo = true,
+                    IntegratedSecurity = false,
+                    MultipleActiveResultSets = true,
+
+                    UserID = "sa",
+                    Password = "Matt@4550!!23",
+                };
+
+        // assumes a connectionString name in .config of MyDbEntities
+        var entityConnectionStringBuilder = new EntityConnectionStringBuilder
+                {
+                    Provider = "System.Data.SqlClient",
+                    ProviderConnectionString = sqlBuilder.ConnectionString,
+                    Metadata = "res://*/BuilderModel.csdl|res://*/BuilderModel.ssdl|res://*/BuilderModel.msl",
+                };
+        HttpContextAccessor.HttpContext.Session.SetString("ConnectionString", entityConnectionStringBuilder.ConnectionString);
+        HttpContextAccessor.HttpContext.Session.SetString("ConnectionStringIdentity", "Server=191.101.232.112;Database=" + loginSystem + ";User ID=sa;Password=Matt@4550!!23;MultipleActiveResultSets=False;Encrypt=False;");
+        Response.Redirect("/identity/Account/Login");
+    }
+    else
+    {
+        <div class="container">
+        <div class="col-md-12">
+            <div class="card-body" style="background: none;">
+
+                <div class="row">
+                    @{
+                        if (sys != null)
+                        {
+                            foreach (var menu in sys)
+                            {
+                                
+
+
+                                <div class="col-sm-3" style="cursor: pointer;height: 250px;" onclick="location.href = '/Identity/Account/SelectApp/?app=@menu.AppDb';">
+
+                                    <div class="card text-center bg-primary bg-opacity-10">
+                                        <div class="card-body text-center">
+                                            <div class="d-inline-flex  bg-opacity-10 text-success rounded-pill p-2 mb-3 mt-1" style="cursor: pointer;min-height: 80px;max-height: 80px;">
+                                                <img style="width: 100%;" src="data:image/png;base64, @menu.AppLogo" alt="@menu.AppName" />
+                                            </div>
+                                            <br />
+
+                                            <span class="text-muted">@menu.AppName</span>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            }
+
+                        }
+                    }
+
+
+
+                </div>
+            </div>
+        </div>
+        </div>
+
+
+
+    }
+}
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

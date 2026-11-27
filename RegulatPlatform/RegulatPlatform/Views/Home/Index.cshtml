@@ -1,0 +1,773 @@
+﻿@using System.Data;
+@using ThePlatformCore.ViewModel;
+@using Microsoft.AspNetCore.Mvc;
+@using Microsoft.AspNetCore.Identity
+@using BSAB_RegulatGen;
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@model HomeViewModel;
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+    BSAB_RegulatGen.module m = (BSAB_RegulatGen.module)ViewBag.Module;
+    BSAB_RegulatGen.module_pages p = (BSAB_RegulatGen.module_pages)ViewBag.Page;
+    DataTable data = (DataTable)ViewBag.Data;
+    // var account = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(Model.Db.modules.Single(f => f.database_table == "accounts")," user = " + Model.AppUser.id.ToString());
+    var aacount = BSAB_RegulatGen.Helper.GetQueryDataTable("SELECT * FROM accounts WHERE [user] = '" + Model.AppUser.id.ToString() + "'", Helper.GetDataSessionConnectionString(Model.Session));
+    DataRow r = null;
+    foreach (DataRow row in aacount.Rows)
+    {
+        r = row;
+    }
+}
+<!-- Icons (optional) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+    
+
+    .navbar, .card {
+        background: #121828;
+        border: 1px solid #1f2a44;
+    }
+
+    .table {
+        --bs-table-color: #c9d1e2;
+        --bs-table-bg: transparent;
+    }
+
+        .table thead th {
+            color: #9fb3d1;
+            border-bottom-color: #263355;
+        }
+
+        .table tbody td {
+            border-top-color: #1f2a44;
+        }
+
+    .badge-successish {
+        background: rgba(25,135,84,.15);
+        color: #79d2aa;
+        border: 1px solid rgba(25,135,84,.35);
+    }
+
+    .badge-pendingish {
+        background: rgba(255,193,7,.15);
+        color: #ffd77a;
+        border: 1px solid rgba(255,193,7,.35);
+    }
+
+    .badge-failish {
+        background: rgba(220,53,69,.15);
+        color: #ff9aa9;
+        border: 1px solid rgba(220,53,69,.35);
+    }
+
+    .spinner {
+        height: 2rem;
+        width: 2rem;
+    }
+
+    .link-muted {
+        color: #9fb3d1;
+        text-decoration: none
+    }
+
+        .link-muted:hover {
+            color: #cfe1ff;
+            text-decoration: underline
+        }
+
+    .form-control, .form-select {
+        background: #0e1424;
+        color: #e6e9ef;
+        border-color: #1f2a44;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4361ee;
+            box-shadow: 0 0 0 .2rem rgba(67,97,238,.25);
+        }
+
+    .btn-outline-light {
+        border-color: #3a4b75;
+        color: #dbe4ff;
+    }
+
+        .btn-outline-light:hover {
+            background: #263355;
+            border-color: #43578d;
+            color: #fff;
+        }
+
+    .footer {
+        color: #9fb3d1;
+    }
+</style>
+<div class="text-center">
+    <h1 class="display-4">Welcome @Model.AppUser.first_name!</h1>
+</div>
+<div class="card card-body">
+    <div class="row text-center">
+        <div class="col-4">
+            <p><i class="ph-users-three bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["balance"]</h5>
+            <span class="text-muted fs-sm">BALANCE</span>
+        </div>
+
+        <div class="col-4">
+            <p><i class="ph-thumbs-up bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["commission"]</h5>
+            <span class="text-muted fs-sm">COMMISSION</span>
+        </div>
+
+        <div class="col-4">
+            <p><i class="ph-coins bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2"></i></p>
+            <h5 class="mb-0">@r["points"]</h5>
+            <span class="text-muted fs-sm">POINTS</span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header d-flex border-bottom-0 pb-1 mb-0">
+                <div>
+                    <span class="fw-medium mb-1">Total visitors</span>
+                    <h2 class="fw-bold mb-0">5,274 <small class="text-success fs-base fw-normal ms-2">+ 3.6%</small></h2>
+                </div>
+
+                <div class="dropdown ms-auto">
+                    <button type="button" data-bs-toggle="dropdown" class="btn btn-outline-light btn-icon btn-sm text-body border-transparent rounded-pill">
+                        <i class="ph-dots-three-vertical"></i>
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-eye me-2"></i>
+                            View report
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-printer me-2"></i>
+                            Print report
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-file-pdf me-2"></i>
+                            Export report
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-gear me-2"></i>
+                            Configure
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart" id="area_gradient_blue" style="height: 100px; user-select: none; position: relative;" _echarts_instance_="ec_1760631891165"><div style="position: relative; width: 413px; height: 100px; padding: 0px; margin: 0px; border-width: 0px; cursor: pointer;"><canvas style="position: absolute; left: 0px; top: 0px; width: 413px; height: 100px; user-select: none; padding: 0px; margin: 0px; border-width: 0px;" data-zr-dom-id="zr_0" width="413" height="100"></canvas><canvas style="position: absolute; left: 0px; top: 0px; width: 413px; height: 100px; user-select: none; padding: 0px; margin: 0px; border-width: 0px;" data-zr-dom-id="zr_1" width="413" height="100"></canvas></div><div class="shadow-sm rounded" style="position: absolute; display: block; border-style: solid; white-space: nowrap; z-index: 9999999; box-shadow: rgba(0, 0, 0, 0.2) 1px 2px 10px; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); background-color: var(--white); border-width: 1px; border-radius: 4px; color: var(--black); font-style: ; font-variant-caps: ; font-weight: ; font-stretch: ; font-size: ; font-family: ; font-size-adjust: ; font-kerning: ; font-optical-sizing: ; font-variant-alternates: ; font-variant-east-asian: ; font-variant-emoji: ; font-variant-ligatures: ; font-variant-numeric: ; font-variant-position: ; font-language-override: ; font-feature-settings: ; font-variation-settings: ; line-height: 21px; padding: 15px; top: 0px; left: 0px; transform: translate3d(151px, -59px, 0px); border-color: var(--gray-400); pointer-events: none; visibility: hidden; opacity: 0;">Saturday <br> 95 total visitors</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header d-flex border-bottom-0 pb-1 mb-0">
+                <div>
+                    <span class="fw-medium mb-1">New opportunities</span>
+                    <h2 class="fw-bold mb-0">2,785 <small class="text-success fs-base fw-normal ms-2">+ 5.9%</small></h2>
+                </div>
+
+                <div class="dropdown ms-auto">
+                    <button type="button" data-bs-toggle="dropdown" class="btn btn-outline-light btn-icon btn-sm text-body border-transparent rounded-pill">
+                        <i class="ph-dots-three-vertical"></i>
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-eye me-2"></i>
+                            View report
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-printer me-2"></i>
+                            Print report
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-file-pdf me-2"></i>
+                            Export report
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-gear me-2"></i>
+                            Configure
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart" id="area_gradient_orange" style="height: 100px; user-select: none; position: relative;" _echarts_instance_="ec_1760631891166"><div style="position: relative; width: 413px; height: 100px; padding: 0px; margin: 0px; border-width: 0px; cursor: pointer;"><canvas style="position: absolute; left: 0px; top: 0px; width: 413px; height: 100px; user-select: none; padding: 0px; margin: 0px; border-width: 0px;" data-zr-dom-id="zr_0" width="413" height="100"></canvas><canvas style="position: absolute; left: 0px; top: 0px; width: 413px; height: 100px; user-select: none; padding: 0px; margin: 0px; border-width: 0px;" data-zr-dom-id="zr_2" width="413" height="100"></canvas></div><div class="" style="position: absolute; display: block; border-style: solid; white-space: nowrap; z-index: 9999999; box-shadow: rgba(0, 0, 0, 0.2) 1px 2px 10px; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); background-color: rgb(255, 255, 255); border-width: 1px; border-radius: 4px; color: rgb(102, 102, 102); font: 14px / 21px Roboto, Arial, Verdana, sans-serif; padding: 10px 15px; top: 0px; left: 0px; transform: translate3d(160px, -47px, 0px); border-color: rgb(255, 255, 255); pointer-events: none; visibility: hidden; opacity: 0;">Saturday <br> 90 opportunities</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header d-flex border-bottom-0 pb-1 mb-0">
+                <div>
+                    <span class="fw-medium mb-1">New leads</span>
+                    <h2 class="fw-bold mb-0">1,589 <small class="text-danger fs-base fw-normal ms-2">- 1.8%</small></h2>
+                </div>
+
+                <div class="dropdown ms-auto">
+                    <button type="button" data-bs-toggle="dropdown" class="btn btn-outline-light btn-icon btn-sm text-body border-transparent rounded-pill">
+                        <i class="ph-dots-three-vertical"></i>
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-eye me-2"></i>
+                            View report
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-printer me-2"></i>
+                            Print report
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-file-pdf me-2"></i>
+                            Export report
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <i class="ph-gear me-2"></i>
+                            Configure
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart" id="area_gradient_green" style="height: 100px; user-select: none; position: relative;" _echarts_instance_="ec_1760631891167"><div style="position: relative; width: 413px; height: 100px; padding: 0px; margin: 0px; border-width: 0px; cursor: default;"><canvas style="position: absolute; left: 0px; top: 0px; width: 413px; height: 100px; user-select: none; padding: 0px; margin: 0px; border-width: 0px;" data-zr-dom-id="zr_0" width="413" height="100"></canvas><canvas style="position: absolute; left: 0px; top: 0px; width: 413px; height: 100px; user-select: none; padding: 0px; margin: 0px; border-width: 0px;" data-zr-dom-id="zr_3" width="413" height="100"></canvas></div><div class="" style="position: absolute; display: block; border-style: solid; white-space: nowrap; z-index: 9999999; box-shadow: rgba(0, 0, 0, 0.2) 1px 2px 10px; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); background-color: rgb(255, 255, 255); border-width: 1px; border-radius: 4px; color: rgb(102, 102, 102); font: 14px / 21px Roboto, Arial, Verdana, sans-serif; padding: 10px 15px; top: 0px; left: 0px; transform: translate3d(197px, -41px, 0px); border-color: rgb(255, 255, 255); pointer-events: none; visibility: hidden; opacity: 0;">Saturday <br> 35 new leads</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-12">
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand text-light fw-semibold">
+                <i class="bi bi-speedometer2 me-2"></i>Regulat • Transactions
+            </span>
+            <div class="d-flex align-items-center gap-2">
+                <button id="refreshBtn" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-arrow-repeat me-1"></i>Refresh
+                </button>
+                <a class="btn btn-sm btn-outline-light" href="#" id="exportCsvBtn">
+                    <i class="bi bi-filetype-csv me-1"></i>Export CSV
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- KPI cards -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small">Total Transactions</div>
+                                <div class="h3 mb-0" id="kpiCount">—</div>
+                            </div>
+                            <i class="bi bi-list-check fs-2 text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small">Total Amount (NAD)</div>
+                                <div class="h3 mb-0" id="kpiAmount">—</div>
+                            </div>
+                            <i class="bi bi-cash-coin fs-2 text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small">Success Rate</div>
+                                <div class="h3 mb-0" id="kpiSuccess">—</div>
+                            </div>
+                            <i class="bi bi-activity fs-2 text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small">Last Txn Time</div>
+                                <div class="h6 mb-0" id="kpiLast">—</div>
+                            </div>
+                            <i class="bi bi-clock-history fs-2 text-secondary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Amounts by Day</h5>
+                    <div class="d-flex gap-2">
+                        <select id="chartMetric" class="form-select form-select-sm" style="width:auto;">
+                            <option value="sum">Sum of Amounts</option>
+                            <option value="count">Count of Transactions</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="position-relative">
+                    <div id="chartLoading" class="position-absolute top-50 start-50 translate-middle text-center">
+                        <div class="spinner-border spinner" role="status" aria-hidden="true"></div>
+                        <div class="small text-secondary mt-2">Loading chart…</div>
+                    </div>
+                    <canvas id="txnChart" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls + Table -->
+        <div class="card">
+            <div class="card-body">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <input id="searchInput" class="form-control" placeholder="Search reference, description, trace, status…">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="statusFilter" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="Success">Success</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <small class="text-secondary d-block">Showing <span id="visibleCount">0</span> of <span id="totalCount">0</span></small>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle" id="txnTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Reference</th>
+                                <th class="text-end">Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Trace</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr id="rowLoading">
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="spinner-border spinner" role="status" aria-hidden="true"></div>
+                                    <div class="small text-secondary mt-2">Loading transactions…</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="errorBox" class="alert alert-danger d-none mt-3" role="alert"></div>
+            </div>
+        </div>
+
+        <p class="mt-4 footer small">
+            <span class="text-secondary">Source:</span>
+            <a href="#" class="link-muted" id="apiLink">https://localhost:7073/api/api</a>
+        </p>
+    </main>
+
+    <script>
+        (() => {
+          // ---- Settings ----
+          const API_URL = "https://localhost:7073/api/api";
+          const REQUEST_BODY = {
+            pageName: "List Transactions",
+            dataID: "1",
+            systemName: "Regulat"
+          };
+          const TZ = "Africa/Windhoek";
+          const CURRENCY = "NAD";
+
+          // ---- Helpers ----
+          const nf = new Intl.NumberFormat("en-NA", { style: "currency", currency: CURRENCY, maximumFractionDigits: 2 });
+          const df = new Intl.DateTimeFormat("en-NA", { dateStyle: "medium", timeStyle: "short", timeZone: TZ });
+
+          const el = id => document.getElementById(id);
+          const tableBody = el("tableBody");
+          const rowLoading = el("rowLoading");
+          const errorBox = el("errorBox");
+          const apiLink = el("apiLink");
+          apiLink.href = API_URL;
+
+          function toNumber(v) {
+            if (typeof v === "number") return v;
+            if (typeof v === "string" && v.trim() !== "") return Number(v);
+            return 0;
+          }
+
+          function toDateOrNull(v) {
+            if (!v || typeof v !== "string") return null;
+            const d = new Date(v);
+            return isNaN(d) ? null : d;
+          }
+
+          function pickDate(tx) {
+            // Prefer transaction_date, else date_created
+            return toDateOrNull(tx.transaction_date) || toDateOrNull(tx.date_created) || null;
+          }
+
+          function statusBadge(s) {
+            const st = (s || "").toString().trim().toLowerCase();
+            if (st === "success") return `<span class="badge badge-successish">Success</span>`;
+            if (st === "pending") return `<span class="badge badge-pendingish">Pending</span>`;
+            if (st === "failed" || st === "error") return `<span class="badge badge-failish">Failed</span>`;
+            return `<span class="badge text-bg-secondary">—</span>`;
+          }
+
+          function csvEscape(v) {
+            const s = (v === null || v === undefined) ? "" : String(v);
+            return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+          }
+
+          // ---- State ----
+          let ALL = [];         // raw list
+          let FILTERED = [];    // after search/status filters
+          let chart;            // Chart.js instance
+
+          // ---- Fetch & Render ----
+          async function loadData() {
+            errorBox.classList.add("d-none");
+            rowLoading?.classList.remove("d-none");
+            try {
+              const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(REQUEST_BODY)
+              });
+              if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+              const json = await res.json();
+
+              const txs = (json?.data?.transactions ?? []).map(t => ({
+                id: t.id ?? "",
+                transaction_reference: t.transaction_reference ?? "",
+                transaction_amount: toNumber(t.transaction_amount),
+                transaction_status: t.transaction_status ?? "",
+                trace_identifier: t.trace_identifier ?? "",
+                description: t.description ?? "",
+                _date: pickDate(t)
+              }));
+
+              ALL = txs.sort((a, b) => (a._date?.getTime() ?? 0) - (b._date?.getTime() ?? 0));
+              applyFilters();
+              renderKPIs();
+              renderChart();
+            } catch (err) {
+              errorBox.textContent = `Failed to load data: ${err.message}. If you're using a self-signed cert locally, ensure your browser trusts it and that CORS allows this origin.`;
+              errorBox.classList.remove("d-none");
+            } finally {
+              rowLoading?.classList.add("d-none");
+              el("chartLoading").style.display = "none";
+            }
+          }
+
+          function renderKPIs() {
+            const total = ALL.length;
+            const sum = ALL.reduce((a, x) => a + (x.transaction_amount || 0), 0);
+            const successes = ALL.filter(x => (x.transaction_status || "").toLowerCase() === "success").length;
+            const rate = total ? (successes / total) * 100 : 0;
+            const last = ALL[ALL.length - 1]?._date;
+
+            el("kpiCount").textContent = total.toLocaleString("en-NA");
+            el("kpiAmount").textContent = nf.format(sum);
+            el("kpiSuccess").textContent = `${rate.toFixed(1)}%`;
+            el("kpiLast").textContent = last ? df.format(last) : "—";
+          }
+
+          function renderTable() {
+            const rows = FILTERED.map(tx => {
+              const dt = tx._date ? df.format(tx._date) : "—";
+              return `
+                <tr>
+                  <td>${tx.id}</td>
+                  <td>${tx.transaction_reference || "—"}</td>
+                  <td class="text-end">${nf.format(tx.transaction_amount || 0)}</td>
+                  <td>${statusBadge(tx.transaction_status)}</td>
+                  <td>${dt}</td>
+                  <td>${tx.trace_identifier || "—"}</td>
+                  <td>${tx.description || "—"}</td>
+                </tr>`;
+            }).join("");
+
+            tableBody.innerHTML = rows || `<tr><td colspan="7" class="text-center text-secondary py-4">No transactions match your filters.</td></tr>`;
+            el("totalCount").textContent = ALL.length.toLocaleString("en-NA");
+            el("visibleCount").textContent = FILTERED.length.toLocaleString("en-NA");
+          }
+
+          function applyFilters() {
+            const q = el("searchInput").value.trim().toLowerCase();
+            const st = el("statusFilter").value.trim().toLowerCase();
+
+            FILTERED = ALL.filter(tx => {
+              const matchStatus = !st || (tx.transaction_status || "").toLowerCase() === st;
+              const text = [
+                tx.transaction_reference,
+                tx.description,
+                tx.trace_identifier,
+                tx.transaction_status
+              ].join(" ").toLowerCase();
+              const matchQuery = !q || text.includes(q);
+              return matchStatus && matchQuery;
+            });
+
+            renderTable();
+          }
+
+          function groupByDay(metric = "sum") {
+            const map = new Map();
+            for (const t of ALL) {
+              const d = t._date;
+              if (!d) continue;
+              const key = d.toISOString().slice(0,10); // YYYY-MM-DD
+              if (!map.has(key)) map.set(key, { sum: 0, count: 0 });
+              const obj = map.get(key);
+              obj.sum += (t.transaction_amount || 0);
+              obj.count += 1;
+            }
+            const keys = Array.from(map.keys()).sort();
+            const values = keys.map(k => map.get(k)[metric]);
+            return { labels: keys, data: values };
+          }
+
+          function renderChart() {
+            const metric = el("chartMetric").value; // 'sum' or 'count'
+            const { labels, data } = groupByDay(metric);
+
+            const ctx = el("txnChart").getContext("2d");
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+              type: "line",
+              data: {
+                labels,
+                datasets: [{
+                  label: metric === "sum" ? "Sum of Amounts (NAD)" : "Count of Transactions",
+                  data,
+                  tension: 0.25,
+                  pointRadius: 2
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  x: { ticks: { color: "#9fb3d1" }, grid: { color:"#1f2a44" } },
+                  y: { ticks: { color: "#9fb3d1" }, grid: { color:"#1f2a44" } }
+                },
+                plugins: {
+                  legend: { labels: { color: "#c9d1e2" } },
+                  tooltip: {
+                    callbacks: metric === "sum"
+                      ? { label: ctx => nf.format(ctx.parsed.y) }
+                      : undefined
+                  }
+                }
+              }
+            });
+          }
+
+          // ---- CSV Export ----
+          function exportCSV() {
+            const headers = ["id","transaction_reference","transaction_amount","transaction_status","date","trace_identifier","description"];
+            const rows = FILTERED.map(t => ([
+              t.id,
+              t.transaction_reference || "",
+              (t.transaction_amount || 0),
+              t.transaction_status || "",
+              t._date ? t._date.toISOString() : "",
+              t.trace_identifier || "",
+              (t.description || "").replace(/\n/g," ")
+            ]));
+
+            const csv = [headers, ...rows].map(r => r.map(csvEscape).join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `transactions_${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            URL.revokeObjectURL(url);
+            a.remove();
+          }
+
+          // ---- Events ----
+          el("searchInput").addEventListener("input", applyFilters);
+          el("statusFilter").addEventListener("change", applyFilters);
+          el("chartMetric").addEventListener("change", renderChart);
+          el("refreshBtn").addEventListener("click", loadData);
+          el("exportCsvBtn").addEventListener("click", (e) => { e.preventDefault(); exportCSV(); });
+
+          // ---- Kickoff ----
+          loadData();
+        })();
+    </script>
+</div>
+@section SideBarRight {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+
+        @* 			<div class="sidebar-section">
+                                    <div class="sidebar-section-header border-bottom">
+                                    <span class="fw-semibold">Navigation</span>
+                                    <div class="ms-auto">
+                                    <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                                    <i class="ph-caret-down collapsible-indicator"></i>
+                                    </a>
+                                    </div>
+                                    </div>
+
+                                    <div class="collapse show" id="sidebar-navigation">
+                                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                                    <li class="nav-item-header opacity-50">Actions</li>
+                                    <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                    <i class="@p.icon me-3"></i>
+                                    @p.name
+                                    </a>
+                                    </li>
+                                    <li class="nav-item-header opacity-50">Related Records</li>
+                                    <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                    <i class="@p.icon me-3"></i>
+                                    @p.name
+                                    </a>
+                                    </li>
+
+
+
+                                    </ul>
+                                    </div>
+                                    </div> *@
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Latest updates</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-updates">
+                    <div class="sidebar-section-body">
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Drop the IE <a href="#">specific hacks</a> for temporal inputs
+                                <div class="fs-sm opacity-50">4 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2">
+                                    <i class="ph-git-commit"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Add full font overrides for popovers and tooltips
+                                <div class="fs-sm opacity-50">36 minutes ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2">
+                                    <i class="ph-git-branch"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Chris Arney</a> created a new <span class="fw-semibold">Design</span> branch
+                                <div class="fs-sm opacity-50">2 hours ago</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2">
+                                    <i class="ph-git-merge"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                <a href="#">Eugene Kopyov</a> merged <span class="fw-semibold">Master</span> and <span class="fw-semibold">Dev</span> branches
+                                <div class="fs-sm opacity-50">Dec 18, 18:36</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary lh-1 rounded-pill p-2">
+                                    <i class="ph-git-pull-request"></i>
+                                </div>
+                            </div>
+
+                            <div class="flex-fill">
+                                Have Carousel ignore keyboard events
+                                <div class="fs-sm opacity-50">Dec 12, 05:46</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /latest updates -->
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+}
+

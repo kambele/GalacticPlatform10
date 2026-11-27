@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="61ecfa8b361642448c5a0b3ff8931813" Name="Diagram1" ZoomLevel="65">
+        <EntityTypeShape EntityType="BuilderModel.account" Width="1.5" PointX="8.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.app" Width="1.5" PointX="10.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.comment" Width="1.5" PointX="12.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.control_types" Width="1.5" PointX="3" PointY="4.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.data_types" Width="1.5" PointX="3" PointY="15" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.form_data_types" Width="1.5" PointX="14.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.form_status" Width="1.5" PointX="14.75" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.form_submission_versions" Width="2" PointX="6.625" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.form_submissions" Width="2" PointX="9.375" PointY="15.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.module_pages" Width="1.5" PointX="8.25" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.module_types" Width="1.5" PointX="0.75" PointY="9.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.module" Width="1.5" PointX="3" PointY="7.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.page_types" Width="1.5" PointX="6" PointY="2.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.return_forms" Width="1.5" PointX="16.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.return_formsets" Width="1.5" PointX="16.75" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.return_items" Width="1.5" PointX="16.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.system_application_settings" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.system_components" Width="1.5" PointX="0.75" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.system_reports" Width="1.5" PointX="4.75" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.system_setting" Width="1.5" PointX="13.75" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.user_profiles" Width="1.5" PointX="18.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="BuilderModel.user" Width="1.5" PointX="18.75" PointY="5.75" IsExpanded="true" />
+        <AssociationConnector Association="BuilderModel.FK_module_pages_module_pages" ManuallyRouted="false" />
+        <AssociationConnector Association="BuilderModel.FK_module_pages_module_pages1" ManuallyRouted="false" />
+        <AssociationConnector Association="BuilderModel.FK_module_pages_module_pages2" ManuallyRouted="false" />
+        <AssociationConnector Association="BuilderModel.FK_module_pages_module_pages3" ManuallyRouted="false" />
+        <AssociationConnector Association="BuilderModel.FK_module_pages_modules" ManuallyRouted="false" />
+        <AssociationConnector Association="BuilderModel.FK_module_pages_page_types" ManuallyRouted="false" />
+        <AssociationConnector Association="BuilderModel.FK_modules_module_types" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="BuilderModel.module_subscriptions" Width="1.5" PointX="19.375" PointY="12.75" />
+        <EntityTypeShape EntityType="BuilderModel.module_page_items" Width="1.5" PointX="10.5" PointY="7" />
+        <AssociationConnector Association="BuilderModel.FK_module_page_items_control_types" />
+        <AssociationConnector Association="BuilderModel.FK_module_page_items_module_pages" />
+        <EntityTypeShape EntityType="BuilderModel.email_templates" Width="1.5" PointX="19.375" PointY="18.75" />
+        <EntityTypeShape EntityType="BuilderModel.transaction_types" Width="1.5" PointX="21.375" PointY="0.75" />
+        <EntityTypeShape EntityType="BuilderModel.transaction" Width="1.5" PointX="21.375" PointY="5.75" />
+        <EntityTypeShape EntityType="BuilderModel.ussd_application" Width="1.5" PointX="7.375" PointY="21.75" />
+        <EntityTypeShape EntityType="BuilderModel.ussd_menu" Width="1.5" PointX="16.375" PointY="20.75" />
+        <EntityTypeShape EntityType="BuilderModel.ussd_sessions" Width="1.5" PointX="21.375" PointY="13.75" />
+        <AssociationConnector Association="BuilderModel.FK_ussd_menu_ussd_menu" />
+        <AssociationConnector Association="BuilderModel.FK_ussd_menu_ussd_menu1" />
+        <EntityTypeShape EntityType="BuilderModel.system_menus" Width="1.5" PointX="0.75" PointY="22.75" />
+        <EntityTypeShape EntityType="BuilderModel.module_audit_trails" Width="1.5" PointX="23.375" PointY="4.75" />
+        <EntityTypeShape EntityType="BuilderModel.system_logs" Width="1.5" PointX="23.375" PointY="11.75" />
+        <EntityTypeShape EntityType="BuilderModel.entity" Width="1.5" PointX="23.375" PointY="17.75" />
+        <EntityTypeShape EntityType="BuilderModel.form" Width="1.5" PointX="9.375" PointY="22.75" />
+        <EntityTypeShape EntityType="BuilderModel.form_submission_data" Width="1.5" PointX="13.375" PointY="11.75" />
+        <EntityTypeShape EntityType="BuilderModel.file" Width="1.5" PointX="18.375" PointY="24.75" />
+        <EntityTypeShape EntityType="BuilderModel.module_items" Width="1.5" PointX="5.25" PointY="0.75" />
+        <AssociationConnector Association="BuilderModel.FK_module_items_control_types" />
+        <AssociationConnector Association="BuilderModel.FK_module_items_data_types" />
+        <AssociationConnector Association="BuilderModel.FK_module_items_modules" />
+        <AssociationConnector Association="BuilderModel.FK_module_items_modules1" />
+        <AssociationConnector Association="BuilderModel.FK_module_page_items_module_items" />
+        <EntityTypeShape EntityType="BuilderModel.module_permissions" Width="1.5" PointX="20.375" PointY="24.75" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

@@ -1,0 +1,2636 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="HEMIS_DIAModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="campuses">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="institutions" Type="bigint" />
+          <Property Name="campus_name" Type="varchar(max)" />
+          <Property Name="short_name" Type="varchar(max)" />
+          <Property Name="region" Type="bigint" />
+          <Property Name="location" Type="bigint" />
+          <Property Name="contact_telephone" Type="varchar(max)" />
+          <Property Name="contact_email" Type="varchar(max)" />
+          <Property Name="gps_latitude" Type="varchar(max)" />
+          <Property Name="gps_longitude" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="countries">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name" Type="varchar(max)" />
+          <Property Name="country_code" Type="varchar" MaxLength="50" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="departments">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="faculty" Type="bigint" />
+          <Property Name="department_name" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="facilities">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="campus" Type="bigint" />
+          <Property Name="facility_name" Type="varchar(max)" />
+          <Property Name="facility_number" Type="varchar(max)" />
+          <Property Name="space_identifier" Type="varchar(max)" />
+          <Property Name="condition" Type="varchar(max)" />
+          <Property Name="assignable_area" Type="int" />
+          <Property Name="usage_type" Type="varchar(max)" />
+          <Property Name="occupancy_capacity" Type="int" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="faculties">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="faculity_name" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="genders">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="gender" Type="varchar" MaxLength="50" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="hei_programme_accreditations">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="programme" Type="bigint" />
+          <Property Name="campus" Type="bigint" />
+          <Property Name="programme_name" Type="varchar(max)" />
+          <Property Name="nqf_level" Type="int" />
+          <Property Name="credits" Type="int" />
+          <Property Name="stakeholder_involvement" Type="varchar(max)" />
+          <Property Name="accreditation_status" Type="varchar(max)" />
+          <Property Name="year_of_accreditation" Type="int" />
+          <Property Name="department" Type="bigint" />
+          <Property Name="faculty" Type="bigint" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="hei_registrations">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name_of_hei" Type="varchar(max)" />
+          <Property Name="short_name_of_hei" Type="varchar(max)" />
+          <Property Name="name_of_applicant" Type="varchar(max)" />
+          <Property Name="capacity_of_applicant" Type="varchar(max)" />
+          <Property Name="contact_telephone" Type="varchar(max)" />
+          <Property Name="contact_email_address" Type="varchar(max)" />
+          <Property Name="staff___administration" Type="int" />
+          <Property Name="staff___faculty" Type="int" />
+          <Property Name="stduent___undergraduate" Type="int" />
+          <Property Name="student___postgraduate" Type="int" />
+          <Property Name="year_of_application" Type="int" />
+          <Property Name="city_town" Type="bigint" />
+          <Property Name="country" Type="bigint" />
+          <Property Name="type_of_institution" Type="varchar(max)" />
+          <Property Name="status" Type="varchar(max)" />
+          <Property Name="approval_date" Type="date" />
+          <Property Name="comments" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="indicators">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="academic_year" Type="int" />
+          <Property Name="admission_rate" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="enrolment_rate" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="graduation_rate" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="employment_rate" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="staff_headcount" Type="int" />
+          <Property Name="student_faculty_ratio" Type="varchar(max)" />
+          <Property Name="research_output" Type="int" />
+          <Property Name="international_students" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="institutions">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name" Type="varchar(max)" />
+          <Property Name="institutional_designation" Type="varchar(max)" />
+          <Property Name="type_of_institution" Type="varchar(max)" />
+          <Property Name="year_of_establisment" Type="int" />
+          <Property Name="region" Type="bigint" />
+          <Property Name="location" Type="bigint" />
+          <Property Name="contact_telephone" Type="varchar(max)" />
+          <Property Name="contact_email" Type="varchar(max)" />
+          <Property Name="number_of_students" Type="int" />
+          <Property Name="website" Type="varchar(max)" />
+          <Property Name="number_of_campuses" Type="int" />
+          <Property Name="accreditation_status" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="learning_programmes_details">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="hei_registration" Type="bigint" />
+          <Property Name="programme_name" Type="varchar(max)" />
+          <Property Name="programme_summary" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="management_team_details">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="hei_registration" Type="bigint" />
+          <Property Name="position" Type="varchar(max)" />
+          <Property Name="first_name" Type="varchar(max)" />
+          <Property Name="surname" Type="varchar(max)" />
+          <Property Name="date_of_birth" Type="date" />
+          <Property Name="id_passport_number" Type="varchar(max)" />
+          <Property Name="nationality" Type="bigint" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="programmes">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="campus" Type="bigint" />
+          <Property Name="faculty" Type="bigint" />
+          <Property Name="department" Type="bigint" />
+          <Property Name="qualification_name" Type="varchar(max)" />
+          <Property Name="qualification_type" Type="varchar(max)" />
+          <Property Name="nqf_level" Type="int" />
+          <Property Name="number_of_credits" Type="int" />
+          <Property Name="program_duration" Type="int" />
+          <Property Name="mode_of_study" Type="varchar" MaxLength="50" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="regions">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="country" Type="bigint" />
+          <Property Name="region" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="research_outputs">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="research_title" Type="varchar(max)" />
+          <Property Name="type_of_research_outcome" Type="varchar(max)" />
+          <Property Name="name_of_researchers" Type="varchar(max)" />
+          <Property Name="area_of_research" Type="varchar(max)" />
+          <Property Name="academic_year" Type="int" />
+          <Property Name="instititution" Type="bigint" />
+          <Property Name="publication_date" Type="date" />
+          <Property Name="journal_conference_name" Type="varchar(max)" />
+          <Property Name="volume_issue" Type="varchar(max)" />
+          <Property Name="start_page" Type="int" />
+          <Property Name="end_page" Type="int" />
+          <Property Name="doi" Type="varchar(max)" />
+          <Property Name="funding_source" Type="varchar(max)" />
+          <Property Name="abstract" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="roles">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name" Type="varchar(max)" />
+          <Property Name="description" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="staffs">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="staff_identifier" Type="varchar(max)" />
+          <Property Name="first_name" Type="varchar(max)" />
+          <Property Name="surname" Type="varchar(max)" />
+          <Property Name="gender" Type="bigint" />
+          <Property Name="date_of_birth" Type="date" />
+          <Property Name="contact_telphone" Type="varchar(max)" />
+          <Property Name="contact_email" Type="varchar(max)" />
+          <Property Name="term_of_employment" Type="varchar(max)" />
+          <Property Name="mode_of_employment" Type="varchar(max)" />
+          <Property Name="date_of_employment" Type="date" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="faculty" Type="bigint" />
+          <Property Name="department" Type="bigint" />
+          <Property Name="qualifications" Type="varchar(max)" />
+          <Property Name="academic_employment_function" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="students">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="student_identifier" Type="varchar(max)" />
+          <Property Name="first_name" Type="varchar(max)" />
+          <Property Name="surname" Type="varchar(max)" />
+          <Property Name="date_of_birth" Type="date" />
+          <Property Name="gender" Type="bigint" />
+          <Property Name="email_address" Type="varchar(max)" />
+          <Property Name="contact_number" Type="varchar(max)" />
+          <Property Name="qualification_code" Type="varchar(max)" />
+          <Property Name="academic_year" Type="int" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="faculty" Type="bigint" />
+          <Property Name="department" Type="bigint" />
+          <Property Name="marginalized" Type="bit" />
+          <Property Name="type_of_difficulty_disablity" Type="varchar(max)" />
+          <Property Name="major_source_of_funding" Type="varchar(max)" />
+          <Property Name="examination_results" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="subjects">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="subject_name" Type="varchar(max)" />
+          <Property Name="subject_code" Type="varchar(max)" />
+          <Property Name="nqf_subject_field_of_learning" Type="varchar(max)" />
+          <Property Name="subject_fees" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="academic_year" Type="int" />
+          <Property Name="institution" Type="bigint" />
+          <Property Name="credits" Type="int" />
+          <Property Name="level" Type="int" />
+          <Property Name="department" Type="bigint" />
+          <Property Name="prereuisites" Type="varchar(max)" />
+          <Property Name="corerequisites" Type="varchar(max)" />
+          <Property Name="description" Type="varchar(max)" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="entity_id" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <EntityType Name="users">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="username" Type="varchar(max)" />
+          <Property Name="first_name" Type="varchar(max)" />
+          <Property Name="last_name" Type="varchar(max)" />
+          <Property Name="email_address" Type="varchar(max)" />
+          <Property Name="position" Type="varchar(max)" />
+          <Property Name="mobile_number" Type="varchar" MaxLength="50" />
+          <Property Name="password_hash" Type="varchar(max)" />
+          <Property Name="token" Type="varchar(max)" />
+          <Property Name="roles" Type="varchar(max)" />
+          <Property Name="status" Type="varchar" MaxLength="50" />
+          <Property Name="last_login" Type="smalldatetime" />
+          <Property Name="login_attempts" Type="int" />
+          <Property Name="photo" Type="bigint" />
+          <Property Name="is_admin" Type="bit" />
+          <Property Name="note" Type="varchar(max)" />
+          <Property Name="child_module" Type="bigint" />
+          <Property Name="child_data" Type="bigint" />
+          <Property Name="is_deleted" Type="bit" Nullable="false" />
+          <Property Name="is_sync" Type="bit" Nullable="false" />
+          <Property Name="date_created" Type="datetime" Nullable="false" />
+          <Property Name="created_by" Type="bigint" />
+          <Property Name="date_updated" Type="datetime" />
+          <Property Name="updated_by" Type="bigint" />
+          <Property Name="date_deleted" Type="datetime" />
+          <Property Name="deleted_by" Type="bigint" />
+        </EntityType>
+        <Association Name="FK_campuses_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="campuses" Type="Self.campuses" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="campuses">
+              <PropertyRef Name="institutions" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_campuses_regions">
+          <End Role="regions" Type="Self.regions" Multiplicity="0..1" />
+          <End Role="campuses" Type="Self.campuses" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="regions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="campuses">
+              <PropertyRef Name="region" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_departments_faculties">
+          <End Role="faculties" Type="Self.faculties" Multiplicity="0..1" />
+          <End Role="departments" Type="Self.departments" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="departments">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_departments_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="departments" Type="Self.departments" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="departments">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_facilities_campuses">
+          <End Role="campuses" Type="Self.campuses" Multiplicity="0..1" />
+          <End Role="facilities" Type="Self.facilities" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="campuses">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="facilities">
+              <PropertyRef Name="campus" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_facilities_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="facilities" Type="Self.facilities" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="facilities">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_faculties_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="faculties" Type="Self.faculties" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="faculties">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_campuses">
+          <End Role="campuses" Type="Self.campuses" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="campuses">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="campus" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_departments">
+          <End Role="departments" Type="Self.departments" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_faculties">
+          <End Role="faculties" Type="Self.faculties" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_programmes">
+          <End Role="programmes" Type="Self.programmes" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="programmes">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="programme" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_registrations_countries">
+          <End Role="countries" Type="Self.countries" Multiplicity="0..1" />
+          <End Role="hei_registrations" Type="Self.hei_registrations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="countries">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_registrations">
+              <PropertyRef Name="country" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_indicators_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="indicators" Type="Self.indicators" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="indicators">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_institutions_regions">
+          <End Role="regions" Type="Self.regions" Multiplicity="0..1" />
+          <End Role="institutions" Type="Self.institutions" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="regions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="institutions">
+              <PropertyRef Name="region" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_learning_programmes_details_hei_registrations">
+          <End Role="hei_registrations" Type="Self.hei_registrations" Multiplicity="0..1" />
+          <End Role="learning_programmes_details" Type="Self.learning_programmes_details" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="hei_registrations">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="learning_programmes_details">
+              <PropertyRef Name="hei_registration" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_management_team_details_countries">
+          <End Role="countries" Type="Self.countries" Multiplicity="0..1" />
+          <End Role="management_team_details" Type="Self.management_team_details" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="countries">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="management_team_details">
+              <PropertyRef Name="nationality" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_management_team_details_hei_registrations">
+          <End Role="hei_registrations" Type="Self.hei_registrations" Multiplicity="0..1" />
+          <End Role="management_team_details" Type="Self.management_team_details" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="hei_registrations">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="management_team_details">
+              <PropertyRef Name="hei_registration" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_campuses">
+          <End Role="campuses" Type="Self.campuses" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programmes" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="campuses">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="campus" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_departments">
+          <End Role="departments" Type="Self.departments" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programmes" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_faculties">
+          <End Role="faculties" Type="Self.faculties" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programmes" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programmes" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_research_outputs_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="research_outputs" Type="Self.research_outputs" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="research_outputs">
+              <PropertyRef Name="instititution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_students_departments">
+          <End Role="departments" Type="Self.departments" Multiplicity="0..1" />
+          <End Role="students" Type="Self.students" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="students">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_students_faculties">
+          <End Role="faculties" Type="Self.faculties" Multiplicity="0..1" />
+          <End Role="students" Type="Self.students" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="students">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_students_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="students" Type="Self.students" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="students">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_subjects_departments">
+          <End Role="departments" Type="Self.departments" Multiplicity="0..1" />
+          <End Role="subjects" Type="Self.subjects" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="subjects">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_subjects_institutions">
+          <End Role="institutions" Type="Self.institutions" Multiplicity="0..1" />
+          <End Role="subjects" Type="Self.subjects" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="subjects">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="HEMIS_DIAModelStoreContainer">
+          <EntitySet Name="campuses" EntityType="Self.campuses" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="countries" EntityType="Self.countries" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="departments" EntityType="Self.departments" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="facilities" EntityType="Self.facilities" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="faculties" EntityType="Self.faculties" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="genders" EntityType="Self.genders" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="hei_programme_accreditations" EntityType="Self.hei_programme_accreditations" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="hei_registrations" EntityType="Self.hei_registrations" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="indicators" EntityType="Self.indicators" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="institutions" EntityType="Self.institutions" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="learning_programmes_details" EntityType="Self.learning_programmes_details" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="management_team_details" EntityType="Self.management_team_details" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="programmes" EntityType="Self.programmes" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="regions" EntityType="Self.regions" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="research_outputs" EntityType="Self.research_outputs" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="roles" EntityType="Self.roles" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="staffs" EntityType="Self.staffs" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="students" EntityType="Self.students" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="subjects" EntityType="Self.subjects" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="users" EntityType="Self.users" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_campuses_institutions" Association="Self.FK_campuses_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="campuses" EntitySet="campuses" />
+          </AssociationSet>
+          <AssociationSet Name="FK_campuses_regions" Association="Self.FK_campuses_regions">
+            <End Role="regions" EntitySet="regions" />
+            <End Role="campuses" EntitySet="campuses" />
+          </AssociationSet>
+          <AssociationSet Name="FK_departments_faculties" Association="Self.FK_departments_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="departments" EntitySet="departments" />
+          </AssociationSet>
+          <AssociationSet Name="FK_departments_institutions" Association="Self.FK_departments_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="departments" EntitySet="departments" />
+          </AssociationSet>
+          <AssociationSet Name="FK_facilities_campuses" Association="Self.FK_facilities_campuses">
+            <End Role="campuses" EntitySet="campuses" />
+            <End Role="facilities" EntitySet="facilities" />
+          </AssociationSet>
+          <AssociationSet Name="FK_facilities_institutions" Association="Self.FK_facilities_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="facilities" EntitySet="facilities" />
+          </AssociationSet>
+          <AssociationSet Name="FK_faculties_institutions" Association="Self.FK_faculties_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="faculties" EntitySet="faculties" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_campuses" Association="Self.FK_hei_programme_accreditations_campuses">
+            <End Role="campuses" EntitySet="campuses" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_departments" Association="Self.FK_hei_programme_accreditations_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_faculties" Association="Self.FK_hei_programme_accreditations_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_institutions" Association="Self.FK_hei_programme_accreditations_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_programmes" Association="Self.FK_hei_programme_accreditations_programmes">
+            <End Role="programmes" EntitySet="programmes" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_registrations_countries" Association="Self.FK_hei_registrations_countries">
+            <End Role="countries" EntitySet="countries" />
+            <End Role="hei_registrations" EntitySet="hei_registrations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_indicators_institutions" Association="Self.FK_indicators_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="indicators" EntitySet="indicators" />
+          </AssociationSet>
+          <AssociationSet Name="FK_institutions_regions" Association="Self.FK_institutions_regions">
+            <End Role="regions" EntitySet="regions" />
+            <End Role="institutions" EntitySet="institutions" />
+          </AssociationSet>
+          <AssociationSet Name="FK_learning_programmes_details_hei_registrations" Association="Self.FK_learning_programmes_details_hei_registrations">
+            <End Role="hei_registrations" EntitySet="hei_registrations" />
+            <End Role="learning_programmes_details" EntitySet="learning_programmes_details" />
+          </AssociationSet>
+          <AssociationSet Name="FK_management_team_details_countries" Association="Self.FK_management_team_details_countries">
+            <End Role="countries" EntitySet="countries" />
+            <End Role="management_team_details" EntitySet="management_team_details" />
+          </AssociationSet>
+          <AssociationSet Name="FK_management_team_details_hei_registrations" Association="Self.FK_management_team_details_hei_registrations">
+            <End Role="hei_registrations" EntitySet="hei_registrations" />
+            <End Role="management_team_details" EntitySet="management_team_details" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_campuses" Association="Self.FK_programmes_campuses">
+            <End Role="campuses" EntitySet="campuses" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_departments" Association="Self.FK_programmes_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_faculties" Association="Self.FK_programmes_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_institutions" Association="Self.FK_programmes_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_research_outputs_institutions" Association="Self.FK_research_outputs_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="research_outputs" EntitySet="research_outputs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_students_departments" Association="Self.FK_students_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="students" EntitySet="students" />
+          </AssociationSet>
+          <AssociationSet Name="FK_students_faculties" Association="Self.FK_students_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="students" EntitySet="students" />
+          </AssociationSet>
+          <AssociationSet Name="FK_students_institutions" Association="Self.FK_students_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="students" EntitySet="students" />
+          </AssociationSet>
+          <AssociationSet Name="FK_subjects_departments" Association="Self.FK_subjects_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="subjects" EntitySet="subjects" />
+          </AssociationSet>
+          <AssociationSet Name="FK_subjects_institutions" Association="Self.FK_subjects_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="subjects" EntitySet="subjects" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="HEMIS_DIAModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="campus">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="institutions" Type="Int64" />
+          <Property Name="campus_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="short_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="region" Type="Int64" />
+          <Property Name="location" Type="Int64" />
+          <Property Name="contact_telephone" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="contact_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="gps_latitude" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="gps_longitude" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="institution" Relationship="Self.FK_campuses_institutions" FromRole="campuses" ToRole="institutions" />
+          <NavigationProperty Name="region1" Relationship="Self.FK_campuses_regions" FromRole="campuses" ToRole="regions" />
+          <NavigationProperty Name="facilities" Relationship="Self.FK_facilities_campuses" FromRole="campuses" ToRole="facilities" />
+          <NavigationProperty Name="hei_programme_accreditations" Relationship="Self.FK_hei_programme_accreditations_campuses" FromRole="campuses" ToRole="hei_programme_accreditations" />
+          <NavigationProperty Name="programmes" Relationship="Self.FK_programmes_campuses" FromRole="campuses" ToRole="programmes" />
+        </EntityType>
+        <EntityType Name="country">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="country_code" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="hei_registrations" Relationship="Self.FK_hei_registrations_countries" FromRole="countries" ToRole="hei_registrations" />
+          <NavigationProperty Name="management_team_details" Relationship="Self.FK_management_team_details_countries" FromRole="countries" ToRole="management_team_details" />
+        </EntityType>
+        <EntityType Name="department">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="faculty" Type="Int64" />
+          <Property Name="department_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="faculty1" Relationship="Self.FK_departments_faculties" FromRole="departments" ToRole="faculties" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_departments_institutions" FromRole="departments" ToRole="institutions" />
+          <NavigationProperty Name="hei_programme_accreditations" Relationship="Self.FK_hei_programme_accreditations_departments" FromRole="departments" ToRole="hei_programme_accreditations" />
+          <NavigationProperty Name="programmes" Relationship="Self.FK_programmes_departments" FromRole="departments" ToRole="programmes" />
+          <NavigationProperty Name="students" Relationship="Self.FK_students_departments" FromRole="departments" ToRole="students" />
+          <NavigationProperty Name="subjects" Relationship="Self.FK_subjects_departments" FromRole="departments" ToRole="subjects" />
+        </EntityType>
+        <EntityType Name="facility">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="campus" Type="Int64" />
+          <Property Name="facility_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="facility_number" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="space_identifier" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="assignable_area" Type="Int32" />
+          <Property Name="usage_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="occupancy_capacity" Type="Int32" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="campus1" Relationship="Self.FK_facilities_campuses" FromRole="facilities" ToRole="campuses" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_facilities_institutions" FromRole="facilities" ToRole="institutions" />
+        </EntityType>
+        <EntityType Name="faculty">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="faculity_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="departments" Relationship="Self.FK_departments_faculties" FromRole="faculties" ToRole="departments" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_faculties_institutions" FromRole="faculties" ToRole="institutions" />
+          <NavigationProperty Name="hei_programme_accreditations" Relationship="Self.FK_hei_programme_accreditations_faculties" FromRole="faculties" ToRole="hei_programme_accreditations" />
+          <NavigationProperty Name="programmes" Relationship="Self.FK_programmes_faculties" FromRole="faculties" ToRole="programmes" />
+          <NavigationProperty Name="students" Relationship="Self.FK_students_faculties" FromRole="faculties" ToRole="students" />
+        </EntityType>
+        <EntityType Name="gender">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="gender1" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+        </EntityType>
+        <EntityType Name="hei_programme_accreditations">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="programme" Type="Int64" />
+          <Property Name="campus" Type="Int64" />
+          <Property Name="programme_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="nqf_level" Type="Int32" />
+          <Property Name="credits" Type="Int32" />
+          <Property Name="stakeholder_involvement" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="accreditation_status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="year_of_accreditation" Type="Int32" />
+          <Property Name="department" Type="Int64" />
+          <Property Name="faculty" Type="Int64" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="campus1" Relationship="Self.FK_hei_programme_accreditations_campuses" FromRole="hei_programme_accreditations" ToRole="campuses" />
+          <NavigationProperty Name="department1" Relationship="Self.FK_hei_programme_accreditations_departments" FromRole="hei_programme_accreditations" ToRole="departments" />
+          <NavigationProperty Name="faculty1" Relationship="Self.FK_hei_programme_accreditations_faculties" FromRole="hei_programme_accreditations" ToRole="faculties" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_hei_programme_accreditations_institutions" FromRole="hei_programme_accreditations" ToRole="institutions" />
+          <NavigationProperty Name="programme1" Relationship="Self.FK_hei_programme_accreditations_programmes" FromRole="hei_programme_accreditations" ToRole="programmes" />
+        </EntityType>
+        <EntityType Name="hei_registrations">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name_of_hei" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="short_name_of_hei" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="name_of_applicant" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="capacity_of_applicant" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="contact_telephone" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="contact_email_address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="staff___administration" Type="Int32" />
+          <Property Name="staff___faculty" Type="Int32" />
+          <Property Name="stduent___undergraduate" Type="Int32" />
+          <Property Name="student___postgraduate" Type="Int32" />
+          <Property Name="year_of_application" Type="Int32" />
+          <Property Name="city_town" Type="Int64" />
+          <Property Name="country" Type="Int64" />
+          <Property Name="type_of_institution" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="approval_date" Type="DateTime" Precision="0" />
+          <Property Name="comments" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="country1" Relationship="Self.FK_hei_registrations_countries" FromRole="hei_registrations" ToRole="countries" />
+          <NavigationProperty Name="learning_programmes_details" Relationship="Self.FK_learning_programmes_details_hei_registrations" FromRole="hei_registrations" ToRole="learning_programmes_details" />
+          <NavigationProperty Name="management_team_details" Relationship="Self.FK_management_team_details_hei_registrations" FromRole="hei_registrations" ToRole="management_team_details" />
+        </EntityType>
+        <EntityType Name="indicator">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="academic_year" Type="Int32" />
+          <Property Name="admission_rate" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="enrolment_rate" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="graduation_rate" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="employment_rate" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="staff_headcount" Type="Int32" />
+          <Property Name="student_faculty_ratio" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="research_output" Type="Int32" />
+          <Property Name="international_students" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_indicators_institutions" FromRole="indicators" ToRole="institutions" />
+        </EntityType>
+        <EntityType Name="institution">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="institutional_designation" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="type_of_institution" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="year_of_establisment" Type="Int32" />
+          <Property Name="region" Type="Int64" />
+          <Property Name="location" Type="Int64" />
+          <Property Name="contact_telephone" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="contact_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="number_of_students" Type="Int32" />
+          <Property Name="website" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="number_of_campuses" Type="Int32" />
+          <Property Name="accreditation_status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="campuses" Relationship="Self.FK_campuses_institutions" FromRole="institutions" ToRole="campuses" />
+          <NavigationProperty Name="departments" Relationship="Self.FK_departments_institutions" FromRole="institutions" ToRole="departments" />
+          <NavigationProperty Name="facilities" Relationship="Self.FK_facilities_institutions" FromRole="institutions" ToRole="facilities" />
+          <NavigationProperty Name="faculties" Relationship="Self.FK_faculties_institutions" FromRole="institutions" ToRole="faculties" />
+          <NavigationProperty Name="hei_programme_accreditations" Relationship="Self.FK_hei_programme_accreditations_institutions" FromRole="institutions" ToRole="hei_programme_accreditations" />
+          <NavigationProperty Name="indicators" Relationship="Self.FK_indicators_institutions" FromRole="institutions" ToRole="indicators" />
+          <NavigationProperty Name="region1" Relationship="Self.FK_institutions_regions" FromRole="institutions" ToRole="regions" />
+          <NavigationProperty Name="programmes" Relationship="Self.FK_programmes_institutions" FromRole="institutions" ToRole="programmes" />
+          <NavigationProperty Name="research_outputs" Relationship="Self.FK_research_outputs_institutions" FromRole="institutions" ToRole="research_outputs" />
+          <NavigationProperty Name="students" Relationship="Self.FK_students_institutions" FromRole="institutions" ToRole="students" />
+          <NavigationProperty Name="subjects" Relationship="Self.FK_subjects_institutions" FromRole="institutions" ToRole="subjects" />
+        </EntityType>
+        <EntityType Name="learning_programmes_details">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="hei_registration" Type="Int64" />
+          <Property Name="programme_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="programme_summary" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="hei_registrations" Relationship="Self.FK_learning_programmes_details_hei_registrations" FromRole="learning_programmes_details" ToRole="hei_registrations" />
+        </EntityType>
+        <EntityType Name="management_team_details">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="hei_registration" Type="Int64" />
+          <Property Name="position" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="first_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="surname" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="date_of_birth" Type="DateTime" Precision="0" />
+          <Property Name="id_passport_number" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="nationality" Type="Int64" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="country" Relationship="Self.FK_management_team_details_countries" FromRole="management_team_details" ToRole="countries" />
+          <NavigationProperty Name="hei_registrations" Relationship="Self.FK_management_team_details_hei_registrations" FromRole="management_team_details" ToRole="hei_registrations" />
+        </EntityType>
+        <EntityType Name="programme">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="campus" Type="Int64" />
+          <Property Name="faculty" Type="Int64" />
+          <Property Name="department" Type="Int64" />
+          <Property Name="qualification_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="qualification_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="nqf_level" Type="Int32" />
+          <Property Name="number_of_credits" Type="Int32" />
+          <Property Name="program_duration" Type="Int32" />
+          <Property Name="mode_of_study" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="campus1" Relationship="Self.FK_programmes_campuses" FromRole="programmes" ToRole="campuses" />
+          <NavigationProperty Name="department1" Relationship="Self.FK_programmes_departments" FromRole="programmes" ToRole="departments" />
+          <NavigationProperty Name="faculty1" Relationship="Self.FK_programmes_faculties" FromRole="programmes" ToRole="faculties" />
+          <NavigationProperty Name="hei_programme_accreditations" Relationship="Self.FK_hei_programme_accreditations_programmes" FromRole="programmes" ToRole="hei_programme_accreditations" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_programmes_institutions" FromRole="programmes" ToRole="institutions" />
+        </EntityType>
+        <EntityType Name="region">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="country" Type="Int64" />
+          <Property Name="region1" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="campuses" Relationship="Self.FK_campuses_regions" FromRole="regions" ToRole="campuses" />
+          <NavigationProperty Name="institutions" Relationship="Self.FK_institutions_regions" FromRole="regions" ToRole="institutions" />
+        </EntityType>
+        <EntityType Name="research_outputs">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="research_title" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="type_of_research_outcome" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="name_of_researchers" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="area_of_research" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="academic_year" Type="Int32" />
+          <Property Name="instititution" Type="Int64" />
+          <Property Name="publication_date" Type="DateTime" Precision="0" />
+          <Property Name="journal_conference_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="volume_issue" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="start_page" Type="Int32" />
+          <Property Name="end_page" Type="Int32" />
+          <Property Name="doi" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="funding_source" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="abstract" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="institution" Relationship="Self.FK_research_outputs_institutions" FromRole="research_outputs" ToRole="institutions" />
+        </EntityType>
+        <EntityType Name="role">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+        </EntityType>
+        <EntityType Name="staff">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="staff_identifier" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="first_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="surname" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="gender" Type="Int64" />
+          <Property Name="date_of_birth" Type="DateTime" Precision="0" />
+          <Property Name="contact_telphone" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="contact_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="term_of_employment" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="mode_of_employment" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="date_of_employment" Type="DateTime" Precision="0" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="faculty" Type="Int64" />
+          <Property Name="department" Type="Int64" />
+          <Property Name="qualifications" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="academic_employment_function" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+        </EntityType>
+        <EntityType Name="student">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="student_identifier" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="first_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="surname" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="date_of_birth" Type="DateTime" Precision="0" />
+          <Property Name="gender" Type="Int64" />
+          <Property Name="email_address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="contact_number" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="qualification_code" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="academic_year" Type="Int32" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="faculty" Type="Int64" />
+          <Property Name="department" Type="Int64" />
+          <Property Name="marginalized" Type="Boolean" />
+          <Property Name="type_of_difficulty_disablity" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="major_source_of_funding" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="examination_results" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="department1" Relationship="Self.FK_students_departments" FromRole="students" ToRole="departments" />
+          <NavigationProperty Name="faculty1" Relationship="Self.FK_students_faculties" FromRole="students" ToRole="faculties" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_students_institutions" FromRole="students" ToRole="institutions" />
+        </EntityType>
+        <EntityType Name="subject">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="subject_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="subject_code" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="nqf_subject_field_of_learning" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="subject_fees" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="academic_year" Type="Int32" />
+          <Property Name="institution" Type="Int64" />
+          <Property Name="credits" Type="Int32" />
+          <Property Name="level" Type="Int32" />
+          <Property Name="department" Type="Int64" />
+          <Property Name="prereuisites" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="corerequisites" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="entity_id" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+          <NavigationProperty Name="department1" Relationship="Self.FK_subjects_departments" FromRole="subjects" ToRole="departments" />
+          <NavigationProperty Name="institution1" Relationship="Self.FK_subjects_institutions" FromRole="subjects" ToRole="institutions" />
+        </EntityType>
+        <EntityType Name="user">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="username" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="first_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="last_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="email_address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="position" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="mobile_number" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="password_hash" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="token" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="roles" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="status" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="last_login" Type="DateTime" Precision="0" />
+          <Property Name="login_attempts" Type="Int32" />
+          <Property Name="photo" Type="Int64" />
+          <Property Name="is_admin" Type="Boolean" />
+          <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="child_module" Type="Int64" />
+          <Property Name="child_data" Type="Int64" />
+          <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+          <Property Name="is_sync" Type="Boolean" Nullable="false" />
+          <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="created_by" Type="Int64" />
+          <Property Name="date_updated" Type="DateTime" Precision="3" />
+          <Property Name="updated_by" Type="Int64" />
+          <Property Name="date_deleted" Type="DateTime" Precision="3" />
+          <Property Name="deleted_by" Type="Int64" />
+        </EntityType>
+        <Association Name="FK_campuses_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="campuses" Type="Self.campus" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="campuses">
+              <PropertyRef Name="institutions" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_campuses_regions">
+          <End Role="regions" Type="Self.region" Multiplicity="0..1" />
+          <End Role="campuses" Type="Self.campus" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="regions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="campuses">
+              <PropertyRef Name="region" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_facilities_campuses">
+          <End Role="campuses" Type="Self.campus" Multiplicity="0..1" />
+          <End Role="facilities" Type="Self.facility" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="campuses">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="facilities">
+              <PropertyRef Name="campus" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_campuses">
+          <End Role="campuses" Type="Self.campus" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="campuses">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="campus" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_campuses">
+          <End Role="campuses" Type="Self.campus" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programme" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="campuses">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="campus" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_registrations_countries">
+          <End Role="countries" Type="Self.country" Multiplicity="0..1" />
+          <End Role="hei_registrations" Type="Self.hei_registrations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="countries">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_registrations">
+              <PropertyRef Name="country" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_management_team_details_countries">
+          <End Role="countries" Type="Self.country" Multiplicity="0..1" />
+          <End Role="management_team_details" Type="Self.management_team_details" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="countries">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="management_team_details">
+              <PropertyRef Name="nationality" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_departments_faculties">
+          <End Role="faculties" Type="Self.faculty" Multiplicity="0..1" />
+          <End Role="departments" Type="Self.department" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="departments">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_departments_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="departments" Type="Self.department" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="departments">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_departments">
+          <End Role="departments" Type="Self.department" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_departments">
+          <End Role="departments" Type="Self.department" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programme" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_students_departments">
+          <End Role="departments" Type="Self.department" Multiplicity="0..1" />
+          <End Role="students" Type="Self.student" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="students">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_subjects_departments">
+          <End Role="departments" Type="Self.department" Multiplicity="0..1" />
+          <End Role="subjects" Type="Self.subject" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="departments">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="subjects">
+              <PropertyRef Name="department" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_facilities_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="facilities" Type="Self.facility" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="facilities">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_faculties_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="faculties" Type="Self.faculty" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="faculties">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_faculties">
+          <End Role="faculties" Type="Self.faculty" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_faculties">
+          <End Role="faculties" Type="Self.faculty" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programme" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_students_faculties">
+          <End Role="faculties" Type="Self.faculty" Multiplicity="0..1" />
+          <End Role="students" Type="Self.student" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="faculties">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="students">
+              <PropertyRef Name="faculty" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_hei_programme_accreditations_programmes">
+          <End Role="programmes" Type="Self.programme" Multiplicity="0..1" />
+          <End Role="hei_programme_accreditations" Type="Self.hei_programme_accreditations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="programmes">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="hei_programme_accreditations">
+              <PropertyRef Name="programme" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_learning_programmes_details_hei_registrations">
+          <End Role="hei_registrations" Type="Self.hei_registrations" Multiplicity="0..1" />
+          <End Role="learning_programmes_details" Type="Self.learning_programmes_details" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="hei_registrations">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="learning_programmes_details">
+              <PropertyRef Name="hei_registration" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_management_team_details_hei_registrations">
+          <End Role="hei_registrations" Type="Self.hei_registrations" Multiplicity="0..1" />
+          <End Role="management_team_details" Type="Self.management_team_details" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="hei_registrations">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="management_team_details">
+              <PropertyRef Name="hei_registration" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_indicators_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="indicators" Type="Self.indicator" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="indicators">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_institutions_regions">
+          <End Role="regions" Type="Self.region" Multiplicity="0..1" />
+          <End Role="institutions" Type="Self.institution" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="regions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="institutions">
+              <PropertyRef Name="region" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_programmes_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="programmes" Type="Self.programme" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="programmes">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_research_outputs_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="research_outputs" Type="Self.research_outputs" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="research_outputs">
+              <PropertyRef Name="instititution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_students_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="students" Type="Self.student" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="students">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_subjects_institutions">
+          <End Role="institutions" Type="Self.institution" Multiplicity="0..1" />
+          <End Role="subjects" Type="Self.subject" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="institutions">
+              <PropertyRef Name="id" />
+            </Principal>
+            <Dependent Role="subjects">
+              <PropertyRef Name="institution" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="HEMIS_DIAEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="campuses" EntityType="Self.campus" />
+          <EntitySet Name="countries" EntityType="Self.country" />
+          <EntitySet Name="departments" EntityType="Self.department" />
+          <EntitySet Name="facilities" EntityType="Self.facility" />
+          <EntitySet Name="faculties" EntityType="Self.faculty" />
+          <EntitySet Name="genders" EntityType="Self.gender" />
+          <EntitySet Name="hei_programme_accreditations" EntityType="Self.hei_programme_accreditations" />
+          <EntitySet Name="hei_registrations" EntityType="Self.hei_registrations" />
+          <EntitySet Name="indicators" EntityType="Self.indicator" />
+          <EntitySet Name="institutions" EntityType="Self.institution" />
+          <EntitySet Name="learning_programmes_details" EntityType="Self.learning_programmes_details" />
+          <EntitySet Name="management_team_details" EntityType="Self.management_team_details" />
+          <EntitySet Name="programmes" EntityType="Self.programme" />
+          <EntitySet Name="regions" EntityType="Self.region" />
+          <EntitySet Name="research_outputs" EntityType="Self.research_outputs" />
+          <EntitySet Name="roles" EntityType="Self.role" />
+          <EntitySet Name="staffs" EntityType="Self.staff" />
+          <EntitySet Name="students" EntityType="Self.student" />
+          <EntitySet Name="subjects" EntityType="Self.subject" />
+          <EntitySet Name="users" EntityType="Self.user" />
+          <AssociationSet Name="FK_campuses_institutions" Association="Self.FK_campuses_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="campuses" EntitySet="campuses" />
+          </AssociationSet>
+          <AssociationSet Name="FK_campuses_regions" Association="Self.FK_campuses_regions">
+            <End Role="regions" EntitySet="regions" />
+            <End Role="campuses" EntitySet="campuses" />
+          </AssociationSet>
+          <AssociationSet Name="FK_facilities_campuses" Association="Self.FK_facilities_campuses">
+            <End Role="campuses" EntitySet="campuses" />
+            <End Role="facilities" EntitySet="facilities" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_campuses" Association="Self.FK_hei_programme_accreditations_campuses">
+            <End Role="campuses" EntitySet="campuses" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_campuses" Association="Self.FK_programmes_campuses">
+            <End Role="campuses" EntitySet="campuses" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_registrations_countries" Association="Self.FK_hei_registrations_countries">
+            <End Role="countries" EntitySet="countries" />
+            <End Role="hei_registrations" EntitySet="hei_registrations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_management_team_details_countries" Association="Self.FK_management_team_details_countries">
+            <End Role="countries" EntitySet="countries" />
+            <End Role="management_team_details" EntitySet="management_team_details" />
+          </AssociationSet>
+          <AssociationSet Name="FK_departments_faculties" Association="Self.FK_departments_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="departments" EntitySet="departments" />
+          </AssociationSet>
+          <AssociationSet Name="FK_departments_institutions" Association="Self.FK_departments_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="departments" EntitySet="departments" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_departments" Association="Self.FK_hei_programme_accreditations_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_departments" Association="Self.FK_programmes_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_students_departments" Association="Self.FK_students_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="students" EntitySet="students" />
+          </AssociationSet>
+          <AssociationSet Name="FK_subjects_departments" Association="Self.FK_subjects_departments">
+            <End Role="departments" EntitySet="departments" />
+            <End Role="subjects" EntitySet="subjects" />
+          </AssociationSet>
+          <AssociationSet Name="FK_facilities_institutions" Association="Self.FK_facilities_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="facilities" EntitySet="facilities" />
+          </AssociationSet>
+          <AssociationSet Name="FK_faculties_institutions" Association="Self.FK_faculties_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="faculties" EntitySet="faculties" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_faculties" Association="Self.FK_hei_programme_accreditations_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_faculties" Association="Self.FK_programmes_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_students_faculties" Association="Self.FK_students_faculties">
+            <End Role="faculties" EntitySet="faculties" />
+            <End Role="students" EntitySet="students" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_institutions" Association="Self.FK_hei_programme_accreditations_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_hei_programme_accreditations_programmes" Association="Self.FK_hei_programme_accreditations_programmes">
+            <End Role="programmes" EntitySet="programmes" />
+            <End Role="hei_programme_accreditations" EntitySet="hei_programme_accreditations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_learning_programmes_details_hei_registrations" Association="Self.FK_learning_programmes_details_hei_registrations">
+            <End Role="hei_registrations" EntitySet="hei_registrations" />
+            <End Role="learning_programmes_details" EntitySet="learning_programmes_details" />
+          </AssociationSet>
+          <AssociationSet Name="FK_management_team_details_hei_registrations" Association="Self.FK_management_team_details_hei_registrations">
+            <End Role="hei_registrations" EntitySet="hei_registrations" />
+            <End Role="management_team_details" EntitySet="management_team_details" />
+          </AssociationSet>
+          <AssociationSet Name="FK_indicators_institutions" Association="Self.FK_indicators_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="indicators" EntitySet="indicators" />
+          </AssociationSet>
+          <AssociationSet Name="FK_institutions_regions" Association="Self.FK_institutions_regions">
+            <End Role="regions" EntitySet="regions" />
+            <End Role="institutions" EntitySet="institutions" />
+          </AssociationSet>
+          <AssociationSet Name="FK_programmes_institutions" Association="Self.FK_programmes_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="programmes" EntitySet="programmes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_research_outputs_institutions" Association="Self.FK_research_outputs_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="research_outputs" EntitySet="research_outputs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_students_institutions" Association="Self.FK_students_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="students" EntitySet="students" />
+          </AssociationSet>
+          <AssociationSet Name="FK_subjects_institutions" Association="Self.FK_subjects_institutions">
+            <End Role="institutions" EntitySet="institutions" />
+            <End Role="subjects" EntitySet="subjects" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="HEMIS_DIAModelStoreContainer" CdmEntityContainer="HEMIS_DIAEntities">
+          <EntitySetMapping Name="campuses">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.campus">
+              <MappingFragment StoreEntitySet="campuses">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="institutions" ColumnName="institutions" />
+                <ScalarProperty Name="campus_name" ColumnName="campus_name" />
+                <ScalarProperty Name="short_name" ColumnName="short_name" />
+                <ScalarProperty Name="region" ColumnName="region" />
+                <ScalarProperty Name="location" ColumnName="location" />
+                <ScalarProperty Name="contact_telephone" ColumnName="contact_telephone" />
+                <ScalarProperty Name="contact_email" ColumnName="contact_email" />
+                <ScalarProperty Name="gps_latitude" ColumnName="gps_latitude" />
+                <ScalarProperty Name="gps_longitude" ColumnName="gps_longitude" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="countries">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.country">
+              <MappingFragment StoreEntitySet="countries">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="country_code" ColumnName="country_code" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="departments">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.department">
+              <MappingFragment StoreEntitySet="departments">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="faculty" ColumnName="faculty" />
+                <ScalarProperty Name="department_name" ColumnName="department_name" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="facilities">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.facility">
+              <MappingFragment StoreEntitySet="facilities">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="campus" ColumnName="campus" />
+                <ScalarProperty Name="facility_name" ColumnName="facility_name" />
+                <ScalarProperty Name="facility_number" ColumnName="facility_number" />
+                <ScalarProperty Name="space_identifier" ColumnName="space_identifier" />
+                <ScalarProperty Name="condition" ColumnName="condition" />
+                <ScalarProperty Name="assignable_area" ColumnName="assignable_area" />
+                <ScalarProperty Name="usage_type" ColumnName="usage_type" />
+                <ScalarProperty Name="occupancy_capacity" ColumnName="occupancy_capacity" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="faculties">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.faculty">
+              <MappingFragment StoreEntitySet="faculties">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="faculity_name" ColumnName="faculity_name" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="genders">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.gender">
+              <MappingFragment StoreEntitySet="genders">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="gender1" ColumnName="gender" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="hei_programme_accreditations">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.hei_programme_accreditations">
+              <MappingFragment StoreEntitySet="hei_programme_accreditations">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="programme" ColumnName="programme" />
+                <ScalarProperty Name="campus" ColumnName="campus" />
+                <ScalarProperty Name="programme_name" ColumnName="programme_name" />
+                <ScalarProperty Name="nqf_level" ColumnName="nqf_level" />
+                <ScalarProperty Name="credits" ColumnName="credits" />
+                <ScalarProperty Name="stakeholder_involvement" ColumnName="stakeholder_involvement" />
+                <ScalarProperty Name="accreditation_status" ColumnName="accreditation_status" />
+                <ScalarProperty Name="year_of_accreditation" ColumnName="year_of_accreditation" />
+                <ScalarProperty Name="department" ColumnName="department" />
+                <ScalarProperty Name="faculty" ColumnName="faculty" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="hei_registrations">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.hei_registrations">
+              <MappingFragment StoreEntitySet="hei_registrations">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="name_of_hei" ColumnName="name_of_hei" />
+                <ScalarProperty Name="short_name_of_hei" ColumnName="short_name_of_hei" />
+                <ScalarProperty Name="name_of_applicant" ColumnName="name_of_applicant" />
+                <ScalarProperty Name="capacity_of_applicant" ColumnName="capacity_of_applicant" />
+                <ScalarProperty Name="contact_telephone" ColumnName="contact_telephone" />
+                <ScalarProperty Name="contact_email_address" ColumnName="contact_email_address" />
+                <ScalarProperty Name="staff___administration" ColumnName="staff___administration" />
+                <ScalarProperty Name="staff___faculty" ColumnName="staff___faculty" />
+                <ScalarProperty Name="stduent___undergraduate" ColumnName="stduent___undergraduate" />
+                <ScalarProperty Name="student___postgraduate" ColumnName="student___postgraduate" />
+                <ScalarProperty Name="year_of_application" ColumnName="year_of_application" />
+                <ScalarProperty Name="city_town" ColumnName="city_town" />
+                <ScalarProperty Name="country" ColumnName="country" />
+                <ScalarProperty Name="type_of_institution" ColumnName="type_of_institution" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="approval_date" ColumnName="approval_date" />
+                <ScalarProperty Name="comments" ColumnName="comments" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="indicators">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.indicator">
+              <MappingFragment StoreEntitySet="indicators">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="academic_year" ColumnName="academic_year" />
+                <ScalarProperty Name="admission_rate" ColumnName="admission_rate" />
+                <ScalarProperty Name="enrolment_rate" ColumnName="enrolment_rate" />
+                <ScalarProperty Name="graduation_rate" ColumnName="graduation_rate" />
+                <ScalarProperty Name="employment_rate" ColumnName="employment_rate" />
+                <ScalarProperty Name="staff_headcount" ColumnName="staff_headcount" />
+                <ScalarProperty Name="student_faculty_ratio" ColumnName="student_faculty_ratio" />
+                <ScalarProperty Name="research_output" ColumnName="research_output" />
+                <ScalarProperty Name="international_students" ColumnName="international_students" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="institutions">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.institution">
+              <MappingFragment StoreEntitySet="institutions">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="institutional_designation" ColumnName="institutional_designation" />
+                <ScalarProperty Name="type_of_institution" ColumnName="type_of_institution" />
+                <ScalarProperty Name="year_of_establisment" ColumnName="year_of_establisment" />
+                <ScalarProperty Name="region" ColumnName="region" />
+                <ScalarProperty Name="location" ColumnName="location" />
+                <ScalarProperty Name="contact_telephone" ColumnName="contact_telephone" />
+                <ScalarProperty Name="contact_email" ColumnName="contact_email" />
+                <ScalarProperty Name="number_of_students" ColumnName="number_of_students" />
+                <ScalarProperty Name="website" ColumnName="website" />
+                <ScalarProperty Name="number_of_campuses" ColumnName="number_of_campuses" />
+                <ScalarProperty Name="accreditation_status" ColumnName="accreditation_status" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="learning_programmes_details">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.learning_programmes_details">
+              <MappingFragment StoreEntitySet="learning_programmes_details">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="hei_registration" ColumnName="hei_registration" />
+                <ScalarProperty Name="programme_name" ColumnName="programme_name" />
+                <ScalarProperty Name="programme_summary" ColumnName="programme_summary" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="management_team_details">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.management_team_details">
+              <MappingFragment StoreEntitySet="management_team_details">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="hei_registration" ColumnName="hei_registration" />
+                <ScalarProperty Name="position" ColumnName="position" />
+                <ScalarProperty Name="first_name" ColumnName="first_name" />
+                <ScalarProperty Name="surname" ColumnName="surname" />
+                <ScalarProperty Name="date_of_birth" ColumnName="date_of_birth" />
+                <ScalarProperty Name="id_passport_number" ColumnName="id_passport_number" />
+                <ScalarProperty Name="nationality" ColumnName="nationality" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="programmes">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.programme">
+              <MappingFragment StoreEntitySet="programmes">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="campus" ColumnName="campus" />
+                <ScalarProperty Name="faculty" ColumnName="faculty" />
+                <ScalarProperty Name="department" ColumnName="department" />
+                <ScalarProperty Name="qualification_name" ColumnName="qualification_name" />
+                <ScalarProperty Name="qualification_type" ColumnName="qualification_type" />
+                <ScalarProperty Name="nqf_level" ColumnName="nqf_level" />
+                <ScalarProperty Name="number_of_credits" ColumnName="number_of_credits" />
+                <ScalarProperty Name="program_duration" ColumnName="program_duration" />
+                <ScalarProperty Name="mode_of_study" ColumnName="mode_of_study" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="regions">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.region">
+              <MappingFragment StoreEntitySet="regions">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="country" ColumnName="country" />
+                <ScalarProperty Name="region1" ColumnName="region" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="research_outputs">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.research_outputs">
+              <MappingFragment StoreEntitySet="research_outputs">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="research_title" ColumnName="research_title" />
+                <ScalarProperty Name="type_of_research_outcome" ColumnName="type_of_research_outcome" />
+                <ScalarProperty Name="name_of_researchers" ColumnName="name_of_researchers" />
+                <ScalarProperty Name="area_of_research" ColumnName="area_of_research" />
+                <ScalarProperty Name="academic_year" ColumnName="academic_year" />
+                <ScalarProperty Name="instititution" ColumnName="instititution" />
+                <ScalarProperty Name="publication_date" ColumnName="publication_date" />
+                <ScalarProperty Name="journal_conference_name" ColumnName="journal_conference_name" />
+                <ScalarProperty Name="volume_issue" ColumnName="volume_issue" />
+                <ScalarProperty Name="start_page" ColumnName="start_page" />
+                <ScalarProperty Name="end_page" ColumnName="end_page" />
+                <ScalarProperty Name="doi" ColumnName="doi" />
+                <ScalarProperty Name="funding_source" ColumnName="funding_source" />
+                <ScalarProperty Name="abstract" ColumnName="abstract" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="roles">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.role">
+              <MappingFragment StoreEntitySet="roles">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="staffs">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.staff">
+              <MappingFragment StoreEntitySet="staffs">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="staff_identifier" ColumnName="staff_identifier" />
+                <ScalarProperty Name="first_name" ColumnName="first_name" />
+                <ScalarProperty Name="surname" ColumnName="surname" />
+                <ScalarProperty Name="gender" ColumnName="gender" />
+                <ScalarProperty Name="date_of_birth" ColumnName="date_of_birth" />
+                <ScalarProperty Name="contact_telphone" ColumnName="contact_telphone" />
+                <ScalarProperty Name="contact_email" ColumnName="contact_email" />
+                <ScalarProperty Name="term_of_employment" ColumnName="term_of_employment" />
+                <ScalarProperty Name="mode_of_employment" ColumnName="mode_of_employment" />
+                <ScalarProperty Name="date_of_employment" ColumnName="date_of_employment" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="faculty" ColumnName="faculty" />
+                <ScalarProperty Name="department" ColumnName="department" />
+                <ScalarProperty Name="qualifications" ColumnName="qualifications" />
+                <ScalarProperty Name="academic_employment_function" ColumnName="academic_employment_function" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="students">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.student">
+              <MappingFragment StoreEntitySet="students">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="student_identifier" ColumnName="student_identifier" />
+                <ScalarProperty Name="first_name" ColumnName="first_name" />
+                <ScalarProperty Name="surname" ColumnName="surname" />
+                <ScalarProperty Name="date_of_birth" ColumnName="date_of_birth" />
+                <ScalarProperty Name="gender" ColumnName="gender" />
+                <ScalarProperty Name="email_address" ColumnName="email_address" />
+                <ScalarProperty Name="contact_number" ColumnName="contact_number" />
+                <ScalarProperty Name="qualification_code" ColumnName="qualification_code" />
+                <ScalarProperty Name="academic_year" ColumnName="academic_year" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="faculty" ColumnName="faculty" />
+                <ScalarProperty Name="department" ColumnName="department" />
+                <ScalarProperty Name="marginalized" ColumnName="marginalized" />
+                <ScalarProperty Name="type_of_difficulty_disablity" ColumnName="type_of_difficulty_disablity" />
+                <ScalarProperty Name="major_source_of_funding" ColumnName="major_source_of_funding" />
+                <ScalarProperty Name="examination_results" ColumnName="examination_results" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="subjects">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.subject">
+              <MappingFragment StoreEntitySet="subjects">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="subject_name" ColumnName="subject_name" />
+                <ScalarProperty Name="subject_code" ColumnName="subject_code" />
+                <ScalarProperty Name="nqf_subject_field_of_learning" ColumnName="nqf_subject_field_of_learning" />
+                <ScalarProperty Name="subject_fees" ColumnName="subject_fees" />
+                <ScalarProperty Name="academic_year" ColumnName="academic_year" />
+                <ScalarProperty Name="institution" ColumnName="institution" />
+                <ScalarProperty Name="credits" ColumnName="credits" />
+                <ScalarProperty Name="level" ColumnName="level" />
+                <ScalarProperty Name="department" ColumnName="department" />
+                <ScalarProperty Name="prereuisites" ColumnName="prereuisites" />
+                <ScalarProperty Name="corerequisites" ColumnName="corerequisites" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="users">
+            <EntityTypeMapping TypeName="HEMIS_DIAModel.user">
+              <MappingFragment StoreEntitySet="users">
+                <ScalarProperty Name="id" ColumnName="id" />
+                <ScalarProperty Name="username" ColumnName="username" />
+                <ScalarProperty Name="first_name" ColumnName="first_name" />
+                <ScalarProperty Name="last_name" ColumnName="last_name" />
+                <ScalarProperty Name="email_address" ColumnName="email_address" />
+                <ScalarProperty Name="position" ColumnName="position" />
+                <ScalarProperty Name="mobile_number" ColumnName="mobile_number" />
+                <ScalarProperty Name="password_hash" ColumnName="password_hash" />
+                <ScalarProperty Name="token" ColumnName="token" />
+                <ScalarProperty Name="roles" ColumnName="roles" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="last_login" ColumnName="last_login" />
+                <ScalarProperty Name="login_attempts" ColumnName="login_attempts" />
+                <ScalarProperty Name="photo" ColumnName="photo" />
+                <ScalarProperty Name="is_admin" ColumnName="is_admin" />
+                <ScalarProperty Name="note" ColumnName="note" />
+                <ScalarProperty Name="child_module" ColumnName="child_module" />
+                <ScalarProperty Name="child_data" ColumnName="child_data" />
+                <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+                <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+                <ScalarProperty Name="date_created" ColumnName="date_created" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+                <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+                <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+                <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

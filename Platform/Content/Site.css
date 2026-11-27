@@ -1,0 +1,40 @@
+﻿/* Move down content because we have a fixed navbar that is 50px tall */
+
+
+/* Wrapping element */
+/* Set some basic padding to keep content from hitting the edges */
+.body-content {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+.table th, .table td {
+    padding: 4px;
+    vertical-align: top;
+    border-top: 1px solid #ddd;
+}
+
+.btn {
+   
+    padding: 5px !important;
+   
+}
+
+.validation-label{
+    font-size: 11px;
+}
+
+.form-group-help {
+    font-size: 11px;
+}
+
+.form-control, .select2, .input-group-prepend {
+   
+}
+/* Responsive: Portrait tablets and up */
+@media screen and (min-width: 768px) {
+    
+    .body-content {
+        padding: 0;
+    }
+}

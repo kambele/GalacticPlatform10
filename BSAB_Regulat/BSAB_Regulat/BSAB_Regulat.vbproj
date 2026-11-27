@@ -1,0 +1,404 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{E0F87914-5698-41E7-AF64-6FED9A7CF46E}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>BSAB_Regulat</RootNamespace>
+    <AssemblyName>BSAB_Regulat</AssemblyName>
+    <FileAlignment>512</FileAlignment>
+    <MyType>Windows</MyType>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <Deterministic>true</Deterministic>
+    <WebGreaseLibPath>..\..\WFP\WFP\packages\WebGrease.1.5.2\lib</WebGreaseLibPath>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <DefineDebug>true</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DocumentationFile>BSAB_Regulat.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <DefineDebug>false</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DocumentationFile>BSAB_Regulat.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OptionExplicit>On</OptionExplicit>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OptionCompare>Binary</OptionCompare>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OptionStrict>Off</OptionStrict>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Antlr3.Runtime, Version=3.4.1.9004, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
+      <HintPath>..\..\WFP\WFP\packages\Antlr.3.4.1.9004\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\..\WFP\WFP\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json.Bson, Version=1.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Newtonsoft.Json.Bson.1.0.2\lib\net45\Newtonsoft.Json.Bson.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="QRCoder, Version=1.5.1.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\QRCoder.1.5.1\lib\net40\QRCoder.dll</HintPath>
+    </Reference>
+    <Reference Include="Select.HtmlToPdf">
+      <HintPath>bin\Debug\Select.HtmlToPdf.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting, Version=6.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Microsoft.AspNet.WebApi.Client.6.0.0\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Http, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Microsoft.AspNet.WebApi.Core.5.3.0\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Optimization, Version=1.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\..\WFP\WFP\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="WebGrease, Version=1.5.2.14234, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\..\WFP\WFP\packages\WebGrease.1.5.2\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Import Include="Microsoft.VisualBasic" />
+    <Import Include="System" />
+    <Import Include="System.Collections" />
+    <Import Include="System.Collections.Generic" />
+    <Import Include="System.Data" />
+    <Import Include="System.Diagnostics" />
+    <Import Include="System.Linq" />
+    <Import Include="System.Xml.Linq" />
+    <Import Include="System.Threading.Tasks" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="account.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="AjaxView.designer.vb">
+      <DependentUpon>AjaxView.vb</DependentUpon>
+    </Compile>
+    <Compile Include="AjaxView.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Action.aspx.designer.vb">
+      <DependentUpon>Action.aspx.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Action.aspx.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="CoreApiController.vb" />
+    <Compile Include="ApiController.vb" />
+    <Compile Include="app.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="bid_payments.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Builder.vb" />
+    <Compile Include="BuilderHelper.vb" />
+    <Compile Include="BuilderModel.Context.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>BuilderModel.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="BuilderModel.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>BuilderModel.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="BuilderModel.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ChartData.vb" />
+    <Compile Include="Controls.vb" />
+    <Compile Include="control_types.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="DatabaseHelp.vb" />
+    <Compile Include="data_types.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DonutChart.vb" />
+    <Compile Include="email_templates.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="entity.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="entity_groups.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="file.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="FormSetPage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="form_data_types.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="module_subscriptions.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="return_forms.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="return_formsets.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="return_items.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="system_menus.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="system_reports.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tender.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="TenderPage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="FormDesignerPage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="CreateProfilePage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="SelectProfilePage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="RecoverPassword.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="form.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="form_status.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="form_submissions.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="form_submission_data.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="form_submission_versions.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Global.asax.vb" />
+    <Compile Include="Helpder.vb" />
+    <Compile Include="ForgotPassword.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Register.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Logout.aspx.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Login.aspx.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="module.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ModuleBuilder.aspx.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="module_items.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="module_pages.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="module_page_items.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="module_types.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\AssemblyInfo.vb" />
+    <Compile Include="My Project\Application.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Application.myapp</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Resources.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Settings.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="page_types.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PostAjax.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Site.Master.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="FormPage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="FirmProfilePage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="FormViewPage.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="SubReference.vb" />
+    <Compile Include="system_application_settings.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="system_components.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="system_setting.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="transaction.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="transaction_types.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="UIBuilderHelper.vb" />
+    <Compile Include="UIHelper.vb" />
+    <Compile Include="user.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="user_profiles.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="USSD.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ussd_application.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ussd_menu.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ussd_sessions.vb">
+      <DependentUpon>BuilderModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Utils.vb" />
+    <Compile Include="Submission.aspx.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Viewer.aspx.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="My Project\Resources.resx">
+      <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.vb</LastGenOutput>
+      <CustomToolNamespace>My.Resources</CustomToolNamespace>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <EntityDeploy Include="BuilderModel.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>BuilderModel.Designer.vb</LastGenOutput>
+    </EntityDeploy>
+    <None Include="BuilderModel.edmx.diagram">
+      <DependentUpon>BuilderModel.edmx</DependentUpon>
+    </None>
+    <None Include="My Project\Application.myapp">
+      <Generator>MyApplicationCodeGenerator</Generator>
+      <LastGenOutput>Application.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="My Project\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <CustomToolNamespace>My</CustomToolNamespace>
+      <LastGenOutput>Settings.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Application.vb" />
+    <Content Include="BuilderModel.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>BuilderModel.Context.vb</LastGenOutput>
+      <DependentUpon>BuilderModel.edmx</DependentUpon>
+    </Content>
+    <Content Include="BuilderModel.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>BuilderModel.edmx</DependentUpon>
+      <LastGenOutput>BuilderModel.vb</LastGenOutput>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+</Project>

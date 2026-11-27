@@ -1,0 +1,12 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model ModuleViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = null;
+    
+}
+@Html.Raw(BuilderHelper.ShowTablehtml(Model.Page, Model.Module.id.ToString(), Model.ReturnUrl, Model.DataTable, Model.DataTable, Model.Session, Model.Form, Model.Hiddens, true, true, null, false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic" ))

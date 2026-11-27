@@ -1,0 +1,186 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model FormViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+    var data = UIHelper.GetModuleData(Model.Id, Model.Session);
+    ViewData["Title"] = Model.FormItem.name;
+    ViewData["SubTitle"] = Model.Module.name;
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+}
+
+<!-- Wizard with validation -->
+<div class="row">
+    <div class="col-md-12">
+
+
+        <div class="card col-md-8" style="margin: auto;">
+            <div class="card-header">
+                <h6 class="mb-0">@Model.FormItem.name</h6>
+            </div>
+
+            <form class="" id="create-form-@Model.FormItem.id.ToString()"  method="post" action="/api/ActionApi/" onsubmit="event.preventDefault(); return postApiActionMsg(this, '@Model.FormItem.name e-form', 'Yes, Create!','Cancel','Cancelled!', false);">
+                <div class="card">
+                    <div class="card-header bg-light d-flex justify-content-between">
+                        <span class="fw-semibold">Owner:  <a href="#">@Model.Entity.entity_name</a></span>
+                        @{
+                            if (Model.FormDataRow != null)
+                            {
+                                if (Model.FormDataRow["due_date"] != null)
+                                {
+                                    try
+                                    {
+                                        <span class="text-success fw-semibold"> @Html.Raw(DateTime.Parse(Model.FormDataRow["due_date"].ToString()).ToString("dd MMMM yyyy") + " at " + DateTime.Parse(Model.FormDataRow["due_date"].ToString()).ToString("HH:mm"))</span>
+
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        <span class="text-success fw-semibold">No due date</span>
+                                    }
+
+                                }
+                                else
+                                {
+
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-success fw-semibold">No due date</span>
+                            }
+                        }
+                    </div>
+
+                    <div class="card-body">
+                        <h6 class="card-title">Description:</h6>
+                        @{
+                            if (Model.FormItem.description != String.Empty)
+                            {
+                                <p class="card-text">@Html.Raw(Model.FormItem.description)</p>
+                            }
+                            else
+                            {
+                                <p class="card-text">(No description available)</p>
+                            }
+                        }
+                        <h6 class="card-title">Instructions:</h6>
+                        @{
+                            if (Model.FormItem.instructions != String.Empty)
+                            {
+                                <p class="card-text">@Html.Raw(Model.FormItem.instructions)</p>
+                            }
+                            else
+                            {
+                                <p class="card-text">(No instructions available)</p>
+                            }
+                        }
+                        <p class="mb-3">The following are the sections of this form.</p>
+
+                        <div class="accordion" id="accordion_collapsed">
+                            @{
+                                if (Model.FormDesignPack != null)
+                                {
+                                    if (Model.FormDesignPack.Forms != null)
+                                    {
+                                        if (Model.FormDesignPack.Forms.Count > 0)
+                                        {
+                                            foreach (var form in Model.FormDesignPack.Forms)
+                                            {
+                                                <p></p>
+                                                <div class="accordion-item">
+                                                    <h2 class="accordion-header">
+                                                        <button class="accordion-button fw-semibold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#always_open-@form.Form.id.ToString()" aria-expanded="false">
+                                                            @form.Form.name
+                                                        </button>
+                                                    </h2>
+                                                    <div id="always_open-@form.Form.id.ToString()" class="accordion-collapse collapse" style="">
+                                                        <div class="accordion-body">
+                                                            <p>
+                                                                @Html.Raw(form.Form.description)
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer bg-light d-flex justify-content-between">
+                        Date issued:
+                        @{
+                            if (Model.FormDataRow != null)
+                            {
+                                if (Model.FormDataRow["date_issued"] != null)
+                                {
+
+                                    try
+                                    {
+                                        @Html.Raw(DateTime.Parse(Model.FormDataRow["date_issued"].ToString()).ToString("dd MMMM yyyy"))
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        <span>Unknown</span>
+                                    }
+
+                                }
+                                else
+                                {
+                                    <span>Unknown</span>
+                                }
+                            }
+                            else
+                            {
+                                <span>Unknown</span>
+                            }
+                        }
+                        <input type="hidden" name="dataID" value="@Model.FormItem.id.ToString()" />
+                        <input type="hidden" name="actionName" value="CreateForm" />
+                        @{
+                            if (Model.Entity != null)
+                            {
+                                <input type="hidden" name="entity" value="@Model.Entity.id.ToString()" />
+                            }
+                            else
+                            {
+
+                                <input type="hidden" name="entity" value="" />
+                            }
+
+                        }
+
+                        <input type="hidden" name="prefix" value="" />
+                        <p style="text-align: right;">
+                            <button type="submit" class="btn btn-secondary ">
+                                Create Submission
+                            </button>
+                        </p>
+                    </div>
+                </div>
+            </form>
+            
+        </div>
+
+    </div>
+</div>
+
+<form >
+
+    
+    <input id="create-form-@Model.FormItem.id.ToString()-btn" type="submit" style="visibility: hidden;" />
+</form>
+<!-- /wizard with validation -->
+@section SideBarRight {
+
+}
+

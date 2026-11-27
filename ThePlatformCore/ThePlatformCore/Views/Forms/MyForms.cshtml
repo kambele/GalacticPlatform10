@@ -1,0 +1,78 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model FormViewModel;
+@{
+    ViewData["Title"] = "My";
+    ViewData["SubTitle"] = "Forms";
+    Layout = "_LayoutPlatformLimitless";
+    ViewData["ReturnUrl"] = Model.ReturnUrl;
+}
+
+<div class="row">
+    <div class="card">
+    <div class="card-body">
+            @{
+                if (Model != null)
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+
+                                    <th></th>
+                                    <th>Form Name</th>
+                                    <th>Current Sequence</th>
+                                    <th>Status</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var s in Model.Forms)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                <button onclick="location.href ='/Forms/FormDesign/@s.FormSet.id.ToString()';" class="btn btn-secondary btn-sm"><i class=""></i> Design</button>
+                                            </td>
+                                            <td>@s.FormSet.name</td>
+                                            <td>
+                                                @{
+                                                    if (s.FormSet.current_seq_number != null)
+                                                    {
+                                                        @s.FormSet.current_seq_number.Value.ToString()
+                                                    }
+                                                }
+                                            
+                                            </td>                                            
+                                            <td>
+                                                <span class="">@s.FormSet.status</span>
+                                            </td>
+
+                                        </tr>
+
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                }
+
+            }
+    </div>
+    </div>
+
+
+</div>
+
+<script>
+    function showModal(id) {
+        $('#' + id).modal('show');
+    }
+</script>
+
+@section SideBarRight {
+}

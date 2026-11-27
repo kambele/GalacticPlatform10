@@ -1,0 +1,1004 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+  <EntityContainerMapping StorageEntityContainer="BSABModelStoreContainer" CdmEntityContainer="BSABEntities">
+    <EntitySetMapping Name="control_types">
+      <EntityTypeMapping TypeName="BSABModel.control_types">
+        <MappingFragment StoreEntitySet="control_types">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="template" ColumnName="template" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="data_types">
+      <EntityTypeMapping TypeName="BSABModel.data_types">
+        <MappingFragment StoreEntitySet="data_types">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="code" ColumnName="code" />
+          <ScalarProperty Name="vb_code" ColumnName="vb_code" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="email_templates">
+      <EntityTypeMapping TypeName="BSABModel.email_templates">
+        <MappingFragment StoreEntitySet="email_templates">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="module" ColumnName="module" />
+          <ScalarProperty Name="action_trigger" ColumnName="action_trigger" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="email_to" ColumnName="email_to" />
+          <ScalarProperty Name="email_subject" ColumnName="email_subject" />
+          <ScalarProperty Name="email_recipient" ColumnName="email_recipient" />
+          <ScalarProperty Name="email_content" ColumnName="email_content" />
+          <ScalarProperty Name="send_sms" ColumnName="send_sms" />
+          <ScalarProperty Name="sms_recipient" ColumnName="sms_recipient" />
+          <ScalarProperty Name="sms_content" ColumnName="sms_content" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="files">
+      <EntityTypeMapping TypeName="BSABModel.file">
+        <MappingFragment StoreEntitySet="files">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="module" ColumnName="module" />
+          <ScalarProperty Name="data" ColumnName="data" />
+          <ScalarProperty Name="filename" ColumnName="filename" />
+          <ScalarProperty Name="content_type" ColumnName="content_type" />
+          <ScalarProperty Name="content_length" ColumnName="content_length" />
+          <ScalarProperty Name="content" ColumnName="content" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="module_items">
+      <EntityTypeMapping TypeName="BSABModel.module_items">
+        <MappingFragment StoreEntitySet="module_items">
+          <ScalarProperty Name="calculated_value_expression" ColumnName="calculated_value_expression" />
+          <ScalarProperty Name="initial_value_expression" ColumnName="initial_value_expression" />
+          <ScalarProperty Name="calculated_value_where_item" ColumnName="calculated_value_where_item" />
+          <ScalarProperty Name="calculated_value_item" ColumnName="calculated_value_item" />
+          <ScalarProperty Name="calculated_value_module" ColumnName="calculated_value_module" />
+          <ScalarProperty Name="initial_value_where_item" ColumnName="initial_value_where_item" />
+          <ScalarProperty Name="initial_value_item" ColumnName="initial_value_item" />
+          <ScalarProperty Name="initial_value_module" ColumnName="initial_value_module" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="is_required" ColumnName="is_required" />
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="module_id" ColumnName="module_id" />
+          <ScalarProperty Name="control_type_id" ColumnName="control_type_id" />
+          <ScalarProperty Name="data_type_id" ColumnName="data_type_id" />
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="placeholder" ColumnName="placeholder" />
+          <ScalarProperty Name="help" ColumnName="help" />
+          <ScalarProperty Name="slug" ColumnName="slug" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="style" ColumnName="style" />
+          <ScalarProperty Name="default_value" ColumnName="default_value" />
+          <ScalarProperty Name="validation" ColumnName="validation" />
+          <ScalarProperty Name="readonly" ColumnName="readonly" />
+          <ScalarProperty Name="disabled" ColumnName="disabled" />
+          <ScalarProperty Name="dataenum" ColumnName="dataenum" />
+          <ScalarProperty Name="datatable" ColumnName="datatable" />
+          <ScalarProperty Name="database_column" ColumnName="database_column" />
+          <ScalarProperty Name="foreign_module_id" ColumnName="foreign_module_id" />
+          <ScalarProperty Name="length" ColumnName="length" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="where_query" ColumnName="where_query" />
+          <ScalarProperty Name="parsable" ColumnName="parsable" />
+          <ScalarProperty Name="data_source" ColumnName="data_source" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="module_page_items">
+      <EntityTypeMapping TypeName="BSABModel.module_page_items">
+        <MappingFragment StoreEntitySet="module_page_items">
+          <ScalarProperty Name="custom_control_item" ColumnName="custom_control_item" />
+          <ScalarProperty Name="is_custom_control" ColumnName="is_custom_control" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="is_required" ColumnName="is_required" />
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="module_page_id" ColumnName="module_page_id" />
+          <ScalarProperty Name="module_item_id" ColumnName="module_item_id" />
+          <ScalarProperty Name="control_type_id" ColumnName="control_type_id" />
+          <ScalarProperty Name="row" ColumnName="row" />
+          <ScalarProperty Name="col" ColumnName="col" />
+          <ScalarProperty Name="rowspan" ColumnName="rowspan" />
+          <ScalarProperty Name="colspan" ColumnName="colspan" />
+          <ScalarProperty Name="placeholder" ColumnName="placeholder" />
+          <ScalarProperty Name="help" ColumnName="help" />
+          <ScalarProperty Name="slug" ColumnName="slug" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="style" ColumnName="style" />
+          <ScalarProperty Name="default_value" ColumnName="default_value" />
+          <ScalarProperty Name="validation" ColumnName="validation" />
+          <ScalarProperty Name="width" ColumnName="width" />
+          <ScalarProperty Name="height" ColumnName="height" />
+          <ScalarProperty Name="readonly" ColumnName="readonly" />
+          <ScalarProperty Name="disabled" ColumnName="disabled" />
+          <ScalarProperty Name="is_show" ColumnName="is_show" />
+          <ScalarProperty Name="show_options" ColumnName="show_options" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="where_query" ColumnName="where_query" />
+          <ScalarProperty Name="type" ColumnName="type" />
+          <ScalarProperty Name="module_page" ColumnName="module_page" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="module_pages">
+      <EntityTypeMapping TypeName="BSABModel.module_pages">
+        <MappingFragment StoreEntitySet="module_pages">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="module_id" ColumnName="module_id" />
+          <ScalarProperty Name="page_type_id" ColumnName="page_type_id" />
+          <ScalarProperty Name="parent_page_id" ColumnName="parent_page_id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="type" ColumnName="type" />
+          <ScalarProperty Name="layout" ColumnName="layout" />
+          <ScalarProperty Name="permissions" ColumnName="permissions" />
+          <ScalarProperty Name="add_page" ColumnName="add_page" />
+          <ScalarProperty Name="edit_page" ColumnName="edit_page" />
+          <ScalarProperty Name="show_page" ColumnName="show_page" />
+          <ScalarProperty Name="where_query" ColumnName="where_query" />
+          <ScalarProperty Name="insert_trigger" ColumnName="insert_trigger" />
+          <ScalarProperty Name="update_trigger" ColumnName="update_trigger" />
+          <ScalarProperty Name="delete_trigger" ColumnName="delete_trigger" />
+          <ScalarProperty Name="label" ColumnName="label" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="style" ColumnName="style" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="hide_until_search" ColumnName="hide_until_search" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="module_types">
+      <EntityTypeMapping TypeName="BSABModel.module_types">
+        <MappingFragment StoreEntitySet="module_types">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="module_type_name" ColumnName="module_type_name" />
+          <ScalarProperty Name="description" ColumnName="description" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="modules">
+      <EntityTypeMapping TypeName="BSABModel.module">
+        <MappingFragment StoreEntitySet="modules">
+          <ScalarProperty Name="unique_type" ColumnName="unique_type" />
+          <ScalarProperty Name="system_component" ColumnName="system_component" />
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="parent_module_id" ColumnName="parent_module_id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="module_type_id" ColumnName="module_type_id" />
+          <ScalarProperty Name="page_title" ColumnName="page_title" />
+          <ScalarProperty Name="page_subtitle" ColumnName="page_subtitle" />
+          <ScalarProperty Name="slug" ColumnName="slug" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="is_active" ColumnName="is_active" />
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="database_table" ColumnName="database_table" />
+          <ScalarProperty Name="alias" ColumnName="alias" />
+          <ScalarProperty Name="is_show" ColumnName="is_show" />
+          <ScalarProperty Name="permissions" ColumnName="permissions" />
+          <ScalarProperty Name="version" ColumnName="version" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="insert_email" ColumnName="insert_email" />
+          <ScalarProperty Name="update_email" ColumnName="update_email" />
+          <ScalarProperty Name="delete_email" ColumnName="delete_email" />
+          <ScalarProperty Name="url" ColumnName="url" />
+          <ScalarProperty Name="data_source" ColumnName="data_source" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="page_types">
+      <EntityTypeMapping TypeName="BSABModel.page_types">
+        <MappingFragment StoreEntitySet="page_types">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="is_required" ColumnName="is_required" />
+          <ScalarProperty Name="type" ColumnName="type" />
+          <ScalarProperty Name="layout" ColumnName="layout" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="system_application_settings">
+      <EntityTypeMapping TypeName="BSABModel.system_application_settings">
+        <MappingFragment StoreEntitySet="system_application_settings">
+          <ScalarProperty Name="id" ColumnName="id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="app_value" ColumnName="app_value" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="control_type" ColumnName="control_type" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="system_setting">
+      <EntityTypeMapping TypeName="BSABModel.system_setting">
+        <MappingFragment StoreEntitySet="system_setting">
+          <ScalarProperty Name="online_system_url" ColumnName="online_system_url" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="system_mode" ColumnName="system_mode" />
+          <ScalarProperty Name="base_color" ColumnName="base_color" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="copy_right_text_1" ColumnName="copy_right_text_1" />
+          <ScalarProperty Name="logo" ColumnName="logo" />
+          <ScalarProperty Name="base_url" ColumnName="base_url" />
+          <ScalarProperty Name="application_description" ColumnName="application_description" />
+          <ScalarProperty Name="application_name" ColumnName="application_name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <FunctionImportMapping FunctionImportName="DeleteModule" FunctionName="BSABModel.Store.DeleteModule" />
+    <EntitySetMapping Name="ussd_application">
+      <EntityTypeMapping TypeName="BSABModel.ussd_application">
+        <MappingFragment StoreEntitySet="ussd_application">
+          <ScalarProperty Name="registered_condition" ColumnName="registered_condition" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="dial_code" ColumnName="dial_code" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="application_name" ColumnName="application_name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ussd_sessions">
+      <EntityTypeMapping TypeName="BSABModel.ussd_sessions">
+        <MappingFragment StoreEntitySet="ussd_sessions">
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="success" ColumnName="success" />
+          <ScalarProperty Name="session_input" ColumnName="session_input" />
+          <ScalarProperty Name="request_msg" ColumnName="request_msg" />
+          <ScalarProperty Name="request_type" ColumnName="request_type" />
+          <ScalarProperty Name="menu" ColumnName="menu" />
+          <ScalarProperty Name="msisdn" ColumnName="msisdn" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ussd_menu">
+      <EntityTypeMapping TypeName="BSABModel.ussd_menu">
+        <MappingFragment StoreEntitySet="ussd_menu">
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="exit_menu" ColumnName="exit_menu" />
+          <ScalarProperty Name="home_menu" ColumnName="home_menu" />
+          <ScalarProperty Name="input_name" ColumnName="input_name" />
+          <ScalarProperty Name="request_definition" ColumnName="request_definition" />
+          <ScalarProperty Name="api_post" ColumnName="api_post" />
+          <ScalarProperty Name="api_get" ColumnName="api_get" />
+          <ScalarProperty Name="update_query" ColumnName="update_query" />
+          <ScalarProperty Name="data_query" ColumnName="data_query" />
+          <ScalarProperty Name="display_failure" ColumnName="display_failure" />
+          <ScalarProperty Name="display_success" ColumnName="display_success" />
+          <ScalarProperty Name="display_condition" ColumnName="display_condition" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="request_cost" ColumnName="request_cost" />
+          <ScalarProperty Name="request_code" ColumnName="request_code" />
+          <ScalarProperty Name="registered" ColumnName="registered" />
+          <ScalarProperty Name="menu_name" ColumnName="menu_name" />
+          <ScalarProperty Name="ussd_type" ColumnName="ussd_type" />
+          <ScalarProperty Name="parent_menu" ColumnName="parent_menu" />
+          <ScalarProperty Name="ussd_application" ColumnName="ussd_application" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="users">
+      <EntityTypeMapping TypeName="BSABModel.user">
+        <MappingFragment StoreEntitySet="users">
+          <ScalarProperty Name="is_admin" ColumnName="is_admin" />
+          <ScalarProperty Name="position" ColumnName="position" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="photo" ColumnName="photo" />
+          <ScalarProperty Name="login_attempts" ColumnName="login_attempts" />
+          <ScalarProperty Name="last_login" ColumnName="last_login" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="roles" ColumnName="roles" />
+          <ScalarProperty Name="token" ColumnName="token" />
+          <ScalarProperty Name="password_hash" ColumnName="password_hash" />
+          <ScalarProperty Name="mobile_number" ColumnName="mobile_number" />
+          <ScalarProperty Name="email_address" ColumnName="email_address" />
+          <ScalarProperty Name="last_name" ColumnName="last_name" />
+          <ScalarProperty Name="first_name" ColumnName="first_name" />
+          <ScalarProperty Name="username" ColumnName="username" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="system_components">
+      <EntityTypeMapping TypeName="BSABModel.system_components">
+        <MappingFragment StoreEntitySet="system_components">
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="roles" ColumnName="roles" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="picture" ColumnName="picture" />
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="code" ColumnName="code" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="entities">
+      <EntityTypeMapping TypeName="BSABModel.entity">
+        <MappingFragment StoreEntitySet="entities">
+          <ScalarProperty Name="id_number" ColumnName="id_number" />
+          <ScalarProperty Name="financial_year_end" ColumnName="financial_year_end" />
+          <ScalarProperty Name="logo" ColumnName="logo" />
+          <ScalarProperty Name="cover_photo" ColumnName="cover_photo" />
+          <ScalarProperty Name="company_type" ColumnName="company_type" />
+          <ScalarProperty Name="place_of_busines" ColumnName="place_of_busines" />
+          <ScalarProperty Name="sector" ColumnName="sector" />
+          <ScalarProperty Name="city_town" ColumnName="city_town" />
+          <ScalarProperty Name="country" ColumnName="country" />
+          <ScalarProperty Name="physical_address" ColumnName="physical_address" />
+          <ScalarProperty Name="postal_address" ColumnName="postal_address" />
+          <ScalarProperty Name="website" ColumnName="website" />
+          <ScalarProperty Name="email_address" ColumnName="email_address" />
+          <ScalarProperty Name="mobile" ColumnName="mobile" />
+          <ScalarProperty Name="fax" ColumnName="fax" />
+          <ScalarProperty Name="telephone" ColumnName="telephone" />
+          <ScalarProperty Name="position" ColumnName="position" />
+          <ScalarProperty Name="last_name" ColumnName="last_name" />
+          <ScalarProperty Name="first_name" ColumnName="first_name" />
+          <ScalarProperty Name="vat_registration_number" ColumnName="vat_registration_number" />
+          <ScalarProperty Name="company_registration_number" ColumnName="company_registration_number" />
+          <ScalarProperty Name="registered_name" ColumnName="registered_name" />
+          <ScalarProperty Name="profile_type" ColumnName="profile_type" />
+          <ScalarProperty Name="entity_group" ColumnName="entity_group" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="entity_name" ColumnName="entity_name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="form_status">
+      <EntityTypeMapping TypeName="BSABModel.form_status">
+        <MappingFragment StoreEntitySet="form_status">
+          <ScalarProperty Name="style" ColumnName="style" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="form_status_name" ColumnName="form_status_name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="form_submission_versions">
+      <EntityTypeMapping TypeName="BSABModel.form_submission_versions">
+        <MappingFragment StoreEntitySet="form_submission_versions">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="last_state_changed_by" ColumnName="last_state_changed_by" />
+          <ScalarProperty Name="last_state_changed_on" ColumnName="last_state_changed_on" />
+          <ScalarProperty Name="submitted_by" ColumnName="submitted_by" />
+          <ScalarProperty Name="submitted_on" ColumnName="submitted_on" />
+          <ScalarProperty Name="creator" ColumnName="creator" />
+          <ScalarProperty Name="created_on" ColumnName="created_on" />
+          <ScalarProperty Name="version" ColumnName="version" />
+          <ScalarProperty Name="version_name" ColumnName="version_name" />
+          <ScalarProperty Name="form_submission" ColumnName="form_submission" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="entity_groups">
+      <EntityTypeMapping TypeName="BSABModel.entity_groups">
+        <MappingFragment StoreEntitySet="entity_groups">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="prefix" ColumnName="prefix" />
+          <ScalarProperty Name="entity_group_name" ColumnName="entity_group_name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="form_submissions">
+      <EntityTypeMapping TypeName="BSABModel.form_submissions">
+        <MappingFragment StoreEntitySet="form_submissions">
+          <ScalarProperty Name="system_defaults" ColumnName="system_defaults" />
+          <ScalarProperty Name="form" ColumnName="form" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="creator" ColumnName="creator" />
+          <ScalarProperty Name="due_date" ColumnName="due_date" />
+          <ScalarProperty Name="reporting_date" ColumnName="reporting_date" />
+          <ScalarProperty Name="created_on" ColumnName="created_on" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="reference" ColumnName="reference" />
+          <ScalarProperty Name="entity" ColumnName="entity" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="form_submission_data">
+      <EntityTypeMapping TypeName="BSABModel.form_submission_data">
+        <MappingFragment StoreEntitySet="form_submission_data">
+          <ScalarProperty Name="form" ColumnName="form" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="data" ColumnName="data" />
+          <ScalarProperty Name="form_module_page" ColumnName="form_module_page" />
+          <ScalarProperty Name="form_module" ColumnName="form_module" />
+          <ScalarProperty Name="submission_version" ColumnName="submission_version" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="user_profiles">
+      <EntityTypeMapping TypeName="BSABModel.user_profiles">
+        <MappingFragment StoreEntitySet="user_profiles">
+          <ScalarProperty Name="profile_completed" ColumnName="profile_completed" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="entity" ColumnName="entity" />
+          <ScalarProperty Name="user" ColumnName="user" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="bid_payments">
+      <EntityTypeMapping TypeName="BSABModel.bid_payments">
+        <MappingFragment StoreEntitySet="bid_payments">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="proof_of_payment" ColumnName="proof_of_payment" />
+          <ScalarProperty Name="payment_status" ColumnName="payment_status" />
+          <ScalarProperty Name="payment_amount" ColumnName="payment_amount" />
+          <ScalarProperty Name="payment_reference" ColumnName="payment_reference" />
+          <ScalarProperty Name="payment_type" ColumnName="payment_type" />
+          <ScalarProperty Name="bid_cost" ColumnName="bid_cost" />
+          <ScalarProperty Name="entity" ColumnName="entity" />
+          <ScalarProperty Name="tender" ColumnName="tender" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tenders">
+      <EntityTypeMapping TypeName="BSABModel.tender">
+        <MappingFragment StoreEntitySet="tenders">
+          <ScalarProperty Name="bid_payment_instructions" ColumnName="bid_payment_instructions" />
+          <ScalarProperty Name="have_tender_documents" ColumnName="have_tender_documents" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="technical_enquiry_email" ColumnName="technical_enquiry_email" />
+          <ScalarProperty Name="technical_enquiry_telephone" ColumnName="technical_enquiry_telephone" />
+          <ScalarProperty Name="technical_enquiry_person" ColumnName="technical_enquiry_person" />
+          <ScalarProperty Name="procurement_enquiry_email" ColumnName="procurement_enquiry_email" />
+          <ScalarProperty Name="procurement_enquiry_telephone" ColumnName="procurement_enquiry_telephone" />
+          <ScalarProperty Name="procuremt_enquiry_person" ColumnName="procuremt_enquiry_person" />
+          <ScalarProperty Name="number_of_days_to_deliver" ColumnName="number_of_days_to_deliver" />
+          <ScalarProperty Name="bid_opening_date" ColumnName="bid_opening_date" />
+          <ScalarProperty Name="require_bid_security" ColumnName="require_bid_security" />
+          <ScalarProperty Name="tender_language" ColumnName="tender_language" />
+          <ScalarProperty Name="tender_location" ColumnName="tender_location" />
+          <ScalarProperty Name="closing_time" ColumnName="closing_time" />
+          <ScalarProperty Name="closing_date" ColumnName="closing_date" />
+          <ScalarProperty Name="active_date" ColumnName="active_date" />
+          <ScalarProperty Name="conditions_to_bidders" ColumnName="conditions_to_bidders" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="summary" ColumnName="summary" />
+          <ScalarProperty Name="project_name" ColumnName="project_name" />
+          <ScalarProperty Name="tender_name" ColumnName="tender_name" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="bid_validity" ColumnName="bid_validity" />
+          <ScalarProperty Name="bid_cost" ColumnName="bid_cost" />
+          <ScalarProperty Name="procurement_currency" ColumnName="procurement_currency" />
+          <ScalarProperty Name="procurement_financial_year" ColumnName="procurement_financial_year" />
+          <ScalarProperty Name="procurement_method" ColumnName="procurement_method" />
+          <ScalarProperty Name="procurement_category" ColumnName="procurement_category" />
+          <ScalarProperty Name="tender_type" ColumnName="tender_type" />
+          <ScalarProperty Name="reference" ColumnName="reference" />
+          <ScalarProperty Name="entity" ColumnName="entity" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="apps">
+      <EntityTypeMapping TypeName="BSABModel.app">
+        <MappingFragment StoreEntitySet="apps">
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="definition" ColumnName="definition" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="logo" ColumnName="logo" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="app_code" ColumnName="app_code" />
+          <ScalarProperty Name="app_name" ColumnName="app_name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="transaction_types">
+      <EntityTypeMapping TypeName="BSABModel.transaction_types">
+        <MappingFragment StoreEntitySet="transaction_types">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="debit_credit" ColumnName="debit_credit" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="code" ColumnName="code" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="transactions">
+      <EntityTypeMapping TypeName="BSABModel.transaction">
+        <MappingFragment StoreEntitySet="transactions">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="transaction_status" ColumnName="transaction_status" />
+          <ScalarProperty Name="post_response" ColumnName="post_response" />
+          <ScalarProperty Name="post_request" ColumnName="post_request" />
+          <ScalarProperty Name="post_date" ColumnName="post_date" />
+          <ScalarProperty Name="post_status" ColumnName="post_status" />
+          <ScalarProperty Name="reward_points" ColumnName="reward_points" />
+          <ScalarProperty Name="commission" ColumnName="commission" />
+          <ScalarProperty Name="balance" ColumnName="balance" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="channel" ColumnName="channel" />
+          <ScalarProperty Name="trace_identifier" ColumnName="trace_identifier" />
+          <ScalarProperty Name="transaction_amount" ColumnName="transaction_amount" />
+          <ScalarProperty Name="transaction_reference" ColumnName="transaction_reference" />
+          <ScalarProperty Name="transaction_date" ColumnName="transaction_date" />
+          <ScalarProperty Name="transaction_type" ColumnName="transaction_type" />
+          <ScalarProperty Name="account" ColumnName="account" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="system_menus">
+      <EntityTypeMapping TypeName="BSABModel.system_menus">
+        <MappingFragment StoreEntitySet="system_menus">
+          <ScalarProperty Name="search_redirect_url" ColumnName="search_redirect_url" />
+          <ScalarProperty Name="route_action" ColumnName="route_action" />
+          <ScalarProperty Name="route_page" ColumnName="route_page" />
+          <ScalarProperty Name="route_module" ColumnName="route_module" />
+          <ScalarProperty Name="menu_type" ColumnName="menu_type" />
+          <ScalarProperty Name="permission" ColumnName="permission" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="menu_sub_label" ColumnName="menu_sub_label" />
+          <ScalarProperty Name="menu_label" ColumnName="menu_label" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="url" ColumnName="url" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="source_query" ColumnName="source_query" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="parent_menu" ColumnName="parent_menu" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="accounts">
+      <EntityTypeMapping TypeName="BSABModel.account">
+        <MappingFragment StoreEntitySet="accounts">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="account_type" ColumnName="account_type" />
+          <ScalarProperty Name="account_status" ColumnName="account_status" />
+          <ScalarProperty Name="points" ColumnName="points" />
+          <ScalarProperty Name="activation_date" ColumnName="activation_date" />
+          <ScalarProperty Name="commission" ColumnName="commission" />
+          <ScalarProperty Name="balance" ColumnName="balance" />
+          <ScalarProperty Name="account_description" ColumnName="account_description" />
+          <ScalarProperty Name="user" ColumnName="user" />
+          <ScalarProperty Name="account_number" ColumnName="account_number" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="module_subscriptions">
+      <EntityTypeMapping TypeName="BSABModel.module_subscriptions">
+        <MappingFragment StoreEntitySet="module_subscriptions">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="frequency" ColumnName="frequency" />
+          <ScalarProperty Name="amount" ColumnName="amount" />
+          <ScalarProperty Name="end_date" ColumnName="end_date" />
+          <ScalarProperty Name="start_date" ColumnName="start_date" />
+          <ScalarProperty Name="entity" ColumnName="entity" />
+          <ScalarProperty Name="module" ColumnName="module" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="system_reports">
+      <EntityTypeMapping TypeName="BSABModel.system_reports">
+        <MappingFragment StoreEntitySet="system_reports">
+          <ScalarProperty Name="report_styling" ColumnName="report_styling" />
+          <ScalarProperty Name="report_link" ColumnName="report_link" />
+          <ScalarProperty Name="show_details" ColumnName="show_details" />
+          <ScalarProperty Name="matrix_data_columns" ColumnName="matrix_data_columns" />
+          <ScalarProperty Name="matrix_group_columns" ColumnName="matrix_group_columns" />
+          <ScalarProperty Name="matrix_query" ColumnName="matrix_query" />
+          <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+          <ScalarProperty Name="hide_until_search" ColumnName="hide_until_search" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="filter_fields" ColumnName="filter_fields" />
+          <ScalarProperty Name="table_display_fields" ColumnName="table_display_fields" />
+          <ScalarProperty Name="roles" ColumnName="roles" />
+          <ScalarProperty Name="order_by_fields" ColumnName="order_by_fields" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="report_type" ColumnName="report_type" />
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="query" ColumnName="query" />
+          <ScalarProperty Name="report_description" ColumnName="report_description" />
+          <ScalarProperty Name="report_name" ColumnName="report_name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="return_forms">
+      <EntityTypeMapping TypeName="BSABModel.return_forms">
+        <MappingFragment StoreEntitySet="return_forms">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="allow_multiple_instance" ColumnName="allow_multiple_instance" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="reference_prefix" ColumnName="reference_prefix" />
+          <ScalarProperty Name="short_code" ColumnName="short_code" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="return_formsets">
+      <EntityTypeMapping TypeName="BSABModel.return_formsets">
+        <MappingFragment StoreEntitySet="return_formsets">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="dependency" ColumnName="dependency" />
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="short_code" ColumnName="short_code" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="return_form" ColumnName="return_form" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="return_items">
+      <EntityTypeMapping TypeName="BSABModel.return_items">
+        <MappingFragment StoreEntitySet="return_items">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="commet" ColumnName="commet" />
+          <ScalarProperty Name="validation" ColumnName="validation" />
+          <ScalarProperty Name="dependency_expression" ColumnName="dependency_expression" />
+          <ScalarProperty Name="calculated_value_expression" ColumnName="calculated_value_expression" />
+          <ScalarProperty Name="initial_value_expression" ColumnName="initial_value_expression" />
+          <ScalarProperty Name="is_read_only" ColumnName="is_read_only" />
+          <ScalarProperty Name="is_required" ColumnName="is_required" />
+          <ScalarProperty Name="data_type" ColumnName="data_type" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="entity_groups" ColumnName="entity_groups" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="long_name" ColumnName="long_name" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="sort_order" ColumnName="sort_order" />
+          <ScalarProperty Name="level" ColumnName="level" />
+          <ScalarProperty Name="series" ColumnName="series" />
+          <ScalarProperty Name="return_formset" ColumnName="return_formset" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="forms">
+      <EntityTypeMapping TypeName="BSABModel.form">
+        <MappingFragment StoreEntitySet="forms">
+          <ScalarProperty Name="return_form" ColumnName="return_form" />
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="entity_id" ColumnName="entity_id" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="initial_data_expression" ColumnName="initial_data_expression" />
+          <ScalarProperty Name="status" ColumnName="status" />
+          <ScalarProperty Name="current_seq_number" ColumnName="current_seq_number" />
+          <ScalarProperty Name="validation" ColumnName="validation" />
+          <ScalarProperty Name="condition" ColumnName="condition" />
+          <ScalarProperty Name="module_page" ColumnName="module_page" />
+          <ScalarProperty Name="form_modules" ColumnName="form_modules" />
+          <ScalarProperty Name="forms" ColumnName="forms" />
+          <ScalarProperty Name="form_roles" ColumnName="form_roles" />
+          <ScalarProperty Name="is_internal" ColumnName="is_internal" />
+          <ScalarProperty Name="is_portal" ColumnName="is_portal" />
+          <ScalarProperty Name="multiple_instance" ColumnName="multiple_instance" />
+          <ScalarProperty Name="is_repeatable" ColumnName="is_repeatable" />
+          <ScalarProperty Name="icon" ColumnName="icon" />
+          <ScalarProperty Name="type" ColumnName="type" />
+          <ScalarProperty Name="instructions" ColumnName="instructions" />
+          <ScalarProperty Name="summary" ColumnName="summary" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="form_prefix" ColumnName="form_prefix" />
+          <ScalarProperty Name="form_label" ColumnName="form_label" />
+          <ScalarProperty Name="module" ColumnName="module" />
+          <ScalarProperty Name="entity" ColumnName="entity" />
+          <ScalarProperty Name="form1" ColumnName="form" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="form_data_types">
+      <EntityTypeMapping TypeName="BSABModel.form_data_types">
+        <MappingFragment StoreEntitySet="form_data_types">
+          <ScalarProperty Name="deleted_by" ColumnName="deleted_by" />
+          <ScalarProperty Name="date_deleted" ColumnName="date_deleted" />
+          <ScalarProperty Name="updated_by" ColumnName="updated_by" />
+          <ScalarProperty Name="date_updated" ColumnName="date_updated" />
+          <ScalarProperty Name="created_by" ColumnName="created_by" />
+          <ScalarProperty Name="date_created" ColumnName="date_created" />
+          <ScalarProperty Name="is_sync" ColumnName="is_sync" />
+          <ScalarProperty Name="is_deleted" ColumnName="is_deleted" />
+          <ScalarProperty Name="child_data" ColumnName="child_data" />
+          <ScalarProperty Name="child_module" ColumnName="child_module" />
+          <ScalarProperty Name="note" ColumnName="note" />
+          <ScalarProperty Name="dependency_expression" ColumnName="dependency_expression" />
+          <ScalarProperty Name="calculated_value_expression" ColumnName="calculated_value_expression" />
+          <ScalarProperty Name="initial_value_expression" ColumnName="initial_value_expression" />
+          <ScalarProperty Name="is_required" ColumnName="is_required" />
+          <ScalarProperty Name="is_read_only" ColumnName="is_read_only" />
+          <ScalarProperty Name="options" ColumnName="options" />
+          <ScalarProperty Name="control_type" ColumnName="control_type" />
+          <ScalarProperty Name="description" ColumnName="description" />
+          <ScalarProperty Name="name" ColumnName="name" />
+          <ScalarProperty Name="id" ColumnName="id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+  </EntityContainerMapping>
+</Mapping>

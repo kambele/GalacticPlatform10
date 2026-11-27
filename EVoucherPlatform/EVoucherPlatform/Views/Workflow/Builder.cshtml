@@ -1,0 +1,321 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model WorkflowViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+
+    var data = Model.DataRow;
+    ViewData["Title"] = "Workflow ";
+    if (data != null)
+    {
+        ViewData["SubTitle"] = "Builder";
+    }
+
+}
+@{
+    string html = "";
+    if (Model.Id != null)
+    {
+        <div id="detail-container">
+
+            <div class="page-header page-header-light shadow">
+                <div class="page-header-content d-lg-flex card-footer d-flex justify-content-between">
+                    <div class="d-flex">
+                        <h4 class="page-title mb-0">
+                            @data["name"].ToString()
+                        </h4>
+
+                        <a href="#page_header" class="btn btn-light align-self-center collapsed d-lg-none border-transparent rounded-pill p-0 ms-auto" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator ph-sm m-1"></i>
+                        </a>
+                    </div>
+
+
+                </div>
+
+                <div class="page-header-content d-lg-flex border-top">
+                    <div class="d-flex">
+                        <div class="breadcrumb py-2">
+                            <a href="/Workflow/Builder" class="breadcrumb-item"><i class="ph-house"></i></a>
+                            <a href="#" class="">Module: </a>
+                            @{
+                                if (Model.WorkflowModule != null)
+                                {
+                                    <span class="breadcrumb-item active"><i class="@Model.WorkflowModule.icon"></i> @Model.WorkflowModule.name</span>
+                                }
+                            }
+                            <a href="#" class="">Trigger: </a>
+                            @{
+                                if (Model.WorkflowModule != null)
+                                {
+                                    <span class="breadcrumb-item active">
+                                        <i class="icon-magic-wand2 "></i> @data["trigger"]
+                                    </span>
+                                }
+                            }
+
+                        </div>
+
+                        <a href="#breadcrumb_elements" class="btn btn-light align-self-center collapsed d-lg-none border-transparent rounded-pill p-0 ms-auto" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator ph-sm m-1"></i>
+                        </a>
+                    </div>
+
+                    <div class="collapse d-lg-block ms-lg-auto" id="breadcrumb_elements">
+                        <div class="d-lg-flex mb-2 mb-lg-0">
+
+                            @Html.Raw(ViewBag.AddTaskDef)
+                            <div class="dropdown ms-lg-3">
+                                <a href="#" class="d-flex align-items-center text-body dropdown-toggle py-2" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="ph-gear me-2"></i>
+                                    <span class="flex-1">Settings</span>
+                                </a>
+
+                                <div class="dropdown-menu dropdown-menu-end w-100 w-lg-auto" style="">
+                                    <a href="#" class="dropdown-item">
+                                        <i class="ph-shield-warning me-2"></i>
+                                        Account security
+                                    </a>
+                                    <a href="#" class="dropdown-item">
+                                        <i class="ph-chart-bar me-2"></i>
+                                        Analytics
+                                    </a>
+                                    <a href="#" class="dropdown-item">
+                                        <i class="ph-lock-key me-2"></i>
+                                        Privacy
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <a href="#" class="dropdown-item">
+                                        <i class="ph-gear me-2"></i>
+                                        All settings
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row page-header-content d-lg-flex" >
+                    <div class="col-md-6">
+                        <div class="card card border-left-3 border-left-primary-400 rounded-left-0">
+                            
+                            @Html.Raw(ViewBag.EditProcessDef)
+                            <div class="card-footer d-flex justify-content-between">
+                                <span class="text-muted">Last updated yesterday</span>
+                                <span class="hstack gap-1">
+                                    <i class="ph-star fs-base text-warning"></i>
+                                    <i class="ph-star fs-base text-warning"></i>
+                                    <i class="ph-star fs-base text-warning"></i>
+                                    <i class="ph-star fs-base text-warning"></i>
+                                    <i class="ph-star fs-base text-warning"></i>
+                                    <span class="text-muted ms-1">(79)</span>
+                                </span>
+                            </div>
+                    </div>
+                        
+
+
+                    </div>
+                    <div class="col-md-6">
+
+                        <div class="card-group-vertical">
+                            @{
+                                module taskDef = Model.Db.modules.Single(f => f.slug == "task_definitions");
+                                module roleM = Model.Db.modules.Single(f => f.slug == "roles");
+                                taskDef.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                roleM.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                                DataTable tasks = DatabaseHelp.GetQueryDatatable("SELECT * FROM task_definitions WHERE process_definition = '" + Model.DataRow["id"].ToString() + "' AND is_deleted = 0 ORDER BY sort_order", taskDef.data_source, Model.Session);
+
+
+                                foreach (DataRow r in tasks.Rows)
+                                {
+                                    string role = "";
+                                    if (r["role"] != null)
+                                    {
+                                        DataTable roles = DatabaseHelp.GetModuleData(roleM, r["role"].ToString());
+                                        foreach (DataRow rr in roles.Rows)
+                                        {
+                                            role = rr["name"].ToString();
+                                        }
+                                    }
+
+                                    List<FormValue> hiddens = new List<FormValue>();
+                                    hiddens.Add(new FormValue("process_definition", r["process_definition"].ToString()));
+                                    string editTaskDef = BuilderHelper.Form2html(taskDef.module_pages.First(f => f.page_type_id == 2), "EditTaskDef-" + r["id"].ToString(), Model.ReturnUrl, null, Model.Session, r, hiddens, null, false, null, null, false, false, "/PostAjax/", "EditTaskDef-" + r["id"].ToString(), true, false);
+                                    <div class="card border shadow-none">
+                                        <div class="card-header bg-primary text-white border-bottom-0">
+                                            <h6 class="mb-0">
+                                                <a data-bs-toggle="collapse" class="d-flex align-items-center text-white" href="#collapsible-card-indicator-right-@r["id"].ToString()">
+                                                    @Html.Raw(r["name"].ToString())
+                                                    <i class="ph-caret-down collapsible-indicator ms-auto"></i>
+                                                </a>
+                                            </h6>
+                                            <p>
+                                                <span class="text-muted">Perfomed by</span> @role
+                                            </p>
+                                        </div>
+
+                                        <div id="collapsible-card-indicator-right-@r["id"].ToString()" class="collapse ">
+                                            <div class="card-body">
+                                                @Html.Raw(editTaskDef)
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+
+                            }
+
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+
+
+        </div>
+    }
+    else
+    {
+        <p style="text-align: right;">
+            @Html.Raw(ViewBag.AddProcessDefinition)
+        </p>
+
+        <table class="table table-striped table-hover table-framed datatable-button-html5-basic">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Name</th>
+                    <th>Module</th>
+                    <th>Icon</th>
+                    <th>Trigger</th>
+                    <th>Active</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    foreach (DataRow row in Model.DataTable.Rows)
+                    {
+
+                        Guid pdid = Guid.Parse(row["id"].ToString());
+                        Guid mid = Guid.Parse(row["module"].ToString());
+                        module m = Model.Db.modules.Single(f => f.id == mid);
+
+                        var mp = Model.Db.modules.Single(f => f.database_table == "process_definitions").module_pages.First(f => f.page_type_id == 2);
+                        mp.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
+                        var dataItem = DatabaseHelp.GetModuleDataRow(mp.module, pdid.ToString());
+
+                        // var hiddens = new List<FormValue>();
+                        // hiddens.Add(new FormValue("id", mp.module_id));
+                        // hiddens.Add(new FormValue("unique_type", row["unique_type"].ToString()));
+                        // hiddens.Add(new FormValue("database_table", row["database_table"].ToString()));
+
+
+                        <tr>
+                            <td>
+                                @Html.Raw(BuilderHelper.ModalFormAjaxHtml(mp, mp.name, "EditItem-" + mid.ToString(), null, Model.Session,"EditItem-" + mid.ToString(), Model.ReturnUrl, "", "icon-pencil","btn btn-primary btn-sm btn-xm", dataItem, null, null, true, false, false, true, false, true, false))
+                                <a class="btn btn-primary" href="/Workflow/Builder/?id=@pdid.ToString()"><i class="icon-equalizer2 "></i></a>
+                            </td>
+                            <td>@Html.Raw(row["name"].ToString())</td>
+                            <td>@Html.Raw(m.name)</td>
+                            <td><a href="#"><i class="@Html.Raw(m.icon)"></i></a> </td>
+                            <td>@Html.Raw(row["trigger"].ToString())</td>
+                            <td>
+                                @{
+                                    bool isActive = Convert.ToBoolean(row["is_active"].ToString());
+                                    if (isActive)
+                                    {
+                                        <a href="#" class="btn btn-success btn-sm"> Active</a>
+                                    }
+                                    else
+                                    {
+                                        <a href="#" class="btn btn-danger btn-sm"> Inactive</a>
+                                    }
+                                }
+                            </td>
+
+
+                        </tr>
+
+                    }
+
+                }
+            </tbody>
+        </table>
+
+    }
+
+
+
+}
+@Html.Raw(html)
+
+
+@section SideBarRight {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+
+        <!-- Expand button -->
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+            <i class="ph-caret-left"></i>
+        </button>
+        <!-- /expand button -->
+        <!-- Sidebar content -->
+        <div class="sidebar-content">
+
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header border-bottom">
+                    <span class="fw-semibold">Navigation</span>
+                    <div class="ms-auto">
+                        <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                            <i class="ph-caret-down collapsible-indicator"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collapse show" id="sidebar-navigation">
+                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                        <li class="nav-item-header opacity-50">Maintain Record</li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link  text-success">
+                                <i class="icon-clippy  me-3"></i>
+                                Notes
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a onclick="deleteAjax('@Model.Module.id.ToString()','@Model.Id','@Model.ReturnUrl');" href="#" class="nav-link btn-danger text-danger">
+                                <i class="icon-trash me-3"></i>
+                                Delete
+                            </a>
+                        </li>
+                        <li class="nav-item-header opacity-50">Actions</li>
+                        @{
+                            foreach (var p in Model.Module.module_pages.Where(f => f.type == "MODAL-ACTION"))
+                            {
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="@p.icon me-3"></i>
+                                        @p.name
+                                    </a>
+                                </li>
+                            }
+                        }
+
+                    </ul>
+                </div>
+            </div>
+
+
+        </div>
+        <!-- /sidebar content -->
+
+    </div>
+}
+
+

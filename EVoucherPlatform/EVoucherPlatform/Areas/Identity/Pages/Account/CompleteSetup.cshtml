@@ -1,0 +1,98 @@
+﻿@page
+@model CompleteSetupModel
+@{
+    ViewData["Title"] = "Complete Setup";
+    var system = Model._db.system_setting.FirstOrDefault();
+}
+
+<!-- Login form -->
+<div class="card mb-0 login-form">
+    <div class="card-body">
+        <div class="text-center mb-6">
+            <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
+                <img src="/Action/Download?id=@system?.logo" class="h-48px" alt="">
+            </div>
+            <h5 class="mb-0">
+                Complete Profile Setup
+
+            </h5>
+            
+        </div>
+
+        <div class=" mb-6">
+            @Html.Raw(Model.entityForm)
+        </div>
+ 
+
+
+    </div>
+</div>
+<!-- /registration form -->
+<script>
+
+    function postFormAjax(form, url, container) {
+        // $('.pickadate-strings').pickadate({
+
+        //     format: 'yyyy-mm-dd',
+        //     formatSubmit: 'yyyy-mm-dd',
+        //     locale: {
+        //         format: 'yyyy-mm-dd'
+        //     }
+        // });
+        var formdata = new FormData(form);
+        //$("#" + form.id + "-body").empty().append("Loading...")
+        $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
+        $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+        //alert(formdata);
+        $.ajax(form.action, {
+            type: form.method,  // http method
+            data: formdata,  // data to submit
+            cache: false,
+            contentType: false,
+            processData: false,
+            enctype: 'multipart/form-data',
+
+            success: function (data, status, xhr) {
+                //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+                if (data != "error") {
+                    swal.fire({
+                        text: 'Your data has been saved successfully',
+                        icon: 'success',
+                        toast: true,
+                        showConfirmButton: false,
+                        position: 'top-end',
+                        timer: 1500
+                    });
+                    window.location.href = data;
+                } else {
+                    swal.fire({
+                        text: 'An error occurred',
+                        icon: 'error',
+                        toast: true,
+                        showConfirmButton: false,
+                        position: 'top-end',
+                        timer: 1500
+                    });
+                    $("#" + container).empty().append(data);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-paperplane ml-2')
+
+                }
+
+
+
+            },
+            error: function (jqXhr, textStatus, errorMessage) {
+                $("#" + form.id + "-body").append('Error' + errorMessage);
+                $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+            }
+        });
+
+
+    }
+
+
+</script>
+

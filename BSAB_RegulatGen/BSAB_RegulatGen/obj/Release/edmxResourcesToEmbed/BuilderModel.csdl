@@ -1,0 +1,1312 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="BSABModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityType Name="control_types">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="template" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="module_items" Relationship="Self.FK_module_items_control_types" FromRole="control_types" ToRole="module_items" />
+    <NavigationProperty Name="module_page_items" Relationship="Self.FK_module_page_items_control_types" FromRole="control_types" ToRole="module_page_items" />
+  </EntityType>
+  <EntityType Name="data_types">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+    <Property Name="code" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="vb_code" Type="Int32" />
+    <NavigationProperty Name="module_items" Relationship="Self.FK_module_items_data_types" FromRole="data_types" ToRole="module_items" />
+  </EntityType>
+  <EntityType Name="email_templates">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="module" Type="Int64" />
+    <Property Name="action_trigger" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="email_to" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="email_subject" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="email_recipient" Type="Int64" />
+    <Property Name="email_content" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="send_sms" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="sms_recipient" Type="Int64" />
+    <Property Name="sms_content" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="file">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="module" Type="Int64" />
+    <Property Name="data" Type="Int64" />
+    <Property Name="filename" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="content_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="content_length" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="content" Type="Binary" MaxLength="Max" FixedLength="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+  </EntityType>
+  <EntityType Name="module_items">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="module_id" Type="Int64" />
+    <Property Name="control_type_id" Type="Int64" />
+    <Property Name="data_type_id" Type="Int64" />
+    <Property Name="sort_order" Type="Int32" Nullable="false" />
+    <Property Name="name" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="placeholder" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="help" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="slug" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="icon" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="style" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="default_value" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="validation" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="readonly" Type="Boolean" Nullable="false" />
+    <Property Name="disabled" Type="Boolean" Nullable="false" />
+    <Property Name="dataenum" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="datatable" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="database_column" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+    <Property Name="foreign_module_id" Type="Int64" />
+    <Property Name="length" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="where_query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="parsable" Type="Boolean" Nullable="false" />
+    <Property Name="data_source" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="control_types" Relationship="Self.FK_module_items_control_types" FromRole="module_items" ToRole="control_types" />
+    <NavigationProperty Name="data_types" Relationship="Self.FK_module_items_data_types" FromRole="module_items" ToRole="data_types" />
+    <NavigationProperty Name="module" Relationship="Self.FK_module_items_modules" FromRole="module_items" ToRole="modules" />
+    <NavigationProperty Name="module1" Relationship="Self.FK_module_items_modules1" FromRole="module_items" ToRole="modules" />
+    <NavigationProperty Name="module_page_items" Relationship="Self.FK_module_page_items_module_items" FromRole="module_items" ToRole="module_page_items" />
+    <Property Name="is_required" Type="Boolean" Nullable="false" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="initial_value_module" Type="Int64" />
+    <Property Name="initial_value_item" Type="Int64" />
+    <Property Name="initial_value_where_item" Type="Int64" />
+    <Property Name="calculated_value_module" Type="Int64" />
+    <Property Name="calculated_value_item" Type="Int64" />
+    <Property Name="calculated_value_where_item" Type="Int64" />
+    <Property Name="initial_value_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="calculated_value_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="module_page_items">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="module_page_id" Type="Int64" />
+    <Property Name="module_item_id" Type="Int64" />
+    <Property Name="control_type_id" Type="Int64" />
+    <Property Name="row" Type="Int32" />
+    <Property Name="col" Type="Int32" />
+    <Property Name="rowspan" Type="Int32" />
+    <Property Name="colspan" Type="Int32" />
+    <Property Name="placeholder" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="help" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="slug" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="icon" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="style" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="default_value" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="validation" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="width" Type="Int32" />
+    <Property Name="height" Type="Int32" />
+    <Property Name="readonly" Type="Boolean" Nullable="false" />
+    <Property Name="disabled" Type="Boolean" Nullable="false" />
+    <Property Name="is_show" Type="Boolean" Nullable="false" />
+    <Property Name="show_options" Type="Boolean" Nullable="false" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="where_query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+    <Property Name="module_page" Type="Int64" />
+    <NavigationProperty Name="control_types" Relationship="Self.FK_module_page_items_control_types" FromRole="module_page_items" ToRole="control_types" />
+    <NavigationProperty Name="module_items" Relationship="Self.FK_module_page_items_module_items" FromRole="module_page_items" ToRole="module_items" />
+    <NavigationProperty Name="module_pages" Relationship="Self.FK_module_page_items_module_pages" FromRole="module_page_items" ToRole="module_pages" />
+    <NavigationProperty Name="module_pages1" Relationship="Self.FK_module_page_items_module_pages1" FromRole="module_page_items" ToRole="module_pages" />
+    <Property Name="is_required" Type="Boolean" Nullable="false" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="is_custom_control" Type="Boolean" Nullable="false" />
+    <Property Name="custom_control_item" Type="Int64" />
+  </EntityType>
+  <EntityType Name="module_pages">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="module_id" Type="Int64" />
+    <Property Name="page_type_id" Type="Int64" />
+    <Property Name="parent_page_id" Type="Int64" />
+    <Property Name="name" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="layout" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="permissions" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="add_page" Type="Int64" />
+    <Property Name="edit_page" Type="Int64" />
+    <Property Name="show_page" Type="Int64" />
+    <Property Name="where_query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="insert_trigger" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="update_trigger" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="delete_trigger" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="label" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="icon" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="style" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="hide_until_search" Type="Boolean" />
+    <NavigationProperty Name="module_page_items" Relationship="Self.FK_module_page_items_module_pages" FromRole="module_pages" ToRole="module_page_items" />
+    <NavigationProperty Name="module_page_items1" Relationship="Self.FK_module_page_items_module_pages1" FromRole="module_pages" ToRole="module_page_items" />
+    <NavigationProperty Name="module_pages1" Relationship="Self.FK_module_pages_module_pages" FromRole="module_pages" ToRole="module_pages1" />
+    <NavigationProperty Name="module_pages2" Relationship="Self.FK_module_pages_module_pages" FromRole="module_pages1" ToRole="module_pages" />
+    <NavigationProperty Name="module_pages11" Relationship="Self.FK_module_pages_module_pages1" FromRole="module_pages" ToRole="module_pages1" />
+    <NavigationProperty Name="module_pages3" Relationship="Self.FK_module_pages_module_pages1" FromRole="module_pages1" ToRole="module_pages" />
+    <NavigationProperty Name="module_pages12" Relationship="Self.FK_module_pages_module_pages2" FromRole="module_pages" ToRole="module_pages1" />
+    <NavigationProperty Name="module_pages4" Relationship="Self.FK_module_pages_module_pages2" FromRole="module_pages1" ToRole="module_pages" />
+    <NavigationProperty Name="module_pages13" Relationship="Self.FK_module_pages_module_pages3" FromRole="module_pages" ToRole="module_pages1" />
+    <NavigationProperty Name="module_pages5" Relationship="Self.FK_module_pages_module_pages3" FromRole="module_pages1" ToRole="module_pages" />
+    <NavigationProperty Name="module" Relationship="Self.FK_module_pages_modules" FromRole="module_pages" ToRole="modules" />
+    <NavigationProperty Name="page_types" Relationship="Self.FK_module_pages_page_types" FromRole="module_pages" ToRole="page_types" />
+  </EntityType>
+  <EntityType Name="module_types">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="module_type_name" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="modules" Relationship="Self.FK_modules_module_types" FromRole="module_types" ToRole="modules" />
+  </EntityType>
+  <EntityType Name="module">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="parent_module_id" Type="Int64" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="module_type_id" Type="Int64" />
+    <Property Name="page_title" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="page_subtitle" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="slug" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="icon" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="is_active" Type="Boolean" Nullable="false" />
+    <Property Name="sort_order" Type="Int32" Nullable="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="database_table" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="alias" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="is_show" Type="Boolean" Nullable="false" />
+    <Property Name="permissions" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="version" Type="Int32" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="insert_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="update_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="delete_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="url" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="data_source" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="module_items" Relationship="Self.FK_module_items_modules" FromRole="modules" ToRole="module_items" />
+    <NavigationProperty Name="module_items1" Relationship="Self.FK_module_items_modules1" FromRole="modules" ToRole="module_items" />
+    <NavigationProperty Name="module_pages" Relationship="Self.FK_module_pages_modules" FromRole="modules" ToRole="module_pages" />
+    <NavigationProperty Name="module_types" Relationship="Self.FK_modules_module_types" FromRole="modules" ToRole="module_types" />
+    <Property Name="system_component" Type="Int64" />
+    <Property Name="unique_type" Type="Int64" />
+  </EntityType>
+  <EntityType Name="page_types">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="is_required" Type="Boolean" Nullable="false" />
+    <Property Name="type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="layout" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="module_pages" Relationship="Self.FK_module_pages_page_types" FromRole="page_types" ToRole="module_pages" />
+  </EntityType>
+  <EntityType Name="system_application_settings">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="app_value" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="control_type" Type="Int64" />
+  </EntityType>
+  <Association Name="FK_module_items_control_types">
+    <End Role="control_types" Type="Self.control_types" Multiplicity="0..1" />
+    <End Role="module_items" Type="Self.module_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="control_types">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_items">
+        <PropertyRef Name="control_type_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_page_items_control_types">
+    <End Role="control_types" Type="Self.control_types" Multiplicity="0..1" />
+    <End Role="module_page_items" Type="Self.module_page_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="control_types">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_page_items">
+        <PropertyRef Name="control_type_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_items_data_types">
+    <End Role="data_types" Type="Self.data_types" Multiplicity="0..1" />
+    <End Role="module_items" Type="Self.module_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="data_types">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_items">
+        <PropertyRef Name="data_type_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_items_modules">
+    <End Role="modules" Type="Self.module" Multiplicity="0..1" />
+    <End Role="module_items" Type="Self.module_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="modules">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_items">
+        <PropertyRef Name="module_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_items_modules1">
+    <End Role="modules" Type="Self.module" Multiplicity="0..1" />
+    <End Role="module_items" Type="Self.module_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="modules">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_items">
+        <PropertyRef Name="foreign_module_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_page_items_module_items">
+    <End Role="module_items" Type="Self.module_items" Multiplicity="0..1" />
+    <End Role="module_page_items" Type="Self.module_page_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_items">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_page_items">
+        <PropertyRef Name="module_item_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_page_items_module_pages">
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="0..1" />
+    <End Role="module_page_items" Type="Self.module_page_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_pages">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_page_items">
+        <PropertyRef Name="module_page_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_page_items_module_pages1">
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="0..1" />
+    <End Role="module_page_items" Type="Self.module_page_items" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_pages">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_page_items">
+        <PropertyRef Name="module_page" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_pages_module_pages">
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="0..1" />
+    <End Role="module_pages1" Type="Self.module_pages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_pages">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_pages1">
+        <PropertyRef Name="edit_page" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_pages_module_pages1">
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="0..1" />
+    <End Role="module_pages1" Type="Self.module_pages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_pages">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_pages1">
+        <PropertyRef Name="parent_page_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_pages_module_pages2">
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="0..1" />
+    <End Role="module_pages1" Type="Self.module_pages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_pages">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_pages1">
+        <PropertyRef Name="add_page" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_pages_module_pages3">
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="0..1" />
+    <End Role="module_pages1" Type="Self.module_pages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_pages">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_pages1">
+        <PropertyRef Name="show_page" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_pages_modules">
+    <End Role="modules" Type="Self.module" Multiplicity="0..1" />
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="modules">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_pages">
+        <PropertyRef Name="module_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_module_pages_page_types">
+    <End Role="page_types" Type="Self.page_types" Multiplicity="0..1" />
+    <End Role="module_pages" Type="Self.module_pages" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="page_types">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="module_pages">
+        <PropertyRef Name="page_type_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_modules_module_types">
+    <End Role="module_types" Type="Self.module_types" Multiplicity="0..1" />
+    <End Role="modules" Type="Self.module" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="module_types">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="modules">
+        <PropertyRef Name="module_type_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="BSABEntities" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="control_types" EntityType="Self.control_types" />
+    <EntitySet Name="data_types" EntityType="Self.data_types" />
+    <EntitySet Name="email_templates" EntityType="Self.email_templates" />
+    <EntitySet Name="files" EntityType="Self.file" />
+    <EntitySet Name="module_items" EntityType="Self.module_items" />
+    <EntitySet Name="module_page_items" EntityType="Self.module_page_items" />
+    <EntitySet Name="module_pages" EntityType="Self.module_pages" />
+    <EntitySet Name="module_types" EntityType="Self.module_types" />
+    <EntitySet Name="modules" EntityType="Self.module" />
+    <EntitySet Name="page_types" EntityType="Self.page_types" />
+    <EntitySet Name="system_application_settings" EntityType="Self.system_application_settings" />
+    <AssociationSet Name="FK_module_items_control_types" Association="Self.FK_module_items_control_types">
+      <End Role="control_types" EntitySet="control_types" />
+      <End Role="module_items" EntitySet="module_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_page_items_control_types" Association="Self.FK_module_page_items_control_types">
+      <End Role="control_types" EntitySet="control_types" />
+      <End Role="module_page_items" EntitySet="module_page_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_items_data_types" Association="Self.FK_module_items_data_types">
+      <End Role="data_types" EntitySet="data_types" />
+      <End Role="module_items" EntitySet="module_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_items_modules" Association="Self.FK_module_items_modules">
+      <End Role="modules" EntitySet="modules" />
+      <End Role="module_items" EntitySet="module_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_items_modules1" Association="Self.FK_module_items_modules1">
+      <End Role="modules" EntitySet="modules" />
+      <End Role="module_items" EntitySet="module_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_page_items_module_items" Association="Self.FK_module_page_items_module_items">
+      <End Role="module_items" EntitySet="module_items" />
+      <End Role="module_page_items" EntitySet="module_page_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_page_items_module_pages" Association="Self.FK_module_page_items_module_pages">
+      <End Role="module_pages" EntitySet="module_pages" />
+      <End Role="module_page_items" EntitySet="module_page_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_page_items_module_pages1" Association="Self.FK_module_page_items_module_pages1">
+      <End Role="module_pages" EntitySet="module_pages" />
+      <End Role="module_page_items" EntitySet="module_page_items" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_pages_module_pages" Association="Self.FK_module_pages_module_pages">
+      <End Role="module_pages" EntitySet="module_pages" />
+      <End Role="module_pages1" EntitySet="module_pages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_pages_module_pages1" Association="Self.FK_module_pages_module_pages1">
+      <End Role="module_pages" EntitySet="module_pages" />
+      <End Role="module_pages1" EntitySet="module_pages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_pages_module_pages2" Association="Self.FK_module_pages_module_pages2">
+      <End Role="module_pages" EntitySet="module_pages" />
+      <End Role="module_pages1" EntitySet="module_pages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_pages_module_pages3" Association="Self.FK_module_pages_module_pages3">
+      <End Role="module_pages" EntitySet="module_pages" />
+      <End Role="module_pages1" EntitySet="module_pages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_pages_modules" Association="Self.FK_module_pages_modules">
+      <End Role="modules" EntitySet="modules" />
+      <End Role="module_pages" EntitySet="module_pages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_module_pages_page_types" Association="Self.FK_module_pages_page_types">
+      <End Role="page_types" EntitySet="page_types" />
+      <End Role="module_pages" EntitySet="module_pages" />
+    </AssociationSet>
+    <AssociationSet Name="FK_modules_module_types" Association="Self.FK_modules_module_types">
+      <End Role="module_types" EntitySet="module_types" />
+      <End Role="modules" EntitySet="modules" />
+    </AssociationSet>
+    <EntitySet Name="system_setting" EntityType="BSABModel.system_setting" />
+    <FunctionImport Name="DeleteModule">
+      <Parameter Name="module" Mode="In" Type="Int64" />
+    </FunctionImport>
+    <EntitySet Name="ussd_application" EntityType="BSABModel.ussd_application" />
+    <EntitySet Name="ussd_sessions" EntityType="BSABModel.ussd_sessions" />
+    <EntitySet Name="ussd_menu" EntityType="BSABModel.ussd_menu" />
+    <AssociationSet Name="FK_ussd_menu_ussd_menu" Association="BSABModel.FK_ussd_menu_ussd_menu">
+      <End Role="ussd_menu" EntitySet="ussd_menu" />
+      <End Role="ussd_menu1" EntitySet="ussd_menu" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ussd_menu_ussd_menu1" Association="BSABModel.FK_ussd_menu_ussd_menu1">
+      <End Role="ussd_menu" EntitySet="ussd_menu" />
+      <End Role="ussd_menu1" EntitySet="ussd_menu" />
+    </AssociationSet>
+    <EntitySet Name="users" EntityType="BSABModel.user" />
+    <EntitySet Name="system_components" EntityType="BSABModel.system_components" />
+    <EntitySet Name="entities" EntityType="BSABModel.entity" />
+    <EntitySet Name="form_status" EntityType="BSABModel.form_status" />
+    <EntitySet Name="form_submission_versions" EntityType="BSABModel.form_submission_versions" />
+    <EntitySet Name="entity_groups" EntityType="BSABModel.entity_groups" />
+    <EntitySet Name="form_submissions" EntityType="BSABModel.form_submissions" />
+    <EntitySet Name="form_submission_data" EntityType="BSABModel.form_submission_data" />
+    <EntitySet Name="user_profiles" EntityType="BSABModel.user_profiles" />
+    <EntitySet Name="bid_payments" EntityType="BSABModel.bid_payments" />
+    <EntitySet Name="tenders" EntityType="BSABModel.tender" />
+    <EntitySet Name="apps" EntityType="BSABModel.app" />
+    <EntitySet Name="transaction_types" EntityType="BSABModel.transaction_types" />
+    <EntitySet Name="transactions" EntityType="BSABModel.transaction" />
+    <EntitySet Name="system_menus" EntityType="BSABModel.system_menus" />
+    <EntitySet Name="accounts" EntityType="BSABModel.account" />
+    <EntitySet Name="module_subscriptions" EntityType="BSABModel.module_subscriptions" />
+    <EntitySet Name="system_reports" EntityType="BSABModel.system_reports" />
+    <EntitySet Name="return_forms" EntityType="BSABModel.return_forms" />
+    <EntitySet Name="return_formsets" EntityType="BSABModel.return_formsets" />
+    <EntitySet Name="return_items" EntityType="BSABModel.return_items" />
+    <EntitySet Name="forms" EntityType="BSABModel.form" />
+    <EntitySet Name="form_data_types" EntityType="BSABModel.form_data_types" />
+  </EntityContainer>
+  <EntityType Name="system_setting">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="application_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="application_description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="base_url" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="logo" Type="Int64" />
+    <Property Name="copy_right_text_1" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="base_color" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="system_mode" Type="Int64" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="online_system_url" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="ussd_application">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="application_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="dial_code" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="registered_condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="ussd_sessions">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="msisdn" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="menu" Type="Int64" />
+    <Property Name="request_type" Type="Int64" />
+    <Property Name="request_msg" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="session_input" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="success" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="ussd_menu">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="ussd_application" Type="Int64" />
+    <Property Name="parent_menu" Type="Int64" />
+    <Property Name="ussd_type" Type="Int64" />
+    <Property Name="menu_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="registered" Type="Int64" />
+    <Property Name="request_code" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="request_cost" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="display_condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="display_success" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="display_failure" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="data_query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="update_query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="api_get" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="api_post" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="request_definition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="input_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="home_menu" Type="Int64" />
+    <Property Name="exit_menu" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <NavigationProperty Name="ussd_menu1" Relationship="BSABModel.FK_ussd_menu_ussd_menu" FromRole="ussd_menu" ToRole="ussd_menu1" />
+    <NavigationProperty Name="ussd_menu2" Relationship="BSABModel.FK_ussd_menu_ussd_menu" FromRole="ussd_menu1" ToRole="ussd_menu" />
+    <NavigationProperty Name="ussd_menu11" Relationship="BSABModel.FK_ussd_menu_ussd_menu1" FromRole="ussd_menu" ToRole="ussd_menu1" />
+    <NavigationProperty Name="ussd_menu3" Relationship="BSABModel.FK_ussd_menu_ussd_menu1" FromRole="ussd_menu1" ToRole="ussd_menu" />
+  </EntityType>
+  <Association Name="FK_ussd_menu_ussd_menu">
+    <End Type="BSABModel.ussd_menu" Role="ussd_menu" Multiplicity="0..1" />
+    <End Type="BSABModel.ussd_menu" Role="ussd_menu1" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ussd_menu">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="ussd_menu1">
+        <PropertyRef Name="parent_menu" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ussd_menu_ussd_menu1">
+    <End Type="BSABModel.ussd_menu" Role="ussd_menu" Multiplicity="0..1" />
+    <End Type="BSABModel.ussd_menu" Role="ussd_menu1" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="ussd_menu">
+        <PropertyRef Name="id" />
+      </Principal>
+      <Dependent Role="ussd_menu1">
+        <PropertyRef Name="exit_menu" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="user">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="username" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="first_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="last_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="email_address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="mobile_number" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="password_hash" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="token" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="roles" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="last_login" Type="DateTime" Precision="0" />
+    <Property Name="login_attempts" Type="Int32" />
+    <Property Name="photo" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="position" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="is_admin" Type="Boolean" />
+  </EntityType>
+  <EntityType Name="system_components">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="code" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="icon" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="sort_order" Type="Int32" />
+    <Property Name="picture" Type="Int64" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="roles" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="entity">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="entity_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="entity_group" Type="Int64" />
+    <Property Name="profile_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="registered_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="company_registration_number" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="vat_registration_number" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="first_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="last_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="position" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="telephone" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="fax" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="mobile" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="email_address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="website" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="postal_address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="physical_address" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="country" Type="Int64" />
+    <Property Name="city_town" Type="Int64" />
+    <Property Name="sector" Type="Guid" />
+    <Property Name="place_of_busines" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="company_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="cover_photo" Type="Int64" />
+    <Property Name="logo" Type="Int64" />
+    <Property Name="financial_year_end" Type="DateTime" Precision="0" />
+    <Property Name="id_number" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="form_status">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="form_status_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="style" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="form_submission_versions">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="form_submission" Type="Int64" />
+    <Property Name="version_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="version" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+    <Property Name="created_on" Type="DateTime" Precision="0" />
+    <Property Name="creator" Type="Int64" />
+    <Property Name="submitted_on" Type="DateTime" Precision="0" />
+    <Property Name="submitted_by" Type="Int64" />
+    <Property Name="last_state_changed_on" Type="DateTime" Precision="0" />
+    <Property Name="last_state_changed_by" Type="Int64" />
+    <Property Name="status" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="entity_groups">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="entity_group_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="prefix" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="form_submissions">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="entity" Type="Int64" />
+    <Property Name="reference" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="created_on" Type="DateTime" Precision="0" />
+    <Property Name="reporting_date" Type="DateTime" Precision="0" />
+    <Property Name="due_date" Type="DateTime" Precision="0" />
+    <Property Name="creator" Type="Int64" />
+    <Property Name="status" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="form" Type="Guid" />
+    <Property Name="system_defaults" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="form_submission_data">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="submission_version" Type="Int64" />
+    <Property Name="form_module" Type="Int64" />
+    <Property Name="form_module_page" Type="Int64" />
+    <Property Name="data" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="form" Type="Guid" />
+  </EntityType>
+  <EntityType Name="user_profiles">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="user" Type="Int64" />
+    <Property Name="entity" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="profile_completed" Type="Boolean" />
+  </EntityType>
+  <EntityType Name="bid_payments">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="tender" Type="Int64" />
+    <Property Name="entity" Type="Int64" />
+    <Property Name="bid_cost" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="payment_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="payment_reference" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="payment_amount" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="payment_status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="proof_of_payment" Type="Int64" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="tender">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="entity" Type="Int64" />
+    <Property Name="reference" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="tender_type" Type="Int64" />
+    <Property Name="procurement_category" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="procurement_method" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="procurement_financial_year" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="procurement_currency" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="bid_cost" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="bid_validity" Type="Int32" />
+    <Property Name="status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="tender_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="project_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="summary" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="conditions_to_bidders" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="active_date" Type="DateTime" Precision="0" />
+    <Property Name="closing_date" Type="DateTime" Precision="0" />
+    <Property Name="closing_time" Type="Time" Precision="7" />
+    <Property Name="tender_location" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="tender_language" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="require_bid_security" Type="Boolean" />
+    <Property Name="bid_opening_date" Type="DateTime" Precision="0" />
+    <Property Name="number_of_days_to_deliver" Type="Int32" />
+    <Property Name="procuremt_enquiry_person" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="procurement_enquiry_telephone" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="procurement_enquiry_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="technical_enquiry_person" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="technical_enquiry_telephone" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="technical_enquiry_email" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="have_tender_documents" Type="Boolean" />
+    <Property Name="bid_payment_instructions" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="app">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="app_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="app_code" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="logo" Type="Int64" />
+    <Property Name="icon" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="definition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="sort_order" Type="Int32" />
+  </EntityType>
+  <EntityType Name="transaction_types">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="code" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="debit_credit" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="transaction">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="account" Type="Int32" />
+    <Property Name="transaction_type" Type="Guid" />
+    <Property Name="transaction_date" Type="DateTime" Precision="0" />
+    <Property Name="transaction_reference" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="transaction_amount" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="trace_identifier" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="channel" Type="Int64" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="balance" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="commission" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="reward_points" Type="Int32" />
+    <Property Name="post_status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="post_date" Type="DateTime" Precision="0" />
+    <Property Name="post_request" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="post_response" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="transaction_status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="system_menus">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="parent_menu" Type="Guid" />
+    <Property Name="sort_order" Type="Int32" />
+    <Property Name="icon" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="source_query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="url" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="menu_label" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="menu_sub_label" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="permission" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="menu_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="route_module" Type="Int64" />
+    <Property Name="route_page" Type="Int64" />
+    <Property Name="route_action" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="search_redirect_url" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="account">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="account_number" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="user" Type="Int64" />
+    <Property Name="account_description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="balance" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="commission" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="activation_date" Type="DateTime" Precision="3" />
+    <Property Name="points" Type="Int32" />
+    <Property Name="account_status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="account_type" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="module_subscriptions">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="module" Type="Int64" />
+    <Property Name="entity" Type="Int64" />
+    <Property Name="start_date" Type="DateTime" Precision="0" />
+    <Property Name="end_date" Type="DateTime" Precision="0" />
+    <Property Name="amount" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="frequency" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="system_reports">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="report_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="report_description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="sort_order" Type="Int32" />
+    <Property Name="report_type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="status" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="icon" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="order_by_fields" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="roles" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="table_display_fields" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="filter_fields" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="hide_until_search" Type="Boolean" />
+    <Property Name="entity_id" Type="Int64" />
+    <Property Name="matrix_query" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="matrix_group_columns" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="matrix_data_columns" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="show_details" Type="Boolean" />
+    <Property Name="report_link" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="report_styling" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+  </EntityType>
+  <EntityType Name="return_forms">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="short_code" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="reference_prefix" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="allow_multiple_instance" Type="Boolean" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="return_formsets">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="return_form" Type="Guid" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="short_code" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="sort_order" Type="Int32" />
+    <Property Name="dependency" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="return_items">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="return_formset" Type="Guid" />
+    <Property Name="series" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="level" Type="Int32" />
+    <Property Name="sort_order" Type="Int32" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="long_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="entity_groups" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="data_type" Type="Guid" />
+    <Property Name="is_required" Type="Boolean" />
+    <Property Name="is_read_only" Type="Boolean" />
+    <Property Name="initial_value_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="calculated_value_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="dependency_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="validation" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="commet" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+  <EntityType Name="form">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="form1" Type="Guid" />
+    <Property Name="entity" Type="Int64" />
+    <Property Name="module" Type="Int64" />
+    <Property Name="form_label" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="form_prefix" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="summary" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="instructions" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="type" Type="Int32" />
+    <Property Name="icon" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="is_repeatable" Type="Boolean" />
+    <Property Name="multiple_instance" Type="Boolean" />
+    <Property Name="is_portal" Type="Boolean" />
+    <Property Name="is_internal" Type="Boolean" />
+    <Property Name="form_roles" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="forms" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="form_modules" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="module_page" Type="Int64" />
+    <Property Name="condition" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="validation" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="current_seq_number" Type="Int32" />
+    <Property Name="status" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="initial_data_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="entity_id" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+    <Property Name="return_form" Type="Guid" />
+  </EntityType>
+  <EntityType Name="form_data_types">
+    <Key>
+      <PropertyRef Name="id" />
+    </Key>
+    <Property Name="id" Type="Guid" Nullable="false" />
+    <Property Name="name" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="control_type" Type="Int64" />
+    <Property Name="options" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="is_read_only" Type="Boolean" />
+    <Property Name="is_required" Type="Boolean" />
+    <Property Name="initial_value_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="calculated_value_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="dependency_expression" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="note" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="child_module" Type="Int64" />
+    <Property Name="child_data" Type="Int64" />
+    <Property Name="is_deleted" Type="Boolean" Nullable="false" />
+    <Property Name="is_sync" Type="Boolean" Nullable="false" />
+    <Property Name="date_created" Type="DateTime" Nullable="false" Precision="3" />
+    <Property Name="created_by" Type="Int64" />
+    <Property Name="date_updated" Type="DateTime" Precision="3" />
+    <Property Name="updated_by" Type="Int64" />
+    <Property Name="date_deleted" Type="DateTime" Precision="3" />
+    <Property Name="deleted_by" Type="Int64" />
+  </EntityType>
+</Schema>

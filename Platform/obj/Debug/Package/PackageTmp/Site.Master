@@ -1,0 +1,1140 @@
+﻿<%@ Master Language="VB" AutoEventWireup="true" CodeBehind="Site.master.vb" Inherits="BSAB_Regulat.SiteMaster" %>
+
+<%
+
+'Session.RemoveAll()
+
+    %>
+<!DOCTYPE html>
+
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - <%=BSAB_Regulat.Application.SystemSetting.application_name %></title>
+    <!-- Global stylesheets -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,300,100,500,700,900" rel="stylesheet" type="text/css">
+    <link href="~/Content/Template\global_assets/css/icons/icomoon/styles.min.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/Template\layout_1\LTR\default\full\assets/css/bootstrap.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/Template\layout_1\LTR\default\full\assets/css/bootstrap_limitless.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/Template\layout_3\LTR\default\full\assets/css/layout.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/Template\layout_3\LTR\default\full\assets/css/components.min.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/Template\layout_1\LTR\default\full\assets/css/colors.css" rel="stylesheet" type="text/css">
+    <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <!-- Core JS files -->
+    <script src="Content/Template/global_assets/js/main/jquery.min.js"></script>
+    <script src="Content/Template/global_assets/js/main/bootstrap.bundle.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/loaders/blockui.min.js"></script>
+    <!-- Theme JS files -->
+    <script src="Content/Template/global_assets/js/plugins/visualization/d3/d3.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/visualization/d3/d3_tooltip.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/visualization/echarts/echarts.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/styling/switchery.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/moment/moment.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/daterangepicker.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/extensions/jquery_ui/interactions.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/anytime.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/picker.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/picker.date.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/picker.time.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/pickers/pickadate/legacy.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/notifications/jgrowl.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/notifications/sweet_alert.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/selects/select2.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/styling/uniform.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/selects/bootstrap_multiselect.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/styling/switchery.min.js"></script>
+    <script src="Content/Template\layout_1\LTR\default\full\assets/js/app.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/datatables.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/jszip/jszip.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/pdfmake/pdfmake.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/pdfmake/vfs_fonts.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/tables/datatables/extensions/buttons.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/uploaders/fileinput/plugins/purify.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/uploaders/fileinput/plugins/sortable.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/uploaders/fileinput/fileinput.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/fab.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/sticky.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/ui/prism.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/visualization/echarts/echarts.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/editors/summernote/summernote.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/editors/ace/ace.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/validation/validate.min.js"></script>
+    <script src="Content/Template/global_assets/js/plugins/forms/inputs/touchspin.min.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/form_select2.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/picker_date.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/extra_sweetalert.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/datatables_advanced.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/uploader_bootstrap.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/extra_fab.js"></script>
+    <script src="Content/Template/global_assets/js/demo_charts/echarts/light/bars/columns_timeline.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/editor_summernote.js"></script>
+    <script src="Content/Template/global_assets/js/demo_pages/editor_code.js"></script>
+    <script src="Content/Template/global_assets/js/demo_charts/d3/pies/donut_entry_animation.js"></script>
+    <link href="Content/Site.css" rel="stylesheet" type="text/css">
+    <script type="text/javascript"> 
+        function display_c() {
+            var refresh = 1000; // Refresh rate in milli seconds
+            mytime = setTimeout('display_ct()', refresh)
+        }
+
+        function display_ct() {
+            var x = new Date()
+            document.getElementById('ct').innerHTML = x;
+            display_c();
+        }
+        function getModal(page, id, container, modalID) {
+
+            $.get("Action?action=getModal&page=" + page + "&data=" + id + "&modalID=" + modalID, function (data, status) {
+                $("#" + container).empty().append(data);
+                $(".select").select2();
+                $(".summernote").summernote();
+                $('.pickadate-strings').pickadate({
+
+                    format: 'yyyy-mm-dd',
+                    formatSubmit: 'yyyy-mm-dd',
+                    locale: {
+                        format: 'yyyy-mm-dd'
+                    }
+                });
+                $('#datetime').AnyTime_picker({
+                    format: '%Y-%m-%d %H:%i',
+                });
+                $('.datetime').AnyTime_picker({
+                    format: '%Y-%m-%d %H:%i',
+                });
+            });
+        }
+        function getEnumModal(name, value, container) {
+
+            $.get("Action?action=getEnumModal&name=" + name + "&value=" + value + "&container=" + container, function (data, status) {
+                $("#" + container).empty().append(data);
+                $(".select").select2();
+                $(".summernote").summernote();
+                $('.pickadate-strings').pickadate({
+                    format: 'yyyy-mm-dd',
+                    formatSubmit: 'yyyy-mm-dd',
+                    locale: {
+                        format: 'yyyy-mm-dd'
+                    }
+                });
+                $('#datetime').AnyTime_picker({
+                    format: '%Y-%m-%d %H:%i',
+                });
+                $('.datetime').AnyTime_picker({
+                    format: '%Y-%m-%d %H:%i',
+                });
+            });
+        }
+    </script>
+
+    <style type="text/css">
+        a {
+  color:rgb(0, 125, 188);
+  text-decoration: none;
+  background-color: transparent;
+}
+    </style>
+</head>
+
+
+<body onload=display_ct();>
+    <div class="">
+            <!-- Main navbar -->
+    <div class="navbar navbar-expand-md navbar-dark fixed-top">
+        <div class="navbar-brand wmin-200">
+            <a href="Default" class="d-inline-block">
+                <img src="Action?action=view-image&param=<%=BSAB_Regulat.Application.SystemSetting.logo %>" alt="">
+            </a>
+        </div>
+
+        <div class="d-md-none">
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-mobile">
+                <i class="icon-tree5"></i>
+            </button>
+            <button class="navbar-toggler sidebar-mobile-main-toggle" type="button">
+                <i class="icon-paragraph-justify3"></i>
+            </button>
+        </div>
+
+        <div class="collapse navbar-collapse" id="navbar-mobile">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="#" class="navbar-nav-link sidebar-control sidebar-main-toggle d-none d-md-block">
+                        <i class="icon-paragraph-justify3"></i>
+                    </a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a href="#" class="navbar-nav-link dropdown-toggle caret-0" data-toggle="dropdown">
+                        <i class="icon-bell2"></i>
+                        <span class="d-md-none ml-2">Activity</span>
+                        <span class="badge badge-pill badge-mark bg-orange-400 border-orange-400 ml-auto ml-md-0"></span>
+                    </a>
+
+                </li>
+            </ul>
+            <%
+    'If BSAB_Regulat.Application.SystemSetting.system_mode = 0 And BSAB_Regulat.Helper.CheckForInternetConnection Then
+    If BSAB_Regulat.Application.SystemSetting.system_mode = 0 Then
+                                    %>
+            <button class="btn btn-primary">Syncronise Data</button>
+            <%
+    End If
+
+                %>
+            <span class="badge bg-success-400 ml-md-auto mr-md-3">Active</span>
+            <% If Not Session("User") Is Nothing Then
+                    %>
+            <ul class="navbar-nav">
+
+                <li class="nav-item dropdown dropdown-user">
+
+
+                    <a href="#" class="navbar-nav-link d-flex align-items-center dropdown-toggle" data-toggle="dropdown">
+                        <img src="Action?action=view-image&param=<%=user.photo %>" width="32" height="32" class="rounded-circle" alt="">
+                        
+                         <%=user.first_name %>  <%=user.last_name %>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a href="#" class="dropdown-item" data-toggle="modal" data-target="#modal_my_profile"><i class="icon-user-plus"></i>My Profile</a>
+                        <a href="#" class="dropdown-item" data-toggle="modal" data-target="#modal_my_setting"><i class="icon-cogs"></i>System Settings</a>
+
+                         <a href="Logout.aspx" class="dropdown-item" ><i class="icon-exit"></i>Logout</a>
+
+                    </div>
+                </li>
+            </ul>
+            <%
+                End If %>
+            
+        </div>
+    </div>
+    <!-- /main navbar -->
+    <div id="modal_my_setting" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="icon-cogs mr-2"></i>&nbsp;Settings </h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body">
+
+                    <%=BSAB_Regulat.BuilderHelper.Form(db.modules.Single(Function(f) f.slug = "system_setting").module_pages.Where(Function(f) f.page_type_id = 2).First, "_edit_setting", HttpContext.Current.Request.Url.AbsoluteUri, BSAB_Regulat.DatabaseHelp.GetModuleData(db.modules.Single(Function(f) f.slug = "system_setting"), "1"), Nothing) %>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                    <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+    <div id="modal_my_profile" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="icon-cogs mr-2"></i>&nbsp;My Profile: <%=user.first_name %> <%=user.last_name %> </h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body">
+                    <%=BSAB_Regulat.BuilderHelper.Form(db.modules.Single(Function(f) f.slug = "users").module_pages.Where(Function(f) f.name = "My Profile").First, "_edit_profile", HttpContext.Current.Request.Url.AbsoluteUri, BSAB_Regulat.DatabaseHelp.GetModuleData(db.modules.Single(Function(f) f.slug = "users"), user.id.ToString), Nothing) %>              
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                    <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Page header -->
+    <div class="">
+        <div class="breadcrumb-line breadcrumb-line-light header-elements-md-inline">
+            <div class="d-flex">
+                <div class="breadcrumb">
+                    <a href="Dashboard.aspx" class="breadcrumb-item"><i class="icon-home2 mr-2"></i><%:BSAB_Regulat.Application.ApplicationName %></a>
+                    <span class="breadcrumb-item active"><%:BSAB_Regulat.Application.ApplicationDescription %></span> 
+                </div>
+
+                <a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
+            </div>
+
+            
+        </div>
+
+        <div class="page-header-content header-elements-md-inline">
+            <div class="page-title d-flex">
+                <h4><i class="icon-arrow-left52 mr-2"></i><span class="font-weight-semibold"><%=BSAB_Regulat.Application.SystemSetting.application_name %></span> Suite <span id='ct' >Current Time</span></h4>
+                <a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
+            </div>
+
+            <%--<div class="header-elements d-none mb-3 mb-md-0">
+                <div class="d-flex justify-content-center">
+                    <%
+                        For Each r In roles_name
+                    %>
+                    <a href="#" class="btn btn-link btn-float text-default"><i class="icon-users2 text-indigo-400"></i><span><%=r %></span></a>
+                    <%
+                        Next
+
+                    %>
+                </div>
+            </div>--%>
+        </div>
+    </div>
+    <!-- /page header -->
+
+
+    <!-- Page content -->
+    <div class="page-content pt-0 ">
+
+        <!-- Main sidebar -->
+        <div class="sidebar sidebar-light sidebar-main sidebar-expand-md align-self-start ">
+
+            <!-- Sidebar mobile toggler -->
+            <div class="sidebar-mobile-toggler text-center">
+                <a href="#" class="sidebar-mobile-main-toggle">
+                    <i class="icon-arrow-left8"></i>
+                </a>
+                <span class="font-weight-semibold">Main sidebar</span>
+                <a href="#" class="sidebar-mobile-expand">
+                    <i class="icon-screen-full"></i>
+                    <i class="icon-screen-normal"></i>
+                </a>
+            </div>
+            <!-- /sidebar mobile toggler -->
+
+
+            <!-- Sidebar content -->
+            <div class="sidebar-content">
+                <div class="card card-sidebar-mobile">
+
+                    <!-- Header -->
+                    <div class="card-header header-elements-inline">
+                        <h6 class="card-title">Navigation</h6>
+                        <div class="header-elements">
+                            <div class="list-icons">
+                                <a class="list-icons-item" data-action="collapse"></a>
+                            </div>
+                        </div>
+                    </div>
+
+              
+                    <!-- Main navigation -->
+                    <div class="card-body p-0">
+                        <ul class="nav nav-sidebar" data-nav-type="accordion">
+
+                            <!-- Main -->
+                            <li class="nav-item-header mt-0">
+                                <div class="text-uppercase font-size-xs line-height-xs">Main</div>
+                                <i class="icon-menu" title="Main"></i></li>
+                            <%For Each m In db.modules.Where(Function(f) f.module_type_id = 5 And f.is_active And f.is_show And Not f.is_deleted).OrderBy(Function(f) f.sort_order)
+                                    Dim show = True
+                            %>
+
+                            <% 
+                    If not m.permissions Is Nothing And m.permissions <> "" Then
+                        If True Then
+                            show = True
+                        Else
+                            show = False
+                        End If
+                    End If
+                            %>
+
+                            <%If show Then
+                            %>
+                            <li class="nav-item">
+                                <a href="<%=m.url %>" class="nav-link ">
+                                    <i class="<%=m.icon %>"></i>
+                                    <span><%=m.name %>
+                                    </span>
+                                </a>
+                            </li>
+                            <%
+                                End If %>
+
+                            <%
+                                Next %>
+
+                            
+
+                            <%
+                                If BSAB_Regulat.Helper.IsInRole("1", Session("CURRENT_USER_ROLES")) Then
+
+                                %>
+
+                            <li class="nav-item nav-item-submenu">
+                                <a href="#" class="nav-link"><i class="icon-copy"></i><span>Modules</span></a>
+
+                                <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                    <%For Each mm In db.modules.Where(Function(f) f.module_type_id = 2 And f.is_active And f.is_show And Not f.is_deleted).OrderBy(Function(f) f.sort_order)
+                                            Dim show = True
+                                            %>
+                                        
+                        
+
+                            <% 
+                    If true Then
+                        If True Then
+                            show = True
+                        Else
+                            show = False
+                        End If
+                    End If       %>
+                                    <% If show Then
+                                            %>
+                                    <li class="nav-item"><a href="Viewer.aspx?module=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>"></i><%=mm.name %></a></li>
+                                    <%
+                                        End If %>
+                                    
+                                    <%
+                                        Next %>
+                                </ul>
+                            </li>
+
+                            <%End If  %>
+                            <% If true Then
+                                    %>
+
+                            <li class="nav-item nav-item-submenu">
+                                <a href="#" class="nav-link"><i class="icon-cogs"></i><span>Meta Data</span></a>
+
+                                <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                    <%For Each mm In db.modules.Where(Function(f) f.module_type_id = 3 And Not f.is_deleted And f.is_show).OrderBy(Function(f) f.sort_order)
+                                    %>
+                                    <li class="nav-item"><a href="Viewer.aspx?module=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>"></i> <%=mm.name %></a></li>
+                                    <%
+                                        Next %>
+                                </ul>
+                            </li>
+                            <%
+
+                    If BSAB_Regulat.Helper.IsInRole("1", Session("ROLES")) Then
+                                    %>
+
+                            <li class="nav-item nav-item-submenu">
+                                <a href="#" class="nav-link"><i class="icon-cogs"></i><span>Systems Administration</span></a>
+
+                                <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                    <%For Each mm In db.modules.Where(Function(f) f.module_type_id = 1 And Not f.is_deleted And f.is_show).OrderBy(Function(f) f.sort_order)
+                                    %>
+                                    <li class="nav-item"><a href="Viewer.aspx?module=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %>"></i> <%=mm.name %></a></li>
+                                    <%
+                    Next %>
+                                </ul>
+                            </li>
+                            <%
+                    End If                            %>
+                             
+
+                            <%
+
+                If BSAB_Regulat.Helper.IsInRole("1", Session("ROLES")) Then
+                                    %>
+                            <li class="nav-item nav-item-submenu">
+                                <a href="#" class="nav-link"><i class="icon-cogs"></i><span>Module Builder</span></a>
+
+                                <ul class="nav nav-group-sub" data-submenu-title="Layouts">
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link" data-toggle="modal" data-target="#modal_add_a_module"><i class="icon-add"></i> Create New Module </a>
+                                    </li>
+                                   <li class="nav-item">
+                                        <a href="ModuleBuilder.aspx" class="nav-link" ><i class="icon-list"></i> Module Builder </a>
+                                    </li>
+                                    
+                                    
+                                    <%For Each mm In db.modules.Where(Function(f) Not f.is_deleted And f.is_show).OrderBy(Function(f) f.sort_order)
+                                    %>
+                                    <li class="nav-item"><a href="ModuleBuilder.aspx?id=<%=mm.id.ToString %>" class="nav-link"><i class="<%=mm.icon %> "></i> <%=mm.name %></a></li>
+                                    <%
+                                        Next %>
+                                </ul>
+                            </li>
+
+                            <%
+                                End If                            %>
+
+
+                            
+                            <%
+            End If%>
+                           
+
+                            <!-- /layout -->
+
+                        </ul>
+                        
+                    </div>
+                    <!-- /main navigation -->
+
+                </div>
+            </div>
+            <!-- /sidebar content -->
+
+        </div>
+        <!-- /main sidebar -->
+
+        <div id="modal_add_a_module" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Add Module </h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body">
+
+                    <%= BSAB_Regulat.BuilderHelper.Form(db.modules.Single(Function(f) f.id = 1).module_pages.Single(Function(f) f.page_type_id = 1), "_add_module", HttpContext.Current.Request.Url.AbsoluteUri, Nothing, Nothing) %>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-link" data-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+                    <button class="btn bg-primary"><i class="icon-checkmark3 font-size-base mr-1"></i>Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- Main content -->
+        <div class="content-wrapper ">
+
+            <!-- Content area -->
+            <div class="content ">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+
+
+            </div>
+            <!-- /content area -->
+
+        </div>
+        <!-- /main content -->
+
+    </div>
+    <!-- /page content -->
+
+
+    <!-- Footer -->
+    <div class="navbar navbar-expand-lg navbar-light fixed-bottom">
+        <div class="text-center d-lg-none w-100">
+            <button type="button" class="navbar-toggler dropdown-toggle" data-toggle="collapse" data-target="#navbar-footer">
+                <i class="icon-unfold mr-2"></i>
+                Footer
+		
+            </button>
+        </div>
+
+        <div class="navbar-collapse collapse" id="navbar-footer">
+            <span class="navbar-text">&copy; <%=Date.Now.Year.ToString %> <%= Date.Now.Year.ToString & " " & BSAB_Regulat.Application.SystemSetting.copy_right_text_1 %> 
+            </span>
+
+        </div>
+    </div>
+    <!-- /footer -->
+
+    </div>
+
+
+
+        
+        <script type="text/javascript">
+
+        $('.select-minimum').select2({
+            minimumInputLength: 2,
+            minimumResultsForSearch: Infinity
+        });
+        function postFormAjax(form) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved",
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            window.location.href = data;
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+            function silentSave(f, container, page, id, prefix) {
+
+                var form = document.getElementById(f)
+                var formdata = new FormData(form);
+                //alert(formdata);
+                $.ajax(form.action, {
+                    type: form.method,  // http method
+                    data: formdata,  // data to submit
+                    cache: false,
+                    contentType: false,
+                    processData: false,
+                    enctype: 'multipart/form-data',
+                    success: function (data, status, xhr) {
+                        // alert(data);
+                        $.get("Action?action=get-form&page=" + page + "&data=" + id + "&prefix=" + prefix, function (data, status) {
+                            $("#" + container).empty().append(data);
+                            $(".select").select2();
+                            $(".summernote").summernote();
+                            $('.pickadate-strings').pickadate({
+
+                                format: 'yyyy-mm-dd',
+                                formatSubmit: 'yyyy-mm-dd',
+                                locale: {
+                                    format: 'yyyy-mm-dd'
+                                }
+                            });
+                        });
+                    },
+                    error: function (jqXhr, textStatus, errorMessage) {
+                    }
+                });
+            }
+            function silentAdd(f, container, page, id, prefix) {
+
+                var form = document.getElementById(f)
+                var formdata = new FormData(form);
+                //alert(formdata);
+                $.ajax("Action?action=get-form-add&page=" + page + "&data=" + id + "&prefix=" + prefix, {
+                    type: form.method,  // http method
+                    data: formdata,  // data to submit
+                    cache: false,
+                    contentType: false,
+                    processData: false,
+                    enctype: 'multipart/form-data',
+                    success: function (data, status, xhr) {
+                        $("#" + container).empty().append(data);
+                        $(".select").select2();
+                        $(".summernote").summernote();
+                        $('.pickadate-strings').pickadate({
+
+                            format: 'yyyy-mm-dd',
+                            formatSubmit: 'yyyy-mm-dd',
+                            locale: {
+                                format: 'yyyy-mm-dd'
+                            }
+                        });
+                        $('#datetime').AnyTime_picker({
+                            format: '%Y-%m-%d %H:%i',
+                        });
+                    },
+                    error: function (jqXhr, textStatus, errorMessage) {
+                    }
+                });
+            }
+
+
+
+        function searchAjaxPagination(button, m, start, end, page) {
+            document.getElementById("start").value = start
+            document.getElementById("end").value = end
+            document.getElementById("pagination").value = page
+            
+            //var form = document.getElementById("form-" + m)
+            //form.submit();
+            document.getElementById("button-"+m+"-"+start+"-"+end).innerHTML = "<i class='icon-spinner4 spinner mr-2'></i>"
+            $("#filter-submit-" + m).click();
+        }
+
+        function searchAjax(form, m, button) {
+            
+            //alert("Searching...");
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            $("#" + form.id + "-button-icon").removeClass('icon-search4 ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            $("#" + form.id + "-button-icon").attr('disabled', 'disabled');
+            
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    $("#" + button).click();
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-search4 mr-2')
+                    $("#" + form.id + "-button-icon").removeAttr('disabled');
+                    //alert(data)
+                    var table = $('#card-table').DataTable();
+                    table.clear();
+                    table.draw();
+                    $('#card-table').empty().append('<tbody>' + data + '</tbody>');
+                    table.draw();
+                    $(".filter-pagination").removeClass("btn-primary filter-pagination")
+                    $(".filter-pagination").removeClass("btn-light filter-pagination")
+                    $(".filter-pagination").addClass("btn-light filter-pagination")
+                    document.getElementById("button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).innerHTML = document.getElementById("start").value + " - " + document.getElementById("end").value
+                    $("#button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).removeClass("btn-light filter-pagination");
+                    $("#button-" + m + "-" + document.getElementById("start").value + "-" + document.getElementById("end").value).addClass("btn btn-primary filter-pagination");
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-search4 mr-2')
+                }
+            });
+            
+
+
+        }
+
+        function postTableRowFormAjax(form) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2')
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+
+
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+            }
+
+            function postTableCardFormAjax(form) {
+                var formdata = $("#" + form.id).serialize();
+                
+                $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2');
+                $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2');
+               
+                $.ajax(form.action, {
+                    type: form.method,  // http method
+                    data: formdata,  // data to submit
+                    dataType: 'text',
+                    cache: false,
+                    processData: true,
+                    contentType: 'application/x-www-form-urlencoded',
+                    traditional: true,
+                    success: function (data, status, xhr) {
+                        //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                        //alert("Ok: " + data + ' and data=' + formdata)
+
+                        $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2');
+                        $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2');
+
+
+                    },
+                    error: function (jqXhr, textStatus, errorMessage) {
+                        $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2');
+                        $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2');
+                        var swalInit = swal.mixin({
+                            buttonsStyling: false,
+                            confirmButtonClass: 'btn btn-danger',
+                            cancelButtonClass: 'btn btn-light'
+                        });
+
+                        swalInit.fire({
+                            title: 'Operation Unsuccessful',
+                            text: "An error occured while saving: " + errorMessage,
+                            type: 'error',
+                            showCloseButton: true,
+                            timer: 2000,
+                            onClose: function () {
+
+                            }
+                        });
+                    }
+                });
+
+
+            }
+
+        function postFormTableRowAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+
+            $("#" + form.id + "-icon").removeClass('icon-floppy-disk ml-2')
+            $("#" + form.id + "-icon").addClass('icon-spinner4 spinner mr-2')
+
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                    //alert("Ok: " + data + ' and data=' + formdata)
+
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-icon").addClass('icon-floppy-disk ml-2')
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-danger',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Unsuccessful',
+                        text: "An error occured while saving: " + errorMessage,
+                        type: 'error',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+
+                        }
+                    });
+                }
+            });
+
+
+        }
+
+        function updateFieldAjax(form) {
+            var formdata = $("#" + form.id).serialize();
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
+            $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                dataType: 'text',
+                cache: false,
+                processData: true,
+                contentType: 'application/x-www-form-urlencoded',
+                traditional: true,
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved: " + data,
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            window.location.href = form.elements["return_url"].value;
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function importDataAjax(form, container) {
+            $('.pickadate-strings').pickadate({
+
+                format: 'yyyy-mm-dd',
+                formatSubmit: 'yyyy-mm-dd',
+                locale: {
+                    format: 'yyyy-mm-dd'
+                }
+            });
+            var formdata = new FormData(form);
+            //$("#" + form.id + "-body").empty().append("Loading...")
+            //alert(formdata);
+            $.ajax(form.action, {
+                type: form.method,  // http method
+                data: formdata,  // data to submit
+                cache: false,
+                contentType: false,
+                processData: false,
+                enctype: 'multipart/form-data',
+
+                success: function (data, status, xhr) {
+                    //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+
+
+                    var swalInit = swal.mixin({
+                        buttonsStyling: false,
+                        confirmButtonClass: 'btn btn-primary',
+                        cancelButtonClass: 'btn btn-light'
+                    });
+
+                    swalInit.fire({
+                        title: 'Operation Successful',
+                        text: "Data has been saved",
+                        type: 'success',
+                        showCloseButton: true,
+                        timer: 2000,
+                        onClose: function () {
+                            $("#" + container).empty().append(data);
+                        }
+                    });
+
+                },
+                error: function (jqXhr, textStatus, errorMessage) {
+                    $("#" + form.id + "-body").append('Error' + errorMessage);
+                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
+                    $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
+                }
+            });
+
+
+        }
+
+        function deleteAjax(module_id, data_id, return_url) {
+
+            var swalInit = swal.mixin({
+                buttonsStyling: false,
+                confirmButtonClass: 'btn btn-danger',
+                cancelButtonClass: 'btn btn-success'
+            });
+
+            swalInit.fire({
+                title: 'Deletion Confirmation',
+                text: "You are about to delete this record. Are you sure? ",
+                type: 'error',
+                showCloseButton: true,
+
+                onClose: function () {
+                    $.ajax("Action.aspx/?action=delete&module=" + module_id + "&data=" + data_id, {
+                        type: "GET",  // http method
+                        dataType: 'text',
+                        contentType: 'application/x-www-form-urlencoded',
+                        success: function (data, status, xhr) {
+                            //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                            //alert(data)
+                            swalInit.fire({
+                                title: 'Deletion Successful',
+                                text: "Data has been deleted",
+                                type: 'success',
+                                showCloseButton: true,
+                                timer: 2000,
+                                onClose: function () {
+                                    window.location.href = return_url;
+                                }
+                            });
+
+
+
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+
+                }
+            });
+
+
+
+        }
+
+        function deleteAction(url, return_url) {
+
+            var swalInit = swal.mixin({
+                buttonsStyling: false,
+                confirmButtonClass: 'btn btn-danger',
+                cancelButtonClass: 'btn btn-success'
+            });
+
+            swalInit.fire({
+                title: 'Deletion Confirmation',
+                text: "You are about to delete this record. Are you sure? ",
+                type: 'error',
+                showCloseButton: true,
+
+                onClose: function () {
+                    $.ajax(url, {
+                        type: "GET",  // http method
+                        dataType: 'text',
+                        contentType: 'application/x-www-form-urlencoded',
+                        success: function (data, status, xhr) {
+                            //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
+                            //alert(data)
+                            swalInit.fire({
+                                title: 'Deletion Successful',
+                                text: "Data has been deleted",
+                                type: 'success',
+                                showCloseButton: true,
+                                timer: 2000,
+                                onClose: function () {
+                                    window.location.href = return_url;
+                                }
+                            });
+
+
+
+                        },
+                        error: function (jqXhr, textStatus, errorMessage) {
+
+                        }
+                    });
+
+                }
+            });
+
+
+
+        }
+
+
+        function SubmitForm() {
+            $("#MainContent_Save").click();
+        }
+
+        
+
+
+        function PostForm(form) {
+            //alert( form)
+            $("#" + form).submit();
+        }
+        (function ($) {
+            $.fn.getFormData = function () {
+                var data = {};
+                var dataArray = $(this).serializeArray();
+                for (var i = 0; i < dataArray.length; i++) {
+                    data[dataArray[i].name] = dataArray[i].value;
+                }
+                return data;
+            }
+        })(jQuery);
+
+
+
+        function uploadAjax(id, url) {
+            $('#' + id).fileinput({
+                browseLabel: 'Browse',
+                uploadUrl: url, // server upload action
+                uploadAsync: true,
+                maxFileCount: 5,
+                initialPreview: [],
+                browseIcon: '<i class="icon-file-plus mr-2"></i>',
+                uploadIcon: '<i class="icon-file-upload2 mr-2"></i>',
+                removeIcon: '<i class="icon-cross2 font-size-base mr-2"></i>',
+                fileActionSettings: {
+                    removeIcon: '<i class="icon-bin"></i>',
+                    removeClass: '',
+                    uploadIcon: '<i class="icon-upload"></i>',
+                    uploadClass: '',
+                    zoomIcon: '<i class="icon-zoomin3"></i>',
+                    zoomClass: '',
+                    indicatorNew: '<i class="icon-file-plus text-success"></i>',
+                    indicatorSuccess: '<i class="icon-checkmark3 file-icon-large text-success"></i>',
+                    indicatorError: '<i class="icon-cross2 text-danger"></i>',
+                    indicatorLoading: '<i class="icon-spinner2 spinner text-muted"></i>',
+                },
+                layoutTemplates: {
+                    icon: '<i class="icon-file-check"></i>',
+                    modal: modalTemplate
+                },
+                initialCaption: 'No file selected',
+                previewZoomButtonClasses: previewZoomButtonClasses,
+                previewZoomButtonIcons: previewZoomButtonIcons
+            });
+        }
+
+
+        function formatDate(date, container, format) {
+            $("#" + container).empty.append(format(new Date(date), format))
+        }
+
+
+
+
+
+        </script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="2cd91e875e8b4e398489b4e435f67f45" Name="Diagram1" ZoomLevel="71">
+        <EntityTypeShape EntityType="HEMIS_DIAModel.campus" Width="1.5" PointX="8.25" PointY="32" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.country" Width="1.5" PointX="0.75" PointY="4.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.department" Width="1.5" PointX="10.5" PointY="32.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.facility" Width="1.5" PointX="10.5" PointY="38.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.faculty" Width="1.5" PointX="5.25" PointY="28.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.gender" Width="1.5" PointX="7.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.hei_programme_accreditations" Width="1.5" PointX="12.75" PointY="31.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.hei_registrations" Width="1.5" PointX="3" PointY="2.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.indicator" Width="1.5" PointX="5.25" PointY="40" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.institution" Width="1.5" PointX="3" PointY="33.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.learning_programmes_details" Width="1.5" PointX="5.25" PointY="10.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.management_team_details" Width="1.5" PointX="5.25" PointY="3.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.programme" Width="1.5" PointX="15.75" PointY="31.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.region" Width="1.5" PointX="0.75" PointY="28.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.research_outputs" Width="1.5" PointX="5.25" PointY="46.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.role" Width="1.5" PointX="7.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.staff" Width="1.5" PointX="9.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.student" Width="1.5" PointX="18.75" PointY="31.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.subject" Width="1.5" PointX="12.75" PointY="39.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="HEMIS_DIAModel.user" Width="1.5" PointX="9.75" PointY="8.75" IsExpanded="true" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_campuses_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_campuses_regions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_facilities_campuses" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_hei_programme_accreditations_campuses" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_programmes_campuses" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_hei_registrations_countries" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_management_team_details_countries" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_departments_faculties" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_departments_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_hei_programme_accreditations_departments" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_programmes_departments" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_students_departments" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_subjects_departments" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_facilities_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_faculties_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_hei_programme_accreditations_faculties" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_programmes_faculties" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_students_faculties" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_hei_programme_accreditations_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_hei_programme_accreditations_programmes" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_learning_programmes_details_hei_registrations" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_management_team_details_hei_registrations" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_indicators_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_institutions_regions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_programmes_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_research_outputs_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_students_institutions" ManuallyRouted="false" />
+        <AssociationConnector Association="HEMIS_DIAModel.FK_subjects_institutions" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

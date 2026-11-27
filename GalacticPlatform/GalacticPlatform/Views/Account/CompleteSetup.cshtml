@@ -1,0 +1,109 @@
+﻿@using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_RegulatGen;
+@model AccountViewModel;
+@{
+	//ViewData["Title"] = Model.Module.name;
+	//ViewData["SubTitle"] = Model.Page.name;
+	var data = UIHelper.GetModuleData(Helper.Getbase64Url(Model.Module.id.ToString(), Model.Id),Model.Session);
+	ViewData["Title"] = "Complete Setup";
+	ViewData["SubTitle"] = data[Model.Module.alias];
+}
+@{
+	Model.Page.name = "Complete Setup";
+	Model.Page.module.name = data[Model.Module.alias].ToString();
+	//var html = UIHelper.ShowViewPortal(Helper.Getbase64Url(Model.Module.id.ToString(), Model.Id), Model.Session, Model.Form, Model.ReturnUrl);
+	var html = BuilderHelper.Form2html(Model.Page, "Profile_" + data["id"].ToString(), Model.ReturnUrl, Model.Form, Model.Session, data, null, null, false, null, null, false, true, "/PostAjax/", "", true, false, true);
+}
+<div id="detail-container">
+	@* <div class="card-group-vertical">
+		<div class="card border shadow-none">
+			<div class="card-header">
+				<h6 class="mb-0">
+					<a data-bs-toggle="collapse" class="d-flex align-items-center text-body" href="#collapsible-card-indicator-left1">
+						<i class="ph-caret-down collapsible-indicator me-2"></i>
+						Edit Record: @data[Model.Module.alias]
+					</a>
+				</h6>
+			</div>
+
+			<div id="collapsible-card-indicator-left1" class="collapse show">
+				<div class="card-body">
+					
+				</div>
+			</div>
+		</div>
+
+
+		@{
+			foreach (var s in Model.Db.module_items.Where(f => f.foreign_module_id == Model.Module.id))
+			{
+				Boolean subscribed = Helper.IsSubscribed(Model.Entity, Model.Db.modules.FirstOrDefault(f => f.id == s.module_id), Model.Db);
+				if (subscribed)
+				{
+					<div class="card border shadow-none">
+						<div class="card-header  text-white d-flex justify-content-between">
+							<h6 class="mb-0">
+								<a class="collapsed d-flex align-items-center " data-bs-toggle="collapse" href="#collapsible-card-indicator-left-@s.id">
+									<i class="ph-caret-down collapsible-indicator me-2"></i>
+									@s.module.name
+								</a>
+							</h6>
+						</div>
+
+						<div id="collapsible-card-indicator-left-@s.id" class="collapse show">
+							<div class="card-body">
+								@{
+									List<BSAB_RegulatGen.FormValue> hiddens = new List<FormValue>();
+									hiddens.Add(new FormValue(s.database_column, data["id"].ToString()));
+									var datatable = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(s.module, s.database_column + " = " + data["id"].ToString());
+									module_pages p;
+									var htmlF = "";
+									if (s.module.module_type_id == 2)
+									{
+										htmlF = BSAB_RegulatGen.BuilderHelper.ShowTableRecordhtml(s.module.module_pages.First(f => f.page_type_id == 4), s.id.ToString(), Model.ReturnUrl, datatable, datatable, Model.Session, Model.Form, hiddens, true, true, null, false, false, 0, false, null, "/PostAjax/", false);
+									}
+									if (s.module.module_type_id == 3)
+									{
+										var sl = s.module.module_items.Where(f => f.foreign_module_id != Guid.Empty && f.foreign_module_id != Model.Module.id && f.module1.module_type_id == 7);
+										if (sl.ToList().Count > 0)
+										{
+											htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtmlMeta(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null);
+
+										}
+										else
+										{
+											htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtml(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null, true);
+
+										}
+
+									}
+
+								}
+
+
+								@Html.Raw(htmlF)
+							</div>
+						</div>
+					</div>
+
+				}
+			}
+		}
+
+
+
+
+	</div>
+ *@
+	@Html.Raw(html)
+</div>
+
+
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}
+
+

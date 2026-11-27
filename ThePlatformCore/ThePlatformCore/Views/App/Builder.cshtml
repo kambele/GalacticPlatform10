@@ -1,0 +1,456 @@
+﻿@using BSAB_Regulat;
+@using ThePlatformCore.ViewModel;
+@using System.Data;
+@using BSAB_Regulat;
+@model AppViewModel;
+@{
+    //ViewData["Title"] = Model.Module.name;
+    //ViewData["SubTitle"] = Model.Page.name;
+    Layout = "_LayoutPlatformLimitless";
+
+
+    ViewData["Title"] = "App Builder";
+    ViewData["SubTitle"] = Model.App.app_name;
+    
+    
+    var data = DatabaseHelp.GetModuleData(Model.Module, Model.Id).Rows;
+    var d = data[0];
+    var editAppHtml = BSAB_Regulat.BuilderHelper.Form2html(Model.Module.module_pages.FirstOrDefault(f => f.page_type_id == 2), "Edit-" + Model.Id, Model.ReturnUrl, Model.Form, Model.Session, d);
+
+}
+
+<div class="row">
+    <div id="appDetails" class="col-md-4" style="display: block;">
+        @Html.Raw(editAppHtml)
+    </div>
+    <div id="appMenu" class="col-md-8" style="display: block;">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title">App Menu Tree</h6>
+                <p class="" style="text-align: right;">
+                    <button id="createParentBtn" data-bs-toggle="modal" data-bs-target="#createAppMenu" class="btn btn-default btn-sm"><i class="ph-circles-three-plus me-3"></i> Create Menu</button>
+                    <button style="visibility: hidden;" id="editBtn" onclick="return checkEdit();" class="btn btn-primary btn-sm"><i class="icon-pencil"></i> Edit App</button>
+                    <button id="buildBtn" onclick="return checkTree();" class="btn btn-success btn-sm"><i class="ph-robot"></i> Build</button>
+                    <a href="/App/Launch/@Model.Id" target="_blank" class="btn btn-secondary btn-sm"><i class="ph-airplane-takeoff "></i> Launch</a>
+                </p>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table tree-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 46px;"></th>
+                                <th style="width: 80px;">#</th>
+                                <th>Menu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+
+        </div>
+
+
+
+    </div>
+
+    <div id="appDesigner" class="col-md-7" style="display: none;">
+        <h1 style="text-align:center;">Loading menu designer, please wait...</h1>
+    </div>
+
+
+</div>
+<div id="createAppMenu" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Create Parent Menu</h5>
+                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <form method="post" action="/api/ActionAPI" onsubmit="event.preventDefault(); return postApiAction(this, '@Model.ReturnUrl');">
+                    <div class="form-group">
+                        <label>Menu Name</label>
+                        <input type="text" name="Name" id="Name" class="form-control" placeholder="App Menu Name" />
+                    </div>
+                    <div class="form-group">
+                        <label>Sort Order</label>
+                        <input type="number" name="Sort_Order" id="Sort_Order" class="form-control" placeholder="Sort Order" />
+                    </div>
+                    <div class="form-group">
+                        <label>Main View Type</label>
+                        <select class="form-control" id="ViewType" name="ViewType">
+                            <option> -- Container -- </option>
+                            @{
+                                foreach (var v in Model.ViewTypes)
+                                {
+                                        <option value="@v.Name">@v.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <input type="hidden" name="dataID" value="@Model.Id" />
+                    <input type="hidden" name="actionName" value="AddAppMenu" />
+                    <input type="hidden" name="prefix" value="" />
+                    <input type="hidden" name="MenuKey" value="" />
+                    <button type="submit" class="btn bg-primary"><i class="icon-envelope mr-1"></i> Create</button>
+                </form>
+
+
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+@section SideBarRight {
+    @{
+        if (Model.Id == null)
+        {
+
+        }
+        else
+        {
+    <div class="sidebar sidebar-end sidebar-expand-xl">
+
+                    <!-- Expand button -->
+                    <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
+                        <i class="ph-caret-left"></i>
+                    </button>
+                    <!-- /expand button -->
+                    <!-- Sidebar content -->
+                    <div class="sidebar-content">
+
+                        <!-- Header -->
+                        <div class="sidebar-section sidebar-section-body d-flex align-items-center pb-0">
+                            <h5 class="mb-0">Sidebar</h5>
+                            <div class="ms-auto">
+                                <button type="button" class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-control sidebar-end-toggle d-none d-xl-inline-flex">
+                                    <i class="ph-arrows-left-right"></i>
+                                </button>
+
+                                <button type="button" class="btn btn-light border-transparent btn-icon rounded-pill btn-sm sidebar-mobile-end-toggle d-xl-none">
+                                    <i class="ph-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- /header -->
+                        <!-- Sidebar search -->
+                        <!-- /sidebar search -->
+                        <!-- Actions -->
+                        <!-- Actions -->
+                        <div class="sidebar-section">
+                            <div class="sidebar-section-header border-bottom">
+                                <span class="fw-semibold">Actions</span>
+                                <div class="ms-auto">
+                                    <a href="#sidebar-actions" class="text-reset" data-bs-toggle="collapse">
+                                        <i class="ph-caret-down collapsible-indicator"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="collapse show" id="sidebar-actions">
+                                <div class="sidebar-section-body">
+                                    <button data-bs-toggle="modal" data-bs-target="#Edit_@Model.Id" type="button" class="btn btn-primary">
+                                        <i class="ph-pencil"></i>
+                                        Edit
+                                    </button>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- /actions -->
+                        <!-- Sub navigation -->
+                        <div class="sidebar-section">
+                            <div class="sidebar-section-header border-bottom">
+                                <span class="fw-semibold">Navigation</span>
+                                <div class="ms-auto">
+                                    <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
+                                        <i class="ph-caret-down collapsible-indicator"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="collapse show" id="sidebar-navigation">
+                                <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
+                                    <li class="nav-item-header opacity-50">Actions</li>
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modal_add_item">
+                                            <i class="ph-plus-circle me-3"></i>
+                                            Create Item
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a onclick="return loadViewAjax('/Ajax/BuilderItems?id=@Model.Module.id.ToString()','builder-items-container');" href="#" class="nav-link">
+                                            <i class="ph-circles-three-plus me-3"></i>
+                                            Module Items
+                                        </a>
+                                    </li>
+
+                                    <li class="nav-item">
+                                        <a onclick="deleteActionMsg('/Action/DeleteModule?id=@Model.Module.id.ToString()','Delete @Model.Module.name Module','You are about to delete','Yes, Delete','No, Cancel', '/Module/Developer' );" href="#" class="nav-link text-danger">
+                                            <i class="icon-trash me-3"></i>
+                                            Delete Module
+                                        </a>
+                                    </li>
+                                    <li class="nav-item-header opacity-50">Data</li>
+                                    <li class="nav-item">
+                                        <a href="/Module/?name=@Model.Module.slug" class="nav-link">
+                                            <i class="ph-circles-three-plus me-3"></i>
+                                            Browse
+                                        </a>
+                                    </li>
+                                    <li class="nav-item-header opacity-50">Module Schema</li>
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modal_copy_module_items">
+                                            <i class="icon-copy  me-3"></i>
+                                            Copy
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modal_update_module_items">
+                                            <i class="icon-copy  me-3"></i>
+                                            Update
+                                        </a>
+                                    </li>
+
+                                    <li class="nav-item-header opacity-50">Module Pages</li>
+                                    @{
+                                    foreach (var p in Model.Module.module_pages)
+                                    {
+                                                <li class="nav-item">
+                                                    <a onclick="return loadViewAjax('/Ajax/BuilderPage?id=@p.id.ToString()','builder-items-container');" href="#" class="nav-link">
+                                                        <i class="@p.icon me-3"></i>
+                                                        @p.name
+
+                                                    </a>
+                                                </li>
+                                    }
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- /sub navigation -->
+                        <!-- Online users -->
+
+                    </div>
+                    <!-- /sidebar content -->
+
+                </div>
+        }
+    }
+
+}
+<script type="text/javascript">
+    $('.tree-table').fancytree({
+        extensions: ['table'],
+        checkbox: false,
+        table: {
+            indentation: 20,      // indent 20px per node level
+            nodeColumnIdx: 2,     // render the node title into the 2nd column
+            checkboxColumnIdx: 0  // render the checkboxes into the 1st column
+        },
+        source: {
+            url: '/api/ActionApi/@Model.Id/?name=GetAppMenu'
+        },
+        lazyLoad: function (event, data) {
+            data.result = { url: 'ajax-sub2.json' }
+        },
+        renderColumns: function (event, data) {
+            var node = data.node,
+                $tdList = $(node.tr).find('>td');
+
+            // (index #0 is rendered by fancytree by adding the checkbox)
+            $tdList.eq(1).text(node.getIndexHier()).addClass('alignRight');
+
+            // (index #2 is rendered by fancytree)
+
+        },
+        click: function (event, data) {
+            var node = data.node,
+                // Only for click and dblclick events:
+                // 'title' | 'prefix' | 'expander' | 'checkbox' | 'icon'
+                targetType = data.targetType;
+
+            //$('#editAppMenu_' + node.key).modal('show');
+            getAppMenuDesigner('@Model.Id', node.key);
+        },
+        expandAll: true, 
+    });
+</script>
+
+<script>
+    function getAppMenuDesigner(id, key) {
+        document.getElementById("appDetails").style.display = "none";
+        document.getElementById("appDesigner").style.display = "block";
+        document.getElementById("editBtn").style.visibility = "visible";
+
+        $("#appMenu").removeClass('col-md-8');
+        $("#appMenu").addClass('col-md-5');
+
+        $("#appDesigner").empty().append('<div class="loading-widget"><h1>Loading, Please wait....</h1></div>');
+
+        $.get('/App/MenuDesigner/?id='+id+"&key="+key, function (data, status) {
+            $("#appDesigner").empty().append(data);           
+        });
+    }
+    function getAppEditor(id, key) {
+        document.getElementById("appDetails").style.display = "block";
+        document.getElementById("appDesigner").style.display = "none";
+        document.getElementById("editBtn").style.visibility = "hidden";
+
+        $("#appMenu").removeClass('col-md-5');
+        $("#appMenu").addClass('col-md-8');
+    }
+    function checkTree() {
+
+        var selNodes = $(".tree-table").fancytree("getTree").getSelectedNodes();
+        var selData = $.map(selNodes, function (n) {
+            getAppMenuDesigner('@Model.Id', selNodes.title);
+        });
+    }
+    function checkEdit() {
+
+        var selNodes = $(".tree-table").fancytree("getTree").getSelectedNodes();
+        var selData = $.map(selNodes, function (n) {
+            getAppEditor('@Model.Id', selNodes.title);
+        });
+    }
+</script>
+
+<script>
+
+
+    // A $( document ).ready() block.
+    $(document).ready(function () {
+        $(".tree-table").fancytree("getTree").expandAll();
+    });
+   
+</script>
+
+
+@{
+    if (Model.AppModel != null)
+    {
+        if (Model.AppModel.appMenus != null)
+        {
+            if (Model.AppModel.appMenus.Count > 0)
+            {
+                var count = 0;
+                foreach (var menu in Model.AppModel.appMenus)
+                {
+                    count = count + 1;
+                    var modalKey = "";
+                    if (menu.Key == null || menu.Key == "")
+                    {
+                        modalKey = "_" + count.ToString();
+                    }
+                    else
+                    {
+                        modalKey = menu.Key;
+                    }
+    <div id="editAppMenu_@modalKey" class="modal fade">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="icon-menu7 mr-2"></i>&nbsp;Edit Menu: @menu.Title</h5>
+                                        <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <button data-bs-toggle="modal" data-bs-target="#addAppSubMenu_@modalKey" class="btn btn-primary"><i class="ph-pencil"></i> Add Sub Menu</button>
+                                        <form method="post" action="/api/ActionAPi/" onsubmit="event.preventDefault(); return postApiAction(this, '@Model.ReturnUrl');">
+                                            <div class="form-group">
+                                                <label>Menu Name</label>
+                                                <input value="@menu.AppMenuDefinition.Name" type="text" name="Name" class="form-control" placeholder="App Menu Name" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Sort Order</label>
+                                                <input value="@menu.AppMenuDefinition.Sort_Order" type="number" name="Sort_Order" class="form-control" placeholder="Sort Order" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Main View Type</label>
+                                                <select asp-for="@menu.AppMenuDefinition.ViewType" class="form-control" id="AddParentMenuContainer" name="ViewType">
+                                                    <option> -- Container -- </option>
+                                                    @{
+                                                    foreach (var v in Model.ViewTypes)
+                                                    {
+                                                                <option value="@v.Name">@v.Name</option>
+                                                    }
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <input type="hidden" name="dataID" value="@Model.Id" />
+                                                <input type="hidden" name="actionName" value="EditAppMenu" />
+                                                <input type="hidden" name="prefix" value="" />
+                                                <input type="hidden" name="MenuKey" value="@menu.Key" />
+                                            </div>
+                                            <div class="form-group">
+                                                <button type="submit" class="btn bg-primary"><i class="icon-checkmark4  mr-1"></i> Update</button>
+                                            </div>
+
+                                        </form>
+
+
+
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button class="btn btn-link" data-bs-dismiss="modal"><i class="icon-cross2 font-size-base mr-1"></i>Close</button>
+
+                                    </div>
+                                </div>
+                            </div>
+    </div>
+                }
+            }
+        }
+    }
+}
+
+
+
+@{
+    if (Model.AppModel != null)
+    {
+        if (Model.AppModel.appMenus != null)
+        {
+            if (Model.AppModel.appMenus.Count > 0)
+            {
+                var count = 0;
+                foreach (var menu in Model.AppModel.appMenus)
+                {
+                    count = count + 1;
+                    var modalKey = "";
+                    if (menu.Key == null || menu.Key == "")
+                    {
+                        modalKey = "_" + count.ToString();
+                    }
+                    else
+                    {
+                        modalKey = menu.Key;
+                    }
+    
+                }
+            }
+        }
+    }
+}

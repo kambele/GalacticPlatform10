@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "restore": {
+    "D:\\Development\\Platform\\PlatformApi\\PlatformApi.csproj": {}
+  },
+  "projects": {
+    "D:\\Development\\Platform\\BSAB_Regulat\\BSAB_Regulat\\BSAB_Regulat.vbproj": {
+      "restore": {
+        "projectUniqueName": "D:\\Development\\Platform\\BSAB_Regulat\\BSAB_Regulat\\BSAB_Regulat.vbproj",
+        "projectName": "BSAB_Regulat",
+        "projectPath": "D:\\Development\\Platform\\BSAB_Regulat\\BSAB_Regulat\\BSAB_Regulat.vbproj",
+        "frameworks": {
+          "net472": {
+            "projectReferences": {}
+          }
+        }
+      },
+      "frameworks": {
+        "net472": {}
+      }
+    },
+    "D:\\Development\\Platform\\PlatformApi\\PlatformApi.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\Development\\Platform\\PlatformApi\\PlatformApi.csproj",
+        "projectName": "PlatformApi",
+        "projectPath": "D:\\Development\\Platform\\PlatformApi\\PlatformApi.csproj",
+        "packagesPath": "C:\\Users\\mshigwedha\\.nuget\\packages\\",
+        "outputPath": "D:\\Development\\Platform\\PlatformApi\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\mshigwedha\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net6.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net6.0": {
+            "targetAlias": "net6.0",
+            "projectReferences": {
+              "D:\\Development\\Platform\\BSAB_Regulat\\BSAB_Regulat\\BSAB_Regulat.vbproj": {
+                "projectPath": "D:\\Development\\Platform\\BSAB_Regulat\\BSAB_Regulat\\BSAB_Regulat.vbproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        }
+      },
+      "frameworks": {
+        "net6.0": {
+          "targetAlias": "net6.0",
+          "dependencies": {
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[6.5.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.AspNetCore.App": {
+              "privateAssets": "none"
+            },
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\7.0.400\\RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
