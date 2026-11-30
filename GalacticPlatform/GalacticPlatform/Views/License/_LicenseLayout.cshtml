@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - GalacticPlatform</title>
+    <link href="~/assets/fonts/inter/inter.css" rel="stylesheet" />
+    <link href="~/assets/icons/phosphor/styles.min.css" rel="stylesheet" />
+    <link href="~/assets/css/ltr/all.min.css" rel="stylesheet" />
+</head>
+<body>
+    <nav class="navbar navbar-dark navbar-static py-2" aria-label="Platform">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="@Url.Content("~/")">GalacticPlatform</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="navbar-nav-link rounded" asp-area="Identity" asp-page="/Account/Login"
+                   asp-route-returnUrl="@Url.Action("Index", "License", new { area = "" })">Sign in</a>
+            }
+        </div>
+    </nav>
+    <main>
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

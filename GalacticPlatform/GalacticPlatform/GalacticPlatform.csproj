@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Update="Licensing\license.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="Content\bootstrap-theme.css" />
     <None Remove="Content\bootstrap-theme.css.map" />
     <None Remove="Content\bootstrap-theme.min.css" />

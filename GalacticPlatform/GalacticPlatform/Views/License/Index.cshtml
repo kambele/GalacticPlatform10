@@ -1,0 +1,387 @@
+@using ThePlatformCore.Models.Licensing
+@model ThePlatformCore.Models.Licensing.LicenseStatusViewModel
+
+@{
+    ViewData["Title"] = "License";
+    var license = Model.Validation.License;
+    var statusClass = Model.Validation.IsValid ? "success" : "danger";
+    var licensedFeatures = new HashSet<string>(license?.Features ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+    var selectedGeneratorFeatures = new HashSet<string>(Model.LicenseGenerator.SelectedFeatures ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+    Layout = "_LicenseLayout";
+}
+
+<style>
+    .license-generator { border: 1px solid #cfe1e2; background: linear-gradient(135deg, #f8fcfc 0%, #eef8f6 100%); }
+    .license-generator__mark { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: .65rem; color: #fff; background: linear-gradient(145deg, #0b6f78, #0f9b8e); font-size: 1.15rem; }
+    .license-feature-picker { min-height: 15rem; background: #fff; }
+    .license-command-output { color: #d7f9f3; border-color: #173b45; background: #102a33; line-height: 1.55; resize: vertical; }
+    .license-command-output:focus { color: #d7f9f3; border-color: #2a8f91; background: #102a33; box-shadow: 0 0 0 .2rem rgba(15,155,142,.16); }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div>
+                        <h5 class="mb-0">GalacticPlatform License</h5>
+                        <div class="text-muted small">Signed offline RSA license validation</div>
+                    </div>
+                    <span class="badge bg-@statusClass">@Model.Validation.Status</span>
+                </div>
+
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(Model.UploadMessage))
+                    {
+                        <div class="alert alert-info">@Model.UploadMessage</div>
+                    }
+
+                    <div class="alert alert-@statusClass">
+                        <strong>@(Model.Validation.IsValid ? "License valid" : "License not valid")</strong><br />
+                        @Model.Validation.Message
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Customer</div>
+                                <div class="fw-semibold">@(license?.Customer ?? "Not installed")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Application</div>
+                                <div class="fw-semibold">@(license?.Application ?? "Not installed")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Application Type</div>
+                                <div class="fw-semibold">@(license == null ? "-" : LicenseApplicationTypes.Normalize(license.ApplicationType))</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Issued On</div>
+                                <div class="fw-semibold">@(license?.IssuedOn.ToString("yyyy-MM-dd HH:mm") ?? "-")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Expires On</div>
+                                <div class="fw-semibold">@(license?.ExpiresOn.ToString("yyyy-MM-dd HH:mm") ?? "-")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Maximum Active Users</div>
+                                <div class="fw-semibold">@(license?.MaxUsers.ToString() ?? "-")</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Current Machine Binding</label>
+                        <textarea class="form-control font-monospace" rows="2" readonly>@Model.Validation.CurrentMachineBinding</textarea>
+                        <div class="form-text">Use this value when issuing a license that must be locked to this server.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Licensed Features</label>
+                        @if (license?.Features?.Any() == true)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var feature in license.Features)
+                                {
+                                    <span class="badge bg-primary">@feature</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-muted">No feature list available.</div>
+                        }
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Available Feature Catalogue</label>
+                        <p class="text-muted small mb-2">Built from active system component codes and the platform control features.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var feature in Model.AvailableFeatures)
+                            {
+                                <span class="badge @(licensedFeatures.Contains(feature) ? "bg-success" : "bg-light text-muted border")">
+                                    <i class="@(licensedFeatures.Contains(feature) ? "ph-check-circle" : "ph-lock-key") me-1"></i>@feature
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <div class="card bg-light border-0 h-100">
+                                <div class="card-body">
+                                    <h6 class="mb-3">Install License</h6>
+                                    <form asp-action="Install" method="post" enctype="multipart/form-data">
+                                        @Html.AntiForgeryToken()
+
+                                        @if (Model.SetupKeyRequired)
+                                        {
+                                            <div class="mb-3">
+                                                <label class="form-label">Setup Key</label>
+                                                <input type="password" name="setupKey" class="form-control" placeholder="Configured setup key" />
+                                            </div>
+                                        }
+
+                                        <div class="mb-3">
+                                            <label class="form-label">License File</label>
+                                            <input type="file" name="licenseFile" class="form-control" accept=".json,application/json" />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Or Paste License JSON</label>
+                                            <textarea name="licenseJson" class="form-control font-monospace" rows="8" placeholder="{ &quot;license&quot;: ..., &quot;signature&quot;: ... }"></textarea>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary">Install License</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card bg-light border-0 h-100">
+                                <div class="card-body">
+                                    <h6 class="mb-3">Runtime Status</h6>
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-5">Enforcement</dt>
+                                        <dd class="col-sm-7">@(Model.EnforcementEnabled ? "Enabled" : "Disabled")</dd>
+
+                                        <dt class="col-sm-5">License Path</dt>
+                                        <dd class="col-sm-7 text-break">@Model.LicensePath</dd>
+
+                                        <dt class="col-sm-5">Active Users</dt>
+                                        <dd class="col-sm-7">@Model.ActiveUsers.Count</dd>
+                                    </dl>
+
+                                    @if (Model.CanGenerateLicense && Model.ActiveUsers.Any())
+                                    {
+                                        <hr />
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>User</th>
+                                                        <th>Last Seen UTC</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var user in Model.ActiveUsers)
+                                                    {
+                                                        <tr>
+                                                            <td>@user.UserKey</td>
+                                                            <td>@user.LastSeenUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.CanGenerateLicense)
+                    {
+                        <section class="license-generator rounded-3 p-3 p-lg-4 mt-4" id="license-command-generator">
+                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="license-generator__mark"><i class="ph-terminal-window"></i></span>
+                                    <div>
+                                        <div class="text-uppercase text-success fw-semibold small">System administrator tool</div>
+                                        <h5 class="mb-1">License generation command</h5>
+                                        <p class="text-muted small mb-0">Compose an offline signing command. The private key remains outside GalacticPlatform.</p>
+                                    </div>
+                                </div>
+                                <span class="badge bg-white text-success border border-success-subtle px-3 py-2"><i class="ph-shield-check me-1"></i>Admin only</span>
+                            </div>
+
+                            <form asp-action="GenerateCommand" method="post">
+                                @Html.AntiForgeryToken()
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                                <div class="row g-3">
+                                    <div class="col-lg-6">
+                                        <label asp-for="LicenseGenerator.Customer" class="form-label"></label>
+                                        <input asp-for="LicenseGenerator.Customer" class="form-control" autocomplete="organization" />
+                                        <span asp-validation-for="LicenseGenerator.Customer" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-4 col-lg-3">
+                                        <label asp-for="LicenseGenerator.Application" class="form-label"></label>
+                                        <select asp-for="LicenseGenerator.Application" class="form-select">
+                                            <option value="GalacticPlatform">GalacticPlatform</option>
+                                        </select>
+                                        <span asp-validation-for="LicenseGenerator.Application" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-4 col-lg-3">
+                                        <label asp-for="LicenseGenerator.ApplicationType" class="form-label"></label>
+                                        <select asp-for="LicenseGenerator.ApplicationType" class="form-select">
+                                            <option value="Standard">Standard</option>
+                                            <option value="Regulatory">Regulatory</option>
+                                        </select>
+                                        <div class="form-text">Standard uses /; Regulatory uses /RegTech.</div>
+                                        <span asp-validation-for="LicenseGenerator.ApplicationType" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-4 col-lg-3">
+                                        <label asp-for="LicenseGenerator.ExpiresOn" class="form-label"></label>
+                                        <input asp-for="LicenseGenerator.ExpiresOn" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+                                        <span asp-validation-for="LicenseGenerator.ExpiresOn" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-4 col-lg-3">
+                                        <label asp-for="LicenseGenerator.MaxUsers" class="form-label"></label>
+                                        <input asp-for="LicenseGenerator.MaxUsers" type="number" min="1" max="1000000" class="form-control" />
+                                        <span asp-validation-for="LicenseGenerator.MaxUsers" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-lg-9">
+                                        <label asp-for="LicenseGenerator.ProjectPath" class="form-label"></label>
+                                        <input asp-for="LicenseGenerator.ProjectPath" class="form-control font-monospace" spellcheck="false" />
+                                        <span asp-validation-for="LicenseGenerator.ProjectPath" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <label asp-for="LicenseGenerator.PrivateKeyPath" class="form-label"></label>
+                                        <input asp-for="LicenseGenerator.PrivateKeyPath" class="form-control font-monospace" spellcheck="false" />
+                                        <div class="form-text">Only the path is used to compose the command. The key is never uploaded.</div>
+                                        <span asp-validation-for="LicenseGenerator.PrivateKeyPath" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <label asp-for="LicenseGenerator.OutputPath" class="form-label"></label>
+                                        <input asp-for="LicenseGenerator.OutputPath" class="form-control font-monospace" spellcheck="false" />
+                                        <span asp-validation-for="LicenseGenerator.OutputPath" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <label asp-for="LicenseGenerator.MachineBindingMode" class="form-label">Binding mode</label>
+                                        <select asp-for="LicenseGenerator.MachineBindingMode" class="form-select" data-license-binding-mode>
+                                            <option value="CURRENT">Current server</option>
+                                            <option value="CUSTOM">Custom machine</option>
+                                            <option value="NONE">Portable / unbound</option>
+                                        </select>
+                                        <span asp-validation-for="LicenseGenerator.MachineBindingMode" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-lg-8">
+                                        <label asp-for="LicenseGenerator.MachineBinding" class="form-label"></label>
+                                        <input asp-for="LicenseGenerator.MachineBinding" class="form-control font-monospace" data-license-binding-value data-current-binding="@Model.Validation.CurrentMachineBinding" spellcheck="false" />
+                                        <span asp-validation-for="LicenseGenerator.MachineBinding" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="d-flex align-items-end justify-content-between gap-3 mb-2">
+                                            <div>
+                                                <label asp-for="LicenseGenerator.SelectedFeatures" class="form-label mb-0"></label>
+                                                <div class="form-text mt-0">Use Ctrl or Command to select individual features.</div>
+                                            </div>
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-light" data-feature-selection="all">Select all</button>
+                                                <button type="button" class="btn btn-light" data-feature-selection="none">Clear</button>
+                                            </div>
+                                        </div>
+                                        <select asp-for="LicenseGenerator.SelectedFeatures" class="form-select license-feature-picker" multiple data-license-features>
+                                            @foreach (var feature in Model.AvailableFeatures)
+                                            {
+                                                if (selectedGeneratorFeatures.Contains(feature))
+                                                {
+                                                    <option value="@feature" selected>@feature</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@feature">@feature</option>
+                                                }
+                                            }
+                                        </select>
+                                        <span asp-validation-for="LicenseGenerator.SelectedFeatures" class="text-danger small"></span>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+                                    <div class="small text-muted"><i class="ph-info me-1"></i>Generation occurs only when you run the resulting command in your secure licensing environment.</div>
+                                    <button type="submit" class="btn btn-primary"><i class="ph-code me-2"></i>Generate command</button>
+                                </div>
+                            </form>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.GeneratedCommand))
+                            {
+                                <div class="mt-4 pt-4 border-top" data-license-command-result>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                        <div>
+                                            <h6 class="mb-1">Generated PowerShell command</h6>
+                                            <div class="text-muted small">Review the values, then run this on the secured license-generation machine.</div>
+                                        </div>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-light" data-copy-license-command><i class="ph-copy me-1"></i>Copy</button>
+                                            <button type="button" class="btn btn-light" data-download-license-command><i class="ph-download-simple me-1"></i>Download .ps1</button>
+                                        </div>
+                                    </div>
+                                    <textarea class="form-control font-monospace license-command-output" rows="7" readonly data-license-command>@Model.GeneratedCommand</textarea>
+                                </div>
+                            }
+                        </section>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const bindingMode = document.querySelector('[data-license-binding-mode]');
+        const bindingValue = document.querySelector('[data-license-binding-value]');
+        const featureSelect = document.querySelector('[data-license-features]');
+
+        const syncBinding = () => {
+            if (!bindingMode || !bindingValue) return;
+            const mode = bindingMode.value;
+            const currentBinding = bindingValue.dataset.currentBinding || '';
+            bindingValue.readOnly = mode !== 'CUSTOM';
+            if (mode === 'CURRENT') bindingValue.value = currentBinding;
+            if (mode === 'NONE') bindingValue.value = '';
+            if (mode === 'CUSTOM' && bindingValue.value === currentBinding) bindingValue.value = '';
+        };
+
+        bindingMode?.addEventListener('change', syncBinding);
+        syncBinding();
+
+        document.querySelectorAll('[data-feature-selection]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (!featureSelect) return;
+                const selectAll = button.dataset.featureSelection === 'all';
+                Array.from(featureSelect.options).forEach(option => option.selected = selectAll);
+            });
+        });
+
+        const commandField = document.querySelector('[data-license-command]');
+        document.querySelector('[data-copy-license-command]')?.addEventListener('click', async event => {
+            if (!commandField) return;
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(commandField.value);
+            } else {
+                commandField.focus();
+                commandField.select();
+                document.execCommand('copy');
+                commandField.setSelectionRange(0, 0);
+            }
+            event.currentTarget.innerHTML = '<i class="ph-check me-1"></i>Copied';
+        });
+
+        document.querySelector('[data-download-license-command]')?.addEventListener('click', () => {
+            if (!commandField) return;
+            const blob = new Blob([commandField.value + '\r\n'], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'generate-galactic-license.ps1';
+            link.click();
+            URL.revokeObjectURL(link.href);
+            link.remove();
+        });
+
+        document.querySelector('[data-license-command-result]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    })();
+</script>

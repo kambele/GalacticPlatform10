@@ -6,6 +6,10 @@
 @inject UserManager<IdentityUser> UserManager
 @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
 @{
+    var hasForms = Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Forms);
+    var hasSubmissions = hasForms && Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Submissions);
+    var hasSubscriptions = Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Subscriptions);
+    var hasEntityProfiles = Context.Session.HasLicensedFeature(LicenseFeatureCatalog.EntityProfiles);
 
     Dictionary<string, object> sessions = new Dictionary<string, object>();
     if (HttpContextAccessor.HttpContext.Session != null)
@@ -1350,6 +1354,10 @@
                             @{
                                 foreach (var c in db.system_components.Where(f => f.is_deleted == false))
                                 {
+                                    if (!Context.Session.HasLicensedFeature(string.IsNullOrWhiteSpace(c.code) ? c.name : c.code))
+                                    {
+                                        continue;
+                                    }
                                     <div class="col" style="text-align: center;">
                                         <button onclick="location.href = '/Account/SetModule/?moduleID=@c.id.ToString()';" type="button" class="dropdown-item text-wrap h-100 align-items-center border-end-sm border-bottom p-3 ">
                                             <div>
@@ -1391,12 +1399,15 @@
                                 <i class="ph-user-circle me-2"></i>
                                 My User Account
                             </a>
-                            <a href="/Account/ManageProfile" class="dropdown-item">
-                                <i class="icon-home8 me-2"></i>
-                                Manage Profile
-                            </a>
+                            @if (hasEntityProfiles)
+                            {
+                                <a href="/Account/ManageProfile" class="dropdown-item">
+                                    <i class="icon-home8 me-2"></i>
+                                    Manage Profile
+                                </a>
+                            }
                             @{
-                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && (BSAB_RegulatGen.Helper.IsEntityUserIndividual(sessions) || appUser.is_admin == true))
+                                if (hasSubmissions && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && (BSAB_RegulatGen.Helper.IsEntityUserIndividual(sessions) || appUser.is_admin == true))
                                 {
                                     <a href="/Forms/MySubmissions" class="dropdown-item">
                                         <i class="ph-airplane-takeoff  me-2"></i>
@@ -1405,7 +1416,7 @@
                                 }
                             }
                             @{
-                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
+                                if (hasSubscriptions && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
                                 {
                                     <a href="/Account/Subscriptions" class="dropdown-item">
                                         <i class="ph-user-switch   me-2"></i>
@@ -1414,7 +1425,7 @@
                                 }
                             }
                             @{
-                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
+                                if (hasForms && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
                                 {
                                     <a href="/Forms/MyForms" class="dropdown-item">
                                         <i class="ph-chalkboard  me-2"></i>
@@ -1423,7 +1434,7 @@
                                 }
                             }
                             @{
-                                if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
+                                if (hasSubmissions && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions) && BSAB_RegulatGen.Helper.IsEntityUserCompany(sessions))
                                 {
                                     <a href="/Forms/Submissions" class="dropdown-item">
                                         <i class="icon-stack   me-2"></i>
@@ -1448,32 +1459,50 @@
                             @{
                                 if (appUser.is_admin == true && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
                                 {
-                                    <a href="/Account/SystemSetting" class="dropdown-item">
-                                        <i class="ph-gear me-2"></i>
-                                        System settings
-                                    </a>
-                                    <a href="/Module/Developer" class="dropdown-item">
-                                        <i class="ph-robot  me-2"></i>
-                                        Developer
-                                    </a>
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.SystemSettings))
+                                    {
+                                        <a href="/Account/SystemSetting" class="dropdown-item">
+                                            <i class="ph-gear me-2"></i>
+                                            System settings
+                                        </a>
+                                    }
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Developer))
+                                    {
+                                        <a href="/Module/Developer" class="dropdown-item">
+                                            <i class="ph-robot  me-2"></i>
+                                            Developer
+                                        </a>
+                                    }
 
-                                    <a href="/Workflow/Builder" class="dropdown-item">
-                                        <i class="icon-sort-time-asc   me-2"></i>
-                                        Workflow Builder
-                                    </a>
-                                    <a href="/ApiBuilder" class="dropdown-item">
-                                        <i class="ph-rocket-launch   me-2"></i>
-                                        API Builder
-                                    </a>
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.WorkflowBuilder))
+                                    {
+                                        <a href="/Workflow/Builder" class="dropdown-item">
+                                            <i class="icon-sort-time-asc   me-2"></i>
+                                            Workflow Builder
+                                        </a>
+                                    }
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.ApiBuilder))
+                                    {
+                                        <a href="/ApiBuilder" class="dropdown-item">
+                                            <i class="ph-rocket-launch   me-2"></i>
+                                            API Builder
+                                        </a>
+                                    }
 
-                                    <a href="/App" class="dropdown-item">
-                                        <i class="ph-robot  me-2"></i>
-                                        App Builder
-                                    </a>
-                                    <a href="/Forms" class="dropdown-item">
-                                        <i class="ph-gear me-2"></i>
-                                        Forms Builder
-                                    </a>
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.AppBuilder))
+                                    {
+                                        <a href="/App" class="dropdown-item">
+                                            <i class="ph-robot  me-2"></i>
+                                            App Builder
+                                        </a>
+                                    }
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Forms))
+                                    {
+                                        <a href="/Forms" class="dropdown-item">
+                                            <i class="ph-gear me-2"></i>
+                                            Forms Builder
+                                        </a>
+                                    }
                                     <a href="/Module/?name=system_notifications" class="dropdown-item">
                                         <i class="ph-envelope  me-2"></i>
                                         System Notifications
@@ -1491,18 +1520,28 @@
                             @{
                                 if (appUser.is_admin == true && BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
                                 {
-                                    <a href="/Account/SystemSetting" class="dropdown-item">
-                                        <i class="ph-gear me-2"></i>
-                                        System settings
-                                    </a>
-                                    <a href="/Module/Developer" class="dropdown-item">
-                                        <i class="ph-robot  me-2"></i>
-                                        Developer
-                                    </a>
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.SystemSettings))
+                                    {
+                                        <a href="/Account/SystemSetting" class="dropdown-item">
+                                            <i class="ph-gear me-2"></i>
+                                            System settings
+                                        </a>
+                                    }
+                                    if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Developer))
+                                    {
+                                        <a href="/Module/Developer" class="dropdown-item">
+                                            <i class="ph-robot  me-2"></i>
+                                            Developer
+                                        </a>
+                                    }
                                 }
                             }
 
                             <div class="dropdown-divider"></div>
+                            <a asp-controller="License" asp-action="Index" class="dropdown-item">
+                                <i class="icon-switch2 me-2"></i>
+                                System License
+                            </a>
                             <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/LandingPage">
                                 <button type="submit" class="dropdown-item"><i class="ph-sign-out me-2"></i> Logout</button>
                             </form>
@@ -1588,7 +1627,7 @@
                             </a>
                         </li>
                         @{
-                            if (!BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
+                            if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Workflows) && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
                             {
                                 <li class="nav-item nav-item-submenu">
                                     <a href="#" class="nav-link">
@@ -1629,18 +1668,22 @@
                         }
 
 
-                        <li class="nav-item">
-                            <a href="/Forms" class="nav-link">
-                                <i class="icon-graph"></i>
-                                <span>
-                                    Online Forms
-
-                                </span>
-                            </a>
-                        </li>
+                        @if (hasForms)
+                        {
+                            <li class="nav-item">
+                                <a href="/Forms" class="nav-link">
+                                    <i class="icon-graph"></i>
+                                    <span>Online Forms</span>
+                                </a>
+                            </li>
+                        }
                         @{
                             foreach (var sc in db.system_components.Where(f => f.is_deleted == false))
                             {
+                                if (!Context.Session.HasLicensedFeature(string.IsNullOrWhiteSpace(sc.code) ? sc.name : sc.code))
+                                {
+                                    continue;
+                                }
                                 if (sessions.ContainsKey("CURRENT_USER_MODULE_ID"))
                                 {
                                     if (sc.id.ToString() == sessions["CURRENT_USER_MODULE_ID"].ToString())

@@ -15,12 +15,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiL1App", "..\ApiL1App\Api
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiLayerApp", "..\ApiLayerApp\ApiLayerApp\ApiLayerApp.csproj", "{341608DC-34AC-93EB-72DF-988887E688D7}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GalacticLicenseGen", "..\GalacticLicenseGen\GalacticLicenseGen.csproj", "{A43AC834-C41B-4BD2-888A-850E32D02287}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A43AC834-C41B-4BD2-888A-850E32D02287}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A43AC834-C41B-4BD2-888A-850E32D02287}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A43AC834-C41B-4BD2-888A-850E32D02287}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A43AC834-C41B-4BD2-888A-850E32D02287}.Release|Any CPU.Build.0 = Release|Any CPU
 		{0A90628E-D274-4DAE-9C4E-EADC9465556B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{0A90628E-D274-4DAE-9C4E-EADC9465556B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0A90628E-D274-4DAE-9C4E-EADC9465556B}.Release|Any CPU.ActiveCfg = Release|Any CPU

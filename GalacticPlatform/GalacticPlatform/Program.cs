@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
 using ThePlatformCore.Data;
+using ThePlatformCore.Middleware;
+using ThePlatformCore.Services.Licensing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +20,12 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
+builder.Services.Configure<LicensingOptions>(builder.Configuration.GetSection("Licensing"));
+builder.Services.AddSingleton<IRsaLicenseSigner, RsaLicenseSigner>();
+builder.Services.AddSingleton<IMachineBindingProvider, MachineBindingProvider>();
+builder.Services.AddSingleton<IActiveUserTracker, InMemoryActiveUserTracker>();
+builder.Services.AddSingleton<ILicenseStore, FileLicenseStore>();
+builder.Services.AddSingleton<ILicenseValidationService, OfflineLicenseValidationService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -37,8 +45,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthorization();
 app.UseSession();
+app.UseAuthentication();
+app.UseMiddleware<LicenseEnforcementMiddleware>();
+app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
