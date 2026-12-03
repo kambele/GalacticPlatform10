@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GalacticPlatform")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+993c5d2f667100054da55a6ce15d5d53f0b564ce")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8539ecefadd2f761ebd5872850eae12f6291c7d7")]
 [assembly: System.Reflection.AssemblyProductAttribute("GalacticPlatform")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GalacticPlatform")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
