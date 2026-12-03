@@ -1,5 +1,8 @@
 ﻿using BSAB_RegulatGen;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Antiforgery;
+using ThePlatformCore.Services;
+using ThePlatformCore.ViewModel;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
@@ -88,7 +91,7 @@ namespace ThePlatformCore.Controllers
         }
 
         [HttpPost]
-        public ActionResult Post(IFormCollection collection)
+        public async Task<ActionResult> Post(IFormCollection collection)
         {
 
             var ApiReponse = new ResponseAPI();
@@ -246,6 +249,27 @@ namespace ThePlatformCore.Controllers
                     if (page != null)
                     {
 
+                        Profile? setupProfile = null;
+                        if (page.module.slug == "entities" &&
+                            page.name is EntityProfileSession.IndividualSetupPage or EntityProfileSession.CompanySetupPage)
+                        {
+                            if (User.Identity?.IsAuthenticated != true) return Unauthorized();
+                            try
+                            {
+                                await HttpContext.RequestServices.GetRequiredService<IAntiforgery>()
+                                    .ValidateRequestAsync(HttpContext);
+                            }
+                            catch (AntiforgeryValidationException)
+                            {
+                                return BadRequest("Reload the profile setup form and try again.");
+                            }
+
+                            setupProfile = EntityProfileSession.FindCurrent(db, AppUser, HttpContext.Session);
+                            if (setupProfile == null || !long.TryParse(dataId, out var entityId) ||
+                                entityId != setupProfile.Entity.id || page.page_type_id != 2)
+                                return Forbid();
+                        }
+
                         page.module.data_source = Helper.GetDataSessionConnectionString(sessions);
 
                         if (page.page_type_id == 1)
@@ -389,6 +413,14 @@ namespace ThePlatformCore.Controllers
                             }
                             
                             var id = Helper.UpdateModulePageDataAPI(page, dataId, prefix, values, sessions, Helper.GetSessionConnectionString(sessions));
+                            if (setupProfile != null)
+                            {
+                                if (id != "Okay") return UnprocessableEntity("The entity profile could not be saved.");
+                                setupProfile.UserProfile.profile_completed = true;
+                                if (setupProfile.Entity.account_status == "Pending Onboarding")
+                                    setupProfile.Entity.account_status = "Active";
+                                db.SaveChanges();
+                            }
                             if (id != "Okay")
                             {
                                 _logger.LogInformation("Update Error: " + id);

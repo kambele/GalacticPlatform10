@@ -10,19 +10,6 @@
     ViewData["Title"] = "Home Page";
     Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
 
-    BSAB_RegulatGen.module m = (BSAB_RegulatGen.module)ViewBag.Module;
-    BSAB_RegulatGen.module_pages p = (BSAB_RegulatGen.module_pages)ViewBag.Page;
-    DataTable data = (DataTable)ViewBag.Data;
-    // var account = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(Model.Db.modules.Single(f => f.database_table == "accounts")," user = " + Model.AppUser.id.ToString());
-    var entity = Model.Db.modules.Single(f => f.slug == "entities");
-    entity.data_source = Helper.GetDataSessionConnectionString(Model.Session);
-
-    var aacount = BSAB_RegulatGen.Helper.GetModuleData(entity, "id = '" + Model.Session["CURRENT_USER_ENTITY_ID"] + "' ", "", "");
-    DataRow r = null;
-    foreach (DataRow row in aacount.Rows)
-    {
-        r = row;
-    }
 }
 <div class="text-center">
     <h1 class="display-4">Welcome @Model.AppUser.first_name!</h1>
@@ -31,19 +18,19 @@
     <div class="row text-center">
         <div class="col-4">
             <p><i class="ph-users-three bg-info bg-opacity-10 text-info lh-1 rounded-pill p-2"></i></p>
-            <h5 class="mb-0">@r["balance"]</h5>
+            <h5 class="mb-0">@(Model.Entity.balance ?? 0)</h5>
             <span class="text-muted fs-sm">BALANCE</span>
         </div>
 
         <div class="col-4">
             <p><i class="ph-thumbs-up bg-warning bg-opacity-10 text-warning lh-1 rounded-pill p-2"></i></p>
-            <h5 class="mb-0">@r["commission"]</h5>
+            <h5 class="mb-0">@(Model.Entity.commission ?? 0)</h5>
             <span class="text-muted fs-sm">COMMISSION</span>
         </div>
 
         <div class="col-4">
             <p><i class="ph-coins bg-success bg-opacity-10 text-success lh-1 rounded-pill p-2"></i></p>
-            <h5 class="mb-0">@r["points"]</h5>
+            <h5 class="mb-0">@(Model.Entity.points ?? 0)</h5>
             <span class="text-muted fs-sm">POINTS</span>
         </div>
     </div>

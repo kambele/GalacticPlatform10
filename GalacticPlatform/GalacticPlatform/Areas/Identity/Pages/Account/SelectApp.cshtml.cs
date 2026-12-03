@@ -1,218 +1,98 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-#nullable disable
-
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
+using System.Data.Entity.Core.EntityClient;
+using System.Data.SqlClient;
+using BSAB_RegulatGen;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Extensions.Logging;
-using BSAB_RegulatGen;
-using ThePlatformCore.ViewModel;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using ThePlatformCore.Services;
 
-namespace ThePlatformCore.Areas.Identity.Pages.Account
+namespace ThePlatformCore.Areas.Identity.Pages.Account;
+
+public class SelectAppModel(SignInManager<IdentityUser> signInManager) : PageModel
 {
-    public class SelectAppModel : PageModel
+    [BindProperty]
+    public InputModel Input { get; set; } = new();
+
+    public IReadOnlyList<PlatformSystem> Systems { get; private set; } = Array.Empty<PlatformSystem>();
+    public string ReturnUrl { get; private set; } = "/";
+
+    public IActionResult OnGet(string? returnUrl = null)
     {
-        private readonly SignInManager<IdentityUser> _signInManager;
-        private readonly ILogger<LoginModel> _logger;
-        private readonly BSABEntities _db;
-        public SelectAppModel(SignInManager<IdentityUser> signInManager, ILogger<LoginModel> logger)
+        ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl ?? HttpContext.Session.GetString("ReturnUrl"));
+        Systems = Helper.GetPlatformSystem();
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostChooseAsync(string? app, string? returnUrl = null)
+    {
+        ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl ?? HttpContext.Session.GetString("ReturnUrl"));
+        Systems = Helper.GetPlatformSystem();
+        var selected = Systems.FirstOrDefault(system => string.Equals(system.AppDb, app, StringComparison.OrdinalIgnoreCase));
+        if (selected == null)
         {
-            _signInManager = signInManager;
-            _logger = logger;
-            _db = new BSABEntities();
-        }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        [BindProperty]
-        public InputModel Input { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        public IList<AuthenticationScheme> ExternalLogins { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        public string ReturnUrl { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        [TempData]
-        public string ErrorMessage { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        public class InputModel
-        {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
-            [Required]
-            [EmailAddress]
-            public string Email { get; set; }
-
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
-            [Required]
-            [DataType(DataType.Password)]
-            public string Password { get; set; }
-
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
-            [Display(Name = "Remember me?")]
-            public bool RememberMe { get; set; }
-
-            public List<SelectListItem> Options { get; set; }
-
-            public void OnGet()
-            {
-                List<BSAB_RegulatGen.PlatformSystem> sys = BSAB_RegulatGen.Helper.GetPlatformSystem();
-                Options = new List<SelectListItem>();
-                foreach (var s in sys)
-                {
-                    SelectListItem i = new SelectListItem(s.AppDb, s.AppName);
-                    Options.Add(i);
-                }
-
-                
-                
-            }
-        }
-
-        public async Task OnGetAsync(string returnUrl = null)
-        {
-            if (!string.IsNullOrEmpty(ErrorMessage))
-            {
-                ModelState.AddModelError(string.Empty, ErrorMessage);
-            }
-
-            returnUrl ??= Url.Content("~/");
-
-            // Clear the existing external cookie to ensure a clean login process
-            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
-
-            
-
-            ReturnUrl = returnUrl;
-        }
-
-        public async Task<IActionResult> OnPostAsync(string returnUrl = null)
-        {
-            returnUrl ??= Url.Content("~/");
-           
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
-
-            if (ModelState.IsValid)
-            {
-                // This doesn't count login failures towards account lockout
-                // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
-                if (result.Succeeded)
-                {
-
-                    var u = _db.users.Single(f => f.username == Input.Email);
-
-                    _logger.LogInformation("User logged in.");
-                    HttpContext.Session.SetInt32("CURRENT_USER_ID", Convert.ToInt32(u.id) );
-                    if (u.roles != null)
-                    {
-						HttpContext.Session.SetString("CURRENT_USER_ROLES", u.roles);
-                    }
-                    else
-                    {
-						HttpContext.Session.SetString("CURRENT_USER_ROLES", "");
-					}
-
-                    var uprofile = _db.user_profiles.Where(f => f.user == u.id).ToList();
-                    if (uprofile != null)
-                    {
-                        if (uprofile.Count == 0)
-                        {
-                            return LocalRedirect(returnUrl);
-
-                        }
-                        else
-                        {
-                            if (uprofile.Count == 1)
-                            {
-
-
-                                HttpContext.Session.SetString("CURRENT_USER_PROFILE_ID", uprofile[0].id.ToString());
-                                HttpContext.Session.SetString("CURRENT_USER_ENTITY_ID", uprofile[0].entity.ToString());
-
-
-                                if (uprofile[0].profile_completed == true)
-                                {
-                                    return LocalRedirect(returnUrl);
-                                }
-                                else
-                                {
-                                    return LocalRedirect("~/Account/Profile");
-                                }
-
-
-                               
-                            }
-                            else
-                            {
-
-                                HttpContext.Session.SetString("ReturnUrl", returnUrl);
-                                return LocalRedirect("~/Account/SelectProfile");
-                            }
-                        }
-                    }
-                    else
-                    {
-                        return LocalRedirect(returnUrl);
-                    }
-                    
-                    
-                }
-                if (result.RequiresTwoFactor)
-                {
-                    return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
-                }
-                if (result.IsLockedOut)
-                {
-                    _logger.LogWarning("User account locked out.");
-                    return RedirectToPage("./Lockout");
-                }
-                else
-                {
-                    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-                    return Page();
-                }
-            }
-
-            // If we got this far, something failed, redisplay form
+            ModelState.AddModelError(string.Empty, "Select an available application.");
             return Page();
         }
+
+        var sql = new SqlConnectionStringBuilder
+        {
+            DataSource = ConfigHelper.GetConfig("ServerIP"),
+            InitialCatalog = selected.AppDb,
+            UserID = ConfigHelper.GetConfig("DbUserName"),
+            Password = ConfigHelper.GetConfig("DbPassword"),
+            Encrypt = false
+        };
+        var entityConnection = new EntityConnectionStringBuilder
+        {
+            Provider = "System.Data.SqlClient",
+            ProviderConnectionString = sql.ConnectionString,
+            Metadata = "res://*/BuilderModel.csdl|res://*/BuilderModel.ssdl|res://*/BuilderModel.msl"
+        };
+
+        await signInManager.SignOutAsync();
+        HttpContext.Session.Clear();
+        HttpContext.Session.SetString("System", selected.AppDb);
+        HttpContext.Session.SetString("ConnectionString", entityConnection.ConnectionString);
+        HttpContext.Session.SetString("ConnectionStringIdentity", sql.ConnectionString);
+        return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
+    }
+
+    public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
+    {
+        ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl);
+        if (!EntityProfileSession.HasWorkspace(HttpContext.Session))
+            return RedirectToPage("./SelectApp", new { returnUrl = ReturnUrl });
+
+        if (ModelState.IsValid)
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            EntityProfileSession.ClearIdentity(HttpContext.Session);
+            var result = await signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+            if (result.Succeeded)
+                return RedirectToAction("ContinueSignIn", "Account", new { area = "", returnUrl = ReturnUrl });
+            if (result.RequiresTwoFactor)
+                return RedirectToPage("./LoginWith2fa", new { returnUrl = ReturnUrl, rememberMe = Input.RememberMe });
+            if (result.IsLockedOut)
+                return RedirectToPage("./Lockout");
+        }
+
+        TempData["ErrorMessage"] = "Invalid login attempt.";
+        return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
+    }
+
+    public class InputModel
+    {
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required, DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
     }
 }

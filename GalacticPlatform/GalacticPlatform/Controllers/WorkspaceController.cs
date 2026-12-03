@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
 using ThePlatformCore.ViewModel;
+using ThePlatformCore.Services;
 using System.Data;
 using NPOI.HSSF.Record;
 
@@ -31,47 +32,26 @@ namespace ThePlatformCore.Controllers
 
 		public IActionResult Index()
 		{
-			WorkspaceViewModel model = new WorkspaceViewModel();
-			Dictionary<string, object> sessions = new Dictionary<string, object>();
-			foreach (var s in HttpContext.Session.Keys)
-			{
-				sessions.Add(s, HttpContext.Session.GetString(s));
+            var session = HttpContext.Session;
+            if (!EntityProfileSession.HasWorkspace(session))
+                return RedirectToPage("/Account/Login", new { area = "Identity", returnUrl = Request.Path.ToString() });
 
-			}
-			if (!sessions.ContainsKey("ConnectionString"))
-			{
-				return Redirect("/identity/Account/Login?ReturnUrl=/Workspace");
-			}
-			db = new BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
-			model.SystemDb = new BSABEntities();
-			var User = SignInManager.Context.User;
-			try
-			{
-				AppUser = db.users.Single(f => f.username == User.Identity.Name);
+            db = new BSABEntities(session.GetString("ConnectionString"));
+            AppUser = EntityProfileSession.FindUser(db, User.Identity?.Name);
+            var selected = AppUser == null ? null : EntityProfileSession.FindCurrent(db, AppUser, session);
+            if (selected == null || selected.UserProfile.profile_completed != true)
+                return RedirectToAction("ContinueSignIn", "Account", new { returnUrl = Request.Path.ToString() });
 
-			}
-			catch (Exception e)
-			{
-				var u = new BSAB_RegulatGen.user();
-				u.username = User.Identity.Name;
-				u.email_address = u.username;
-				u.date_created = DateTime.Now;
-				u.is_deleted = false;
-				u.is_admin = false;
-				u.last_login = DateTime.Now;
-				u.status = "Active";
-				u.is_sync = true;
-				db.users.Add(u);
-				db.SaveChanges();
-			}
-
+            EntityProfileSession.Select(session, selected);
+            var sessions = EntityProfileSession.Read(session);
+            var model = new WorkspaceViewModel { SystemDb = new BSABEntities() };
 			model.Session = sessions;
 			model.Form = null;
 			model.AppUser = AppUser;
 			model.ReturnUrl = "/Workspace";
 			model.Title =  AppUser.first_name + " Workspace";
 			model.Db = db;
-			model.Id = HttpContext.Session.GetInt32("CURRENT_USER_ID").ToString();
+			model.Id = AppUser.id.ToString();
 
 			model.Workspaces = new List<Workspace>();
 			DataTable workspaces = Helper.GetQueryDataTable("SELECT * FROM system_workspaces WHERE is_deleted = 0 ORDER BY sort_order", Helper.GetDataSessionConnectionString(sessions));

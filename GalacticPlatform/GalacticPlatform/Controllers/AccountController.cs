@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
 using ThePlatformCore.ViewModel;
 using System.Text.Json;
+using ThePlatformCore.Services;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ThePlatformCore.Controllers
@@ -31,167 +32,128 @@ namespace ThePlatformCore.Controllers
         }
 
         [HttpGet]
-        public IActionResult SelectProfile()
+        public async Task<IActionResult> ContinueSignIn(string? returnUrl = null)
         {
-            ModuleViewModel model = new ModuleViewModel();
+            var session = HttpContext.Session;
+            var destination = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl);
+            if (!EntityProfileSession.HasWorkspace(session))
+                return RedirectToPage("/Account/Login", new { area = "Identity", returnUrl = destination });
 
-			Dictionary<string, object> sessions = new Dictionary<string, object>();
-			foreach (var s in HttpContext.Session.Keys)
-			{
-				sessions.Add(s, HttpContext.Session.GetString(s));
-
-			}
-			db = new BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
-			try
-			{
-				AppUser = db.users.Single(f => f.username == User.Identity.Name);
-
-			}
-			catch (Exception e)
-			{
-				var u = new BSAB_RegulatGen.user();
-				u.username = User.Identity.Name;
-				u.email_address = u.username;
-				u.date_created = DateTime.Now;
-				u.is_deleted = false;
-				u.is_admin = false;
-				u.last_login = DateTime.Now;
-				u.status = "Active";
-				u.is_sync = true;
-				db.users.Add(u);
-				db.SaveChanges();
-				AppUser = db.users.Single(f => f.username == User.Identity.Name);
-				var accountModule = db.modules.Single(f => f.slug == "accounts");
-				var dick = new List<FormValue>();
-				dick.Add(new FormValue("account_number", Convert.ToString((103000000) + (AppUser.id))));
-				dick.Add(new FormValue("user", AppUser.id.ToString()));
-				dick.Add(new FormValue("balance", "0"));
-				dick.Add(new FormValue("commission", "0"));
-				dick.Add(new FormValue("points", "0"));
-				Helper.CreateModuleData(accountModule, 0, "", dick);
-			}
-
-
-
-
-
-
-			model.ReturnUrl = "/";
-            model.Id = AppUser.id.ToString();
-            model.AppUser = AppUser;
-            var up = db.user_profiles.Where(f => f.user == model.AppUser.id).ToList();
-            model.Profiles = new List<Profile>();
-            model.Db = db;
-            foreach (var p in up)
+            using var database = new BSABEntities(session.GetString("ConnectionString"));
+            var user = EntityProfileSession.FindUser(database, User.Identity?.Name);
+            if (user == null)
             {
-                var profile = new Profile();
-                profile.UserProfile = p;
-                profile.User = db.users.Single(f => f.id == p.user);
-                profile.Entity = db.entities.Single(f => f.id == p.entity);
-                model.Profiles.Add(profile);
+                var identity = await userManager.GetUserAsync(User);
+                if (identity != null && string.Equals(identity.UserName, User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+                    user = EntityProfileSession.EnsurePlatformUser(database, identity);
             }
-            return View(model);
+            if (user == null)
+            {
+                EntityProfileSession.ClearIdentity(session);
+                return RedirectToAction(nameof(SelectProfile), new { returnUrl = destination });
+            }
+
+            if (!string.Equals(session.GetString("CURRENT_USERNAME"), user.username, StringComparison.OrdinalIgnoreCase))
+                EntityProfileSession.ClearIdentity(session);
+            EntityProfileSession.SetIdentity(session, user);
+            LoadSignInSettings(session, user.id);
+
+            var profiles = EntityProfileSession.LoadProfiles(database, user);
+            if (profiles.Count == 0)
+                profiles = EntityProfileSession.EnsureFirstProfile(database, user);
+
+            var selected = EntityProfileSession.ResolveSelection(profiles, session.GetString(EntityProfileSession.ProfileId));
+            if (selected != null) return EnterProfile(selected, destination);
+
+            EntityProfileSession.ClearSelection(session);
+            session.SetString("ReturnUrl", destination);
+            return RedirectToAction(nameof(SelectProfile), new { returnUrl = destination });
         }
+
         [HttpGet]
-        public IActionResult SetProfile(int profileID)
+        public IActionResult SelectProfile(string? returnUrl = null)
         {
+            var session = HttpContext.Session;
+            var destination = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl ?? session.GetString("ReturnUrl"));
+            if (!EntityProfileSession.HasWorkspace(session))
+                return RedirectToPage("/Account/Login", new { area = "Identity", returnUrl = destination });
 
-			Dictionary<string, object> sessions = new Dictionary<string, object>();
-			foreach (var s in HttpContext.Session.Keys)
-			{
-				sessions.Add(s, HttpContext.Session.GetString(s));
-
-			}
-			db = new BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
-			try
-			{
-				AppUser = db.users.Single(f => f.username == User.Identity.Name);
-
-			}
-			catch (Exception e)
-			{
-				var u = new BSAB_RegulatGen.user();
-				u.username = User.Identity.Name;
-				u.email_address = u.username;
-				u.date_created = DateTime.Now;
-				u.is_deleted = false;
-				u.is_admin = false;
-				u.last_login = DateTime.Now;
-				u.status = "Active";
-				u.is_sync = true;
-				db.users.Add(u);
-				db.SaveChanges();
-				AppUser = db.users.Single(f => f.username == User.Identity.Name);
-				var accountModule = db.modules.Single(f => f.slug == "accounts");
-				var dick = new List<FormValue>();
-				dick.Add(new FormValue("account_number", Convert.ToString((103000000) + (AppUser.id))));
-				dick.Add(new FormValue("user", AppUser.id.ToString()));
-				dick.Add(new FormValue("balance", "0"));
-				dick.Add(new FormValue("commission", "0"));
-				dick.Add(new FormValue("points", "0"));
-				Helper.CreateModuleData(accountModule, 0, "", dick);
-			}
-			if (profileID != 0)
+            using var database = new BSABEntities(session.GetString("ConnectionString"));
+            var user = EntityProfileSession.FindUser(database, User.Identity?.Name);
+            ViewData["ProfileLogo"] = database.system_setting.FirstOrDefault()?.logo;
+            return View(new ModuleViewModel
             {
-                var profile = db.user_profiles.Single(f => f.id == profileID);
+                ReturnUrl = destination,
+                AppUser = user,
+                Profiles = user == null ? new List<Profile>() : EntityProfileSession.LoadProfiles(database, user)
+            });
+        }
 
-                if (profile != null)
-                {
-                    HttpContext.Session.SetString("CURRENT_USER_PROFILE_ID", profile.id.ToString());
-					HttpContext.Session.SetString("CURRENT_USER_ID", AppUser.id.ToString());
-					HttpContext.Session.SetString("CURRENT_USERNAME", AppUser.username);
-					HttpContext.Session.SetString("CURRENT_USER_ROLES", AppUser.roles);
-					if (AppUser.is_admin == true)
-					{
-						HttpContext.Session.SetString("USER_IS_ADMIN", "1");
-					}
-					else
-					{
-						HttpContext.Session.SetString("USER_IS_ADMIN", "0");
-					}
-					if (profile.entity != null)
-                    {
-                        var entity = db.entities.Single(f => f.id == profile.entity);
-						HttpContext.Session.SetString("CURRENT_USER_ENTITY_ID", profile.entity.ToString());
-						HttpContext.Session.SetString("CURRENT_USER_ENTITY_PROFILE_TYPE", entity.profile_type);
-					}
+        [HttpGet, ActionName(nameof(SetProfile))]
+        public IActionResult ChooseProfile(string? returnUrl = null, string? return_url = null) =>
+            RedirectToAction(nameof(SelectProfile), new { returnUrl = returnUrl ?? return_url });
 
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult SetProfile(long profileID, string? returnUrl = null)
+        {
+            var session = HttpContext.Session;
+            var destination = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl ?? session.GetString("ReturnUrl"));
+            if (!EntityProfileSession.HasWorkspace(session))
+                return RedirectToPage("/Account/Login", new { area = "Identity", returnUrl = destination });
 
-                    var returnUrl = HttpContext.Session.GetString("ReturnUrl");
-                    if (returnUrl != null && returnUrl != "/Account/SelecProfile")
-                    {
-                        
-                        if (profile.profile_completed == true)
-                        {
-                            return LocalRedirect(returnUrl);
-                        }
-                        else
-                        {
-                            return LocalRedirect("~/Account/Profile");
-                        }
-                        
-                    }
-                    else
-                    {
-                        return Redirect("/LandingPage");
-                    }
+            using var database = new BSABEntities(session.GetString("ConnectionString"));
+            var user = EntityProfileSession.FindUser(database, User.Identity?.Name);
+            var selected = user == null ? null : EntityProfileSession.FindProfile(database, user, profileID);
+            if (selected == null) return NotFound();
 
-                }
-                else
-                {
-                    return Redirect("~/Error/NotFound");
-                }
+            if (!string.Equals(session.GetString("CURRENT_USERNAME"), user!.username, StringComparison.OrdinalIgnoreCase))
+                EntityProfileSession.ClearIdentity(session);
+            LoadSignInSettings(session, user.id);
+            return EnterProfile(selected, destination);
+        }
 
-            }
-            else
+        private IActionResult EnterProfile(Profile selected, string destination)
+        {
+            var session = HttpContext.Session;
+            if (session.GetString(EntityProfileSession.ProfileId) != selected.UserProfile.id.ToString())
+                EntityProfileSession.ClearSelection(session);
+
+            EntityProfileSession.Select(session, selected);
+            if (selected.UserProfile.profile_completed == true)
             {
-                return Redirect("~/Error/NotFound");
+                session.Remove("ReturnUrl");
+                return LocalRedirect(destination);
             }
 
+            session.SetString("ReturnUrl", destination);
+            return RedirectToPage("/Account/CompleteSetup", new { area = "Identity", returnUrl = destination });
+        }
 
+        private void LoadSignInSettings(ISession session, long userId)
+        {
+            if (session.GetString("SYSTEM_SETTING_APPLICATION_NAME") != null) return;
+            try
+            {
+                var connection = session.GetString("ConnectionStringIdentity");
+                Load("SELECT TOP 1 * FROM system_setting", "SYSTEM_SETTING_");
+                Load("SELECT TOP 1 * FROM users WHERE id = " + userId, "USER_");
 
-            
-            
+                void Load(string query, string prefix)
+                {
+                    var data = DatabaseHelp.GetQueryDatatable(query, connection);
+                    if (data == null || data.Rows.Count == 0) return;
+                    foreach (System.Data.DataColumn column in data.Columns)
+                    {
+                        var name = column.ColumnName.ToUpperInvariant();
+                        if (prefix == "USER_" && (name == "IS_ADMIN" || name.Contains("PASSWORD") || name.Contains("TOKEN"))) continue;
+                        session.SetString(prefix + name, data.Rows[0][column]?.ToString() ?? string.Empty);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                _logger.LogDebug(exception, "Optional sign-in settings could not be loaded.");
+            }
         }
 
 		[HttpGet]

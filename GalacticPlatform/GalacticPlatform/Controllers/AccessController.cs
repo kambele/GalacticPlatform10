@@ -32,59 +32,7 @@ namespace ThePlatformCore.Controllers
             return View();
         }
         [HttpGet]
-        public IActionResult SetProfile(int profileID)
-        {
-            
-
-            if (profileID != 0)
-            {
-                var profile = db.user_profiles.Single(f => f.id == profileID);
-
-                if (profile != null)
-                {
-                    HttpContext.Session.SetString("CURRENT_USER_PROFILE_ID", profile.id.ToString());
-                    if (profile.entity != null)
-                    {
-						HttpContext.Session.SetString("CURRENT_USER_ENTITY_ID", profile.entity.ToString());
-					}
-
-
-                    var returnUrl = HttpContext.Session.GetString("ReturnUrl");
-                    if (returnUrl != null && returnUrl != "/Account/SelecProfile")
-                    {
-                        
-                        if (profile.profile_completed == true)
-                        {
-                            return LocalRedirect(returnUrl);
-                        }
-                        else
-                        {
-                            return LocalRedirect("~/Account/Profile");
-                        }
-                        
-                    }
-                    else
-                    {
-                        return Redirect("/LandingPage");
-                    }
-
-                }
-                else
-                {
-                    return Redirect("~/Error/NotFound");
-                }
-
-            }
-            else
-            {
-                return Redirect("~/Error/NotFound");
-            }
-
-
-
-            
-            
-        }
+        public IActionResult SetProfile(int profileID) => RedirectToAction("SelectProfile", "Account");
 
 
         public IActionResult Profile(int profileID)

@@ -10,19 +10,6 @@
     ViewData["Title"] = Model.AppUser.first_name + " Workspace";
     Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
 
-    BSAB_RegulatGen.module m = (BSAB_RegulatGen.module)ViewBag.Module;
-    BSAB_RegulatGen.module_pages p = (BSAB_RegulatGen.module_pages)ViewBag.Page;
-    DataTable data = (DataTable)ViewBag.Data;
-    // var account = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(Model.Db.modules.Single(f => f.database_table == "accounts")," user = " + Model.AppUser.id.ToString());
-    var entity = Model.Db.modules.Single(f => f.slug == "entities");
-    entity.data_source = Helper.GetDataSessionConnectionString(Model.Session);
-
-    var aacount = BSAB_RegulatGen.Helper.GetModuleData(entity, "id = '" + Model.Session["CURRENT_USER_ENTITY_ID"] + "' ", "", "");
-    DataRow r = null;
-    foreach (DataRow row in aacount.Rows)
-    {
-        r = row;
-    }
 }
 
 <div class="row">

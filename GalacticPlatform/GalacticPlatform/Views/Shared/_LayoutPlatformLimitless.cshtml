@@ -1,6 +1,7 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using System.Data;
 @using ThePlatformCore.ViewModel;
+@using ThePlatformCore.Services
 
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
@@ -63,43 +64,13 @@
         {
             try
             {
-                appUser = db.users.Single(f => f.username == User.Identity.Name);
-
-
-                foreach (var p in db.user_profiles.Where(f => f.user == appUser.id))
+                var currentUser = EntityProfileSession.FindUser(db, User.Identity.Name);
+                if (currentUser != null)
                 {
-                    var profile = new Profile();
-                    profile.UserProfile = p;
-                    profile.User = appUser;
-                    profile.Entity = db.entities.Single(f => f.id == p.entity);
-                    profiles.Add(profile);
-                }
-
-                if (profiles.Count > 0)
-                {
-                    if (profiles.Count == 1)
-                    {
-                        selectedProfile = profiles[0];
-                    }
-                    else
-                    {
-                        if (HttpContextAccessor.HttpContext.Session.GetString("CURRENT_USER_PROFILE_ID") != null)
-                        {
-                            var profileID = Convert.ToInt32(HttpContextAccessor.HttpContext.Session.GetString("CURRENT_USER_PROFILE_ID"));
-                            foreach (var p in profiles)
-                            {
-                                if (p.UserProfile.id == profileID)
-                                {
-                                    selectedProfile = p;
-                                }
-                            }
-                        }
-                        else
-                        {
-                            selectedProfile = profiles[0];
-                            HttpContextAccessor.HttpContext.Session.SetString("CURRENT_USER_PROFILE_ID", selectedProfile.UserProfile.id.ToString());
-                        }
-                    }
+                    appUser = currentUser;
+                    profiles = EntityProfileSession.LoadProfiles(db, appUser);
+                    if (long.TryParse(HttpContextAccessor.HttpContext.Session.GetString(EntityProfileSession.ProfileId), out var profileId))
+                        selectedProfile = profiles.FirstOrDefault(profile => profile.UserProfile.id == profileId);
                 }
 
 
@@ -1214,13 +1185,17 @@
                                                     {
                                                         if (p.UserProfile.id != selectedProfile.UserProfile.id)
                                                         {
-                                                            <a href="/Account/SetProfile/?profileID=@p.UserProfile.id.ToString()&return_url=@ViewData["ReturnUrl"]" class="dropdown-item">
+                                                            <form asp-area="" asp-controller="Account" asp-action="SetProfile" method="post">
+                                                                <input type="hidden" name="profileID" value="@p.UserProfile.id">
+                                                                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]">
+                                                                <button type="submit" class="dropdown-item">
                                                                 <div class="status-indicator-container">
                                                                     <img src="/Action/Download?id=@p.Entity.logo" class="w-32px h-32px rounded-pill" alt="">
                                                                     <span class="status-indicator bg-default"></span>
                                                                 </div>
                                                                 <span class="d-none d-md-inline-block mx-md-2">@p.Entity.entity_name</span>
-                                                            </a>
+                                                                </button>
+                                                            </form>
                                                         }
 
                                                     }

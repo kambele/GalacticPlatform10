@@ -2,7 +2,6 @@
 @model CompleteSetupModel
 @{
     ViewData["Title"] = "Complete Setup";
-    var system = Model._db.system_setting.FirstOrDefault();
 }
 
 <!-- Login form -->
@@ -10,7 +9,10 @@
     <div class="card-body">
         <div class="text-center mb-6">
             <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
-                <img src="/Action/Download?id=@system?.logo" class="h-48px" alt="">
+                @if (Model.Logo.HasValue)
+                {
+                    <img src="@Url.Action("Download", "Action", new { area = "", id = Model.Logo })" class="h-48px" alt="">
+                }
             </div>
             <h5 class="mb-0">
                 Complete Profile Setup
@@ -20,7 +22,8 @@
         </div>
 
         <div class=" mb-6">
-            @Html.Raw(Model.entityForm)
+            <div id="profile-setup-token">@Html.AntiForgeryToken()</div>
+            @Html.Raw(Model.EntityForm)
         </div>
  
 
@@ -51,11 +54,14 @@
             contentType: false,
             processData: false,
             enctype: 'multipart/form-data',
+            headers: {
+                RequestVerificationToken: document.querySelector('#profile-setup-token input').value
+            },
 
             success: function (data, status, xhr) {
                 //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
 
-                if (data != "error") {
+                if (typeof data === 'string' && data.startsWith('/')) {
                     swal.fire({
                         text: 'Your data has been saved successfully',
                         icon: 'success',

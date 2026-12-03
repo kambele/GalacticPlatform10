@@ -46,9 +46,11 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseSession();
+app.UseMiddleware<IdentityDatabaseSelectionMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<LicenseEnforcementMiddleware>();
 app.UseAuthorization();
+app.UseMiddleware<EntityProfileMiddleware>();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

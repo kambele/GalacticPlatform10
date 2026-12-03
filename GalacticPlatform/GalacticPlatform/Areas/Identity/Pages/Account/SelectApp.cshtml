@@ -1,154 +1,36 @@
 ﻿@page
-@using System.Data.SqlClient;
-@using System.Data.Entity.Core.EntityClient;
-@model LoginModel
-@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@model SelectAppModel
 @{
     ViewData["Title"] = "Select Application";
-    var sys = BSAB_RegulatGen.Helper.GetPlatformSystem();
-    var count = 0;
-    foreach (var s in sys)
-    {
-        SqlConnectionStringBuilder sqlBuilder = new SqlConnectionStringBuilder
-                {
-                    DataSource = BSAB_RegulatGen.ConfigHelper.GetConfig("ServerIP"),
-                    InitialCatalog = s.AppDb,
-                    PersistSecurityInfo = true,
-                    IntegratedSecurity = false,
-                    MultipleActiveResultSets = true,
-                    UserID = BSAB_RegulatGen.ConfigHelper.GetConfig("DbUserName"),
-                    Password = BSAB_RegulatGen.ConfigHelper.GetConfig("DbPassword"),
-                };
-
-        // assumes a connectionString name in .config of MyDbEntities
-        var entityConnectionStringBuilder = new EntityConnectionStringBuilder
-                {
-                    Provider = "System.Data.SqlClient",
-                    ProviderConnectionString = sqlBuilder.ConnectionString,
-                    Metadata = "res://*/BuilderModel.csdl|res://*/BuilderModel.ssdl|res://*/BuilderModel.msl",
-                };
-        s.EntityConnectionString = entityConnectionStringBuilder.ConnectionString;
-        s.DataConnectionString = "Server=" + BSAB_RegulatGen.ConfigHelper.GetConfig("ServerIP") + ";Database=" + s.AppDb + ";User ID=" + BSAB_RegulatGen.ConfigHelper.GetConfig("DbUserName") + ";Password=" + BSAB_RegulatGen.ConfigHelper.GetConfig("DbPassword") + ";MultipleActiveResultSets=False;Encrypt=False;";
-        count++;
-
-        if (HttpContextAccessor.HttpContext.Session != null)
-        {
-            HttpContextAccessor.HttpContext.Session.SetString("SystemName" + count.ToString(), s.AppName);
-            HttpContextAccessor.HttpContext.Session.SetString("SystemDB" + count.ToString(), s.AppDb);
-            HttpContextAccessor.HttpContext.Session.SetString("SystemDataConnection" + count.ToString(), s.DataConnectionString);
-            HttpContextAccessor.HttpContext.Session.SetString("SystemEntityConnection" + count.ToString(), s.EntityConnectionString);
-        }
-    
-
 }
 
-    if (HttpContextAccessor.HttpContext.Session != null)
-    {
-        HttpContextAccessor.HttpContext.Session.SetInt32("SystemCount", count);
-    }
-
-    
-
-
-    string loginSystem = "";
-    if (HttpContextAccessor.HttpContext != null)
-    {
-        if (HttpContextAccessor.HttpContext.Request.Query != null)
-        {
-            loginSystem = HttpContextAccessor.HttpContext.Request.Query["app"];
-
-
-        }
-    }
-
-}
-
-@{
-    if (loginSystem != null && loginSystem != "")
-    {
-        Dictionary<string, object> ses = new Dictionary<string, object>();
-        SqlConnectionStringBuilder sqlBuilder = new SqlConnectionStringBuilder
+<div class="container">
+    <div class="col-md-12">
+        <div class="card-body" style="background: none;">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="row">
+                @foreach (var application in Model.Systems)
                 {
-                    DataSource = BSAB_RegulatGen.ConfigHelper.GetConfig("ServerIP"),
-                    InitialCatalog = loginSystem,
-                    PersistSecurityInfo = true,
-                    IntegratedSecurity = false,
-                    MultipleActiveResultSets = true,
-
-                    UserID = BSAB_RegulatGen.ConfigHelper.GetConfig("DbUserName"),
-                    Password = BSAB_RegulatGen.ConfigHelper.GetConfig("DbPassword"),
-                };
-
-        // assumes a connectionString name in .config of MyDbEntities
-        var entityConnectionStringBuilder = new EntityConnectionStringBuilder
-                {
-                    Provider = "System.Data.SqlClient",
-                    ProviderConnectionString = sqlBuilder.ConnectionString,
-                    Metadata = "res://*/BuilderModel.csdl|res://*/BuilderModel.ssdl|res://*/BuilderModel.msl",
-                };
-        HttpContextAccessor.HttpContext.Session.SetString("System", loginSystem);
-        HttpContextAccessor.HttpContext.Session.SetString("ConnectionString", entityConnectionStringBuilder.ConnectionString);
-        HttpContextAccessor.HttpContext.Session.SetString("ConnectionStringIdentity", "Server=" + BSAB_RegulatGen.ConfigHelper.GetConfig("ServerIP") + ";Database=" + loginSystem + ";User ID=" + BSAB_RegulatGen.ConfigHelper.GetConfig("DbUserName") + ";Password=" + BSAB_RegulatGen.ConfigHelper.GetConfig("DbPassword") + ";MultipleActiveResultSets=False;Encrypt=False;");
-        string returnUlr = HttpContextAccessor.HttpContext.Session.GetString("ReturnUrl");
-        if (returnUlr != null)
-        {
-            Response.Redirect("/identity/Account/Login?ReturnUrl=" + returnUlr);
-        }
-        else
-        {
-            Response.Redirect("/identity/Account/Login");
-        }
-
-    }
-    else
-    {
-        <div class="container">
-        <div class="col-md-12">
-            <div class="card-body" style="background: none;">
-
-                <div class="row">
-                    @{
-                        if (sys != null)
-                        {
-                            foreach (var menu in sys)
-                            {
-                                
-
-
-                                <div class="col-sm-3" style="cursor: pointer;height: 250px;" onclick="location.href = '/Identity/Account/SelectApp/?app=@menu.AppDb';">
-
-                                    <div class="card text-center bg-primary bg-opacity-10">
-                                        <div class="card-body text-center">
-                                                <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
-                                                    <img src="data:image/png;base64, @menu.AppLogo" class="h-48px" alt="">
-                                                </div>
-                                            
-                                            <br />
-
-                                            <span class="text-muted">@menu.AppName</span>
-                                        </div>
-
-                                    </div>
+                    <form class="col-sm-3" style="height: 250px;" asp-page="./SelectApp" asp-page-handler="Choose" method="post">
+                        <input type="hidden" name="app" value="@application.AppDb">
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+                        <button type="submit" class="btn p-0 border-0 w-100 text-decoration-none">
+                        <div class="card text-center bg-primary bg-opacity-10">
+                            <div class="card-body text-center">
+                                <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
+                                    <img src="data:image/png;base64, @application.AppLogo" class="h-48px" alt="">
                                 </div>
-
-                            }
-
-                        }
-                    }
-
-
-
-                </div>
+                                <br />
+                                <span class="text-muted">@application.AppName</span>
+                            </div>
+                        </div>
+                        </button>
+                    </form>
+                }
             </div>
         </div>
-        </div>
-
-
-
-    }
-}
-
-
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

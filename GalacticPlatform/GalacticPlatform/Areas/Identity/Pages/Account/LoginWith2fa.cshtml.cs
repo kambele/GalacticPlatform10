@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using ThePlatformCore.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -75,33 +76,38 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account
 
         public async Task<IActionResult> OnGetAsync(bool rememberMe, string returnUrl = null)
         {
+            ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl);
+            RememberMe = rememberMe;
+            if (!EntityProfileSession.HasWorkspace(HttpContext.Session))
+                return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
+
             // Ensure the user has gone through the username & password screen first
             var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
 
             if (user == null)
             {
-                throw new InvalidOperationException($"Unable to load two-factor authentication user.");
+                return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
             }
-
-            ReturnUrl = returnUrl;
-            RememberMe = rememberMe;
 
             return Page();
         }
 
         public async Task<IActionResult> OnPostAsync(bool rememberMe, string returnUrl = null)
         {
+            ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl);
+            RememberMe = rememberMe;
+            if (!EntityProfileSession.HasWorkspace(HttpContext.Session))
+                return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
+
             if (!ModelState.IsValid)
             {
                 return Page();
             }
 
-            returnUrl = returnUrl ?? Url.Content("~/");
-
             var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
             if (user == null)
             {
-                throw new InvalidOperationException($"Unable to load two-factor authentication user.");
+                return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
             }
 
             var authenticatorCode = Input.TwoFactorCode.Replace(" ", string.Empty).Replace("-", string.Empty);
@@ -113,7 +119,8 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account
             if (result.Succeeded)
             {
                 _logger.LogInformation("User with ID '{UserId}' logged in with 2fa.", user.Id);
-                return LocalRedirect(returnUrl);
+                EntityProfileSession.ClearIdentity(HttpContext.Session);
+                return RedirectToAction("ContinueSignIn", "Account", new { area = "", returnUrl = ReturnUrl });
             }
             else if (result.IsLockedOut)
             {

@@ -1,91 +1,51 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
-#nullable disable
-
-using System;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using BSAB_RegulatGen;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
-using ThePlatformCore.Data;
-using Microsoft.EntityFrameworkCore;
-using BSAB_RegulatGen;
-using System.Data;
+using ThePlatformCore.Services;
 
-namespace ThePlatformCore.Areas.Identity.Pages.Account
+namespace ThePlatformCore.Areas.Identity.Pages.Account;
+
+[Authorize]
+public class CompleteSetupModel : PageModel
 {
-    public class CompleteSetupModel : PageModel
+    public long? Logo { get; private set; }
+    public string EntityForm { get; private set; } = string.Empty;
+
+    public IActionResult OnGet(string? returnUrl = null)
     {
-        private readonly UserManager<IdentityUser> _userManager;
-        private readonly ApplicationDbContext _context;
-        public BSABEntities _db;
+        var session = HttpContext.Session;
+        var destination = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl ?? session.GetString("ReturnUrl"));
+        if (!EntityProfileSession.HasWorkspace(session))
+            return RedirectToPage("./Login", new { returnUrl = destination });
 
-        public DataRow profile { get; set; }
-        public module entityModule { get; set; }
-        public module_pages completeEntityPage { get; set; }
+        using var db = new BSABEntities(session.GetString("ConnectionString"));
+        var user = EntityProfileSession.FindUser(db, User.Identity?.Name);
+        var selected = user == null ? null : EntityProfileSession.FindCurrent(db, user, session);
+        if (selected == null)
+            return RedirectToAction("ContinueSignIn", "Account", new { area = "", returnUrl = destination });
 
-        public string entityForm { get; set; }  
-        public CompleteSetupModel(UserManager<IdentityUser> userManager, ApplicationDbContext _context)
-        {
-            _userManager = userManager;
-            this._context = _context;
-        }
+        EntityProfileSession.Select(session, selected);
+        if (selected.UserProfile.profile_completed == true) return LocalRedirect(destination);
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        [TempData]
-        public string StatusMessage { get; set; }
-        public async Task<IActionResult> OnGetAsync()
-        {
-            if (HttpContext.Session != null)
-            {
-                if (HttpContext.Session.GetString("ConnectionStringIdentity") != null)
-                {
-                    _context.Database.SetConnectionString(HttpContext.Session.GetString("ConnectionStringIdentity"));
+        var sessions = EntityProfileSession.Read(session);
+        var module = db.modules.FirstOrDefault(item => item.slug == "entities");
+        var pageName = string.Equals(selected.Entity.profile_type, "Company", StringComparison.OrdinalIgnoreCase)
+            ? EntityProfileSession.CompanySetupPage : EntityProfileSession.IndividualSetupPage;
+        var setupPage = module?.module_pages.FirstOrDefault(page => page.name == pageName && page.page_type_id == 2);
+        if (module == null || setupPage == null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, "The entity profile setup form is not configured. Contact your administrator.");
 
-                }
-                if (HttpContext.Session.GetString("ConnectionString") != null)
-                {
-                    _db = new BSABEntities(HttpContext.Session.GetString("ConnectionString"));
+        module.data_source = Helper.GetDataSessionConnectionString(sessions);
+        var row = DatabaseHelp.GetQueryDataRow("SELECT * FROM entities WHERE id = " + selected.Entity.id, module.data_source, sessions);
+        if (row == null) return NotFound();
 
-                }
-            }
-
-            Dictionary<string, object> sessions = new Dictionary<string, object>();
-            foreach (var s in HttpContext.Session.Keys)
-            {
-                sessions.Add(s, HttpContext.Session.GetString(s));
-
-            }
-            if (HttpContext.Session.GetString("CURRENT_USERNAME") == null)
-            {
-                HttpContext.Session.SetString("ReturnUrl", "/Account/CompleteSetup");
-                return LocalRedirect("~/Account/Login");
-            }
-
-            //var user = await _userManager.FindByIdAsync(HttpContext.Session.GetString("CURRENT_USERNAME"));
-            //if (user == null)
-            //{
-            //    return NotFound($"Unable to load user with ID '{HttpContext.Session.GetString("CURRENT_USERNAME")}'.");
-            //}
-
-            entityModule = _db.modules.SingleOrDefault(f => f.slug == "entities");
-            entityModule.data_source = Helper.GetDataSessionConnectionString(sessions);
-            completeEntityPage = entityModule.module_pages.Single(f => f.name == "Complete Setup for Individual");
-           
-
-            profile = DatabaseHelp.GetQueryDataRow("SELECT * FROM entities WHERE email_address = '" + HttpContext.Session.GetString("CURRENT_USERNAME") + "'", Helper.GetDataSessionConnectionString(sessions), sessions);
-
-
-            entityForm = BuilderHelper.Form2html(completeEntityPage, "Entity_"+ profile["id"].ToString(), "/Home", null, sessions, profile, null, null, false, null, null, false, false, "/PostAjax/","", true, false, false, false);
-
-            return Page();
-        }
+        Logo = db.system_setting.FirstOrDefault()?.logo;
+        var next = Url.Action("ContinueSignIn", "Account", new { area = "", returnUrl = destination });
+        EntityForm = BuilderHelper.Form2html(setupPage, "Entity_" + selected.Entity.id, next, null, sessions, row,
+            null, null, false, null, null, false, false, Url.Content("~/PostAjax/"), "", true, false, false, false);
+        return Page();
     }
 }

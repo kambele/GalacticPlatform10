@@ -3,47 +3,12 @@
 @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
 @{
     ViewData["Title"] = "Log in";
-    Dictionary<string, object> sessions = new Dictionary<string, object>();
-    String connectionString = "name=BSABEntities";
-    if (HttpContextAccessor.HttpContext.Session != null)
-    {
-        foreach (var s in HttpContextAccessor.HttpContext.Session.Keys)
-        {
-            sessions.Add(s, HttpContextAccessor.HttpContext.Session.GetString(s));
-            if (s == "ConnectionString")
-            {
-                connectionString = HttpContextAccessor.HttpContext.Session.GetString(s);
-            }
-
-        }
-    }
-    Model._db = new BSAB_RegulatGen.BSABEntities(connectionString);
-    // foreach (var m in Model._db.modules.Where(f => f.database_table != ""))
-    // {
-    //     m.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(sessions);
-    //     if (BSAB_RegulatGen.BuilderHelper.ReguireDelopyment(m))
-    //     {            
-    //         BSAB_RegulatGen.Helper.DeployModule(m.id, sessions);
-    //     }
-    // }
-    var system = Model._db.system_setting.FirstOrDefault();
-    
-    var sys = BSAB_RegulatGen.Helper.GetPlatformSystem();
-    string loginSystem = "";
-    if (HttpContextAccessor.HttpContext != null)
-    {
-        if (HttpContextAccessor.HttpContext.Session != null)
-        {
-            loginSystem = HttpContextAccessor.HttpContext.Session.GetString("ConnectionString");
-        }
-    }
+    using var db = new BSAB_RegulatGen.BSABEntities(ViewContext.HttpContext.Session.GetString("ConnectionString"));
+    var system = db.system_setting.FirstOrDefault();
 }
-
-@{
-    if (loginSystem != null && loginSystem != "")
-    {
         <!-- Login form -->
-        <form id="account" class="login-form" method="post">
+        <form id="account" class="login-form" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
             <div class="card mb-0">
                 <div class="card-body">
                     <div class="text-center mb-3">
@@ -141,16 +106,6 @@
             </div>
         </form>
         <!-- /login form -->
-    }
-    else
-    {
-        HttpContext.Session.SetString("ReturnUrl", Model.ReturnUrl);
-        Response.Redirect("/identity/Account/SelectApp");
-    }
-}
-
-
-
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
