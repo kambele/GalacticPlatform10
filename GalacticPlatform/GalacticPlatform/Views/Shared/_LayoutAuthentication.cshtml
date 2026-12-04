@@ -1,0 +1,50 @@
+@{
+    var title = ViewData["Title"] as string ?? "Account";
+    var description = ViewData["AuthDescription"] as string;
+    var wide = ViewData["AuthWide"] is true;
+}
+<!doctype html>
+<html lang="en" dir="ltr" data-color-theme="light" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>@title | GalacticPlatform</title>
+    <link rel="stylesheet" href="~/assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="~/assets/icons/phosphor/styles.min.css">
+    <link rel="stylesheet" href="~/assets/css/ltr/all.min.full.css">
+    <link rel="stylesheet" href="~/assets/css/authentication.css" asp-append-version="true">
+    <script src="~/assets/jquery.min.js"></script>
+</head>
+<body class="authentication">
+    <a class="visually-hidden-focusable auth-skip" href="#auth-content">Skip to content</a>
+    <div class="auth-shell">
+        <header class="auth-brand">
+            <a class="auth-wordmark" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="auth-brand-icon" aria-hidden="true"><i class="ph-planet"></i></span>
+                <span>GalacticPlatform</span>
+            </a>
+            <div class="auth-orbit" aria-hidden="true"><span></span><span></span><span></span><i class="ph-planet"></i></div>
+        </header>
+        <main id="auth-content" class="auth-main">
+            <div class="auth-content @(wide ? "auth-content-wide" : "")">
+                <div class="card auth-card">
+                    <div class="card-body">
+                        <div class="auth-heading">
+                            <h1>@title</h1>
+                            @if (!string.IsNullOrWhiteSpace(description))
+                            {
+                                <p>@description</p>
+                            }
+                        </div>
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="~/assets/js/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/js/authentication.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

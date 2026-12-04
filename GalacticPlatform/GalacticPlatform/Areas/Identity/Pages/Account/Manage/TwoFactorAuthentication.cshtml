@@ -1,0 +1,38 @@
+@page
+@model TwoFactorAuthenticationModel
+@using ThePlatformCore.Services.Authentication
+@{
+    ViewData["Title"] = "Two-factor authentication";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+<partial name="_StatusMessage" for="StatusMessage" />
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <fieldset>
+        <legend class="h6">Sign-in verification method</legend>
+        <div class="form-check mb-3">
+            <input asp-for="AuthenticationMethod" id="method-standard" type="radio" class="form-check-input" value="@UserAuthenticationMethods.Standard">
+            <label class="form-check-label" for="method-standard">Password only</label>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="AuthenticationMethod" id="method-authenticator" type="radio" class="form-check-input" value="@UserAuthenticationMethods.Authenticator">
+            <label class="form-check-label" for="method-authenticator">Authenticator app</label>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="AuthenticationMethod" id="method-email" type="radio" class="form-check-input" value="@UserAuthenticationMethods.Email" disabled="@(!Model.HasConfirmedEmail)">
+            <label class="form-check-label" for="method-email">Email code <span class="text-muted">(@Model.MaskedEmail)</span></label>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="AuthenticationMethod" id="method-sms" type="radio" class="form-check-input" value="@UserAuthenticationMethods.Sms" disabled="@(!Model.HasConfirmedPhone)">
+            <label class="form-check-label" for="method-sms">SMS code <span class="text-muted">(@Model.MaskedPhone)</span></label>
+        </div>
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Save verification method</button>
+</form>
+<div class="auth-footer auth-actions">
+    <a asp-page="./EnableAuthenticator">Set up authenticator</a>
+    @if (Model.IsEnabled)
+    {
+        <a asp-page="./GenerateRecoveryCodes">Generate recovery codes</a>
+    }
+</div>

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ThePlatformCore.Services;
+using ThePlatformCore.Services.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -89,7 +90,7 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account
                 return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
             }
 
-            return Page();
+            return await RedirectToCodeIfNeeded(user) ?? Page();
         }
 
         public async Task<IActionResult> OnPostAsync(bool rememberMe, string returnUrl = null)
@@ -99,22 +100,19 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account
             if (!EntityProfileSession.HasWorkspace(HttpContext.Session))
                 return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
 
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
             var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
             if (user == null)
             {
                 return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
             }
 
+            var redirect = await RedirectToCodeIfNeeded(user);
+            if (redirect != null) return redirect;
+            if (!ModelState.IsValid) return Page();
+
             var authenticatorCode = Input.TwoFactorCode.Replace(" ", string.Empty).Replace("-", string.Empty);
 
             var result = await _signInManager.TwoFactorAuthenticatorSignInAsync(authenticatorCode, rememberMe, Input.RememberMachine);
-
-            var userId = await _userManager.GetUserIdAsync(user);
 
             if (result.Succeeded)
             {
@@ -133,6 +131,17 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account
                 ModelState.AddModelError(string.Empty, "Invalid authenticator code.");
                 return Page();
             }
+        }
+
+        private async Task<IActionResult> RedirectToCodeIfNeeded(IdentityUser user)
+        {
+            var methods = HttpContext.RequestServices.GetRequiredService<IUserAuthenticationMethodService>();
+            var method = await methods.GetAsync(user);
+            if (method is UserAuthenticationMethods.Email or UserAuthenticationMethods.Sms)
+                return RedirectToPage("./LoginWithCode", new { returnUrl = ReturnUrl, rememberMe = RememberMe });
+            if (method != UserAuthenticationMethods.Authenticator)
+                return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
+            return null;
         }
     }
 }

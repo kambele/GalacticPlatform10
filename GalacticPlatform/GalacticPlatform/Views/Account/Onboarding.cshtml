@@ -1,0 +1,104 @@
+@model ThePlatformCore.ViewModel.OnboardingViewModel
+@using ThePlatformCore.Services
+@{
+    Layout = "/Views/Shared/_LayoutAuthentication.cshtml";
+    ViewData["Title"] = "Complete your profile";
+    ViewData["AuthDescription"] = "Choose a profile type and fill in your details.";
+    ViewData["AuthWide"] = true;
+}
+<form asp-controller="Account" asp-action="Onboarding" method="post" id="onboarding-form">
+    <input asp-for="ProfileId" type="hidden">
+    <input asp-for="ReturnUrl" type="hidden">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row gy-3 mb-4">
+        <div class="col-sm-6"><label asp-for="ProfileType" class="form-label">Profile type</label><select asp-for="ProfileType" class="form-select" ><option value="Individual">Individual</option><option value="Company">Company</option></select></div>
+        <div class="col-sm-6"><label class="form-label" for="profile-email">Account email</label><input id="profile-email" class="form-control" value="@Model.Email" readonly></div>
+    </div>
+    <fieldset class="mb-4" data-profile-type="Individual">
+        <legend class="h6">Personal details</legend>
+        <div class="row gy-3">
+            @if (Model.HasExtendedProfile)
+            {
+                <div class="col-sm-6"><label asp-for="Title" class="form-label">Title</label><select asp-for="Title" class="form-select" ><option value="">Choose a title</option>@foreach (var option in EntityProfileAttributeService.TitleOptions) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><label asp-for="IndividualTypes" class="form-label">Individual types</label><select asp-for="IndividualTypes" class="form-select" multiple>@foreach (var option in EntityProfileAttributeService.IndividualTypeOptions) { <option value="@option">@option</option> }</select></div>
+            }
+            <div class="col-sm-6"><label asp-for="FirstName" class="form-label">First name</label><input asp-for="FirstName" class="form-control" autocomplete="given-name"><span asp-validation-for="FirstName" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="LastName" class="form-label">Last name</label><input asp-for="LastName" class="form-control" autocomplete="family-name"><span asp-validation-for="LastName" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="IdNumber" class="form-label">Identification number</label><input asp-for="IdNumber" class="form-control" ><span asp-validation-for="IdNumber" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="PassportNumber" class="form-label">Passport number</label><input asp-for="PassportNumber" class="form-control" ><span asp-validation-for="PassportNumber" class="text-danger"></span></div>
+        </div>
+    </fieldset>
+    <fieldset class="mb-4" data-profile-type="Company">
+        <legend class="h6">Company details</legend>
+        <div class="row gy-3">
+            <div class="col-sm-6"><label asp-for="EntityName" class="form-label">Company name</label><input asp-for="EntityName" class="form-control" autocomplete="organization"><span asp-validation-for="EntityName" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="RegisteredName" class="form-label">Registered name</label><input asp-for="RegisteredName" class="form-control" ><span asp-validation-for="RegisteredName" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="CompanyRegistrationNumber" class="form-label">Company registration number</label><input asp-for="CompanyRegistrationNumber" class="form-control" ><span asp-validation-for="CompanyRegistrationNumber" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="VatRegistrationNumber" class="form-label">VAT registration number</label><input asp-for="VatRegistrationNumber" class="form-control" ><span asp-validation-for="VatRegistrationNumber" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="CompanyType" class="form-label">Company type</label><input asp-for="CompanyType" class="form-control" ><span asp-validation-for="CompanyType" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="Position" class="form-label">Position</label><input asp-for="Position" class="form-control" autocomplete="organization-title"><span asp-validation-for="Position" class="text-danger"></span></div>
+        </div>
+    </fieldset>
+    <fieldset class="mb-4">
+        <legend class="h6">Contact and address</legend>
+        <div class="row gy-3">
+            <div class="col-sm-6"><label asp-for="MobileNumber" class="form-label">Mobile number</label><input asp-for="MobileNumber" class="form-control" type="tel" autocomplete="tel"><span asp-validation-for="MobileNumber" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="Telephone" class="form-label">Telephone</label><input asp-for="Telephone" class="form-control" type="tel"><span asp-validation-for="Telephone" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="Website" class="form-label">Website</label><input asp-for="Website" class="form-control" type="url" autocomplete="url"><span asp-validation-for="Website" class="text-danger"></span></div>
+            <div class="col-sm-6"><label asp-for="Country" class="form-label">Country</label><select asp-for="Country" class="form-select" asp-items="Model.Countries"><option value="">Choose a country</option></select></div>
+            <div class="col-sm-6"><label asp-for="PostalAddress" class="form-label">Postal address</label><textarea asp-for="PostalAddress" class="form-control" rows="2"></textarea></div>
+            <div class="col-sm-6"><label asp-for="PhysicalAddress" class="form-label">Physical address</label><textarea asp-for="PhysicalAddress" class="form-control" rows="2"></textarea></div>
+            @if (Model.HasExtendedProfile)
+            {
+                <div class="col-sm-6"><label asp-for="Region" class="form-label">Region</label><select asp-for="Region" class="form-select" asp-items="Model.Regions"><option value="">Choose a region</option></select></div>
+                <div class="col-sm-6"><label asp-for="Constituency" class="form-label">Constituency</label><select asp-for="Constituency" class="form-select" ><option value="">Choose a constituency</option>@foreach (var option in Model.Constituencies) { <option value="@option.Id" data-region="@option.ParentId">@option.Name</option> }</select></div>
+                <div class="col-sm-6"><label asp-for="CityTown" class="form-label">City or town</label><select asp-for="CityTown" class="form-select" ><option value="">Choose a city or town</option>@foreach (var option in Model.CityTowns) { <option value="@option.Id" data-region="@option.ParentId">@option.Name</option> }</select></div>
+                <div class="col-sm-6">
+                    <label asp-for="Geolocation" class="form-label">Geolocation</label>
+                    <input asp-for="Geolocation" class="form-control" placeholder="Latitude, longitude">
+                    <button type="button" id="onboarding-location" class="btn btn-light mt-2" hidden>Use my location</button>
+                    <span id="onboarding-location-status" class="form-text d-block" role="status"></span>
+                    <span asp-validation-for="Geolocation" class="text-danger"></span>
+                </div>
+            }
+        </div>
+    </fieldset>
+    @if (Model.HasExtendedProfile)
+    {
+        <fieldset class="mb-4">
+            <legend class="h6">Profile preferences</legend>
+            <p class="form-text" id="onboarding-tags-help">Tags describe your profile. Choose existing tags or enter your own.</p>
+            <div class="row gy-3">
+                <div class="col-sm-6"><label asp-for="ProfileTags" class="form-label">Profile tags</label><select asp-for="ProfileTags" class="form-select" multiple data-onboarding-tags aria-describedby="onboarding-tags-help">@foreach (var option in EntityProfileAttributeService.ProfileTagSuggestions.Concat(Model.ProfileTags).Distinct(StringComparer.OrdinalIgnoreCase)) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><label asp-for="InterestTags" class="form-label">Interests</label><select asp-for="InterestTags" class="form-select" multiple data-onboarding-tags aria-describedby="onboarding-tags-help">@foreach (var option in EntityProfileAttributeService.InterestTagSuggestions.Concat(Model.InterestTags).Distinct(StringComparer.OrdinalIgnoreCase)) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><label asp-for="PreferredLanguage" class="form-label">Language</label><select asp-for="PreferredLanguage" class="form-select" >@foreach (var option in EntityProfileAttributeService.LanguageOptions) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><label asp-for="PreferredContactMethod" class="form-label">Preferred contact method</label><select asp-for="PreferredContactMethod" class="form-select" >@foreach (var option in EntityProfileAttributeService.ContactMethodOptions) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><label asp-for="NotificationDigest" class="form-label">Notification frequency</label><select asp-for="NotificationDigest" class="form-select" >@foreach (var option in EntityProfileAttributeService.DigestOptions) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><label asp-for="PreferredPortalLanding" class="form-label">Preferred landing page</label><select asp-for="PreferredPortalLanding" class="form-select" >@foreach (var option in EntityProfileAttributeService.PortalLandingOptions) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="NotificationEmail" class="form-check-input"><label asp-for="NotificationEmail" class="form-check-label">Email notifications</label></div></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="NotificationSms" class="form-check-input"><label asp-for="NotificationSms" class="form-check-label">SMS notifications</label></div></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="NotificationPush" class="form-check-input"><label asp-for="NotificationPush" class="form-check-label">In-app notifications</label></div></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="NotificationMarketing" class="form-check-input"><label asp-for="NotificationMarketing" class="form-check-label">Service updates</label></div></div>
+            </div>
+        </fieldset>
+        <fieldset class="mb-4">
+            <legend class="h6">Privacy</legend>
+            <div class="row gy-3">
+                <div class="col-sm-6"><label asp-for="PrivacyProfileVisibility" class="form-label">Profile visibility</label><select asp-for="PrivacyProfileVisibility" class="form-select" >@foreach (var option in EntityProfileAttributeService.VisibilityOptions) { <option value="@option">@option</option> }</select></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="PrivacyDiscoverable" class="form-check-input"><label asp-for="PrivacyDiscoverable" class="form-check-label">Allow search discovery</label></div></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="PrivacyShowContactDetails" class="form-check-input"><label asp-for="PrivacyShowContactDetails" class="form-check-label">Show contact details</label></div></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="PrivacyAllowMessages" class="form-check-input"><label asp-for="PrivacyAllowMessages" class="form-check-label">Allow messages</label></div></div>
+                <div class="col-sm-6"><div class="form-check"><input asp-for="PrivacyPersonalizedServices" class="form-check-input"><label asp-for="PrivacyPersonalizedServices" class="form-check-label">Personalize services</label></div></div>
+            </div>
+        </fieldset>
+    }
+    <button type="submit" class="btn btn-primary">Save profile and continue</button>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (Model.HasExtendedProfile)
+    {
+        <script src="~/assets/select2.min.js"></script>
+    }
+    <script src="~/assets/js/account-onboarding.js" asp-append-version="true"></script>
+}

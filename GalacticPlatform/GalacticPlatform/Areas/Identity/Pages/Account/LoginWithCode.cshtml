@@ -1,0 +1,34 @@
+@page
+@model LoginWithCodeModel
+@{
+    ViewData["Title"] = "Enter your verification code";
+}
+
+<p>Check <strong>@Model.MaskedDestination</strong> for your verification code.</p>
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <p class="alert alert-info" role="status">@Model.StatusMessage</p>
+}
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl" asp-route-rememberMe="@Model.RememberMe">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Code" class="form-label">Verification code</label>
+        <input asp-for="Input.Code" class="form-control" autocomplete="one-time-code" inputmode="numeric" required>
+        <span asp-validation-for="Input.Code" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.RememberMachine" class="form-check-input">
+        <label asp-for="Input.RememberMachine" class="form-check-label">Remember this browser</label>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Verify and sign in</button>
+</form>
+<div class="auth-footer auth-actions">
+    <form asp-page-handler="Resend" method="post" asp-route-returnUrl="@Model.ReturnUrl" asp-route-rememberMe="@Model.RememberMe">
+        <button type="submit" class="btn btn-light">Resend code</button>
+    </form>
+    <a asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">Use a recovery code</a>
+    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Back to sign in</a>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

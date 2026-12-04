@@ -1,35 +1,15 @@
-﻿@page
+@page
 @model ConfirmEmailModel
 @{
-    ViewData["Title"] = "Confirm email";
-    var db = new BSAB_RegulatGen.BSABEntities();
-    var system = db.system_setting.FirstOrDefault();
+    ViewData["Title"] = "Email confirmation";
 }
 
-<!-- Login form -->
-<div class="card mb-0 login-form">
-    <div class="card-body">
-        <div class="text-center mb-3">
-            <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
-                <img src="/Action/Download?id=@system?.logo" class="h-48px" alt="">
-            </div>
-            <h5 class="mb-0">
-                Email Confirmation
-
-            </h5>
-            
-        </div>
-
-        <div class="text-center text-muted content-divider mb-3">
-            <partial name="_StatusMessage" model="Model.StatusMessage" />
-        </div>
-        <div class="mb-3">
-            <a asp-page="./Login"  class="btn btn-light w-100">Log in</a>
-        </div>
-
-
-    </div>
-</div>
-<!-- /registration form -->
-
-
+<p class="alert @(Model.Confirmed ? "alert-success" : "alert-warning")" role="status">@Model.StatusMessage</p>
+@if (Model.Confirmed)
+{
+    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-primary w-100">Sign in</a>
+}
+else
+{
+    <a asp-page="./ResendEmailConfirmation" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-primary w-100">Request another confirmation email</a>
+}

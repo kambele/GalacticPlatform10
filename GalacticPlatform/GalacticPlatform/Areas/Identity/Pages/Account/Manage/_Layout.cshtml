@@ -1,20 +1,12 @@
-﻿@{
-    Layout = "/Views/Shared/_LayoutPlatformLimitlessNoSide.cshtml";
+@{
+    Layout = "/Views/Shared/_LayoutAuthentication.cshtml";
+    ViewData["AuthWide"] = true;
 }
-
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
-    <div class="row">
-        <div class="col-md-3">
-            <partial name="_ManageNav" />
-        </div>
-        <div class="col-md-9">
-            @RenderBody()
-        </div>
-    </div>
+<div class="auth-settings">
+    <nav aria-label="Account settings"><partial name="_ManageNav" /></nav>
+    <div class="auth-settings-main">@RenderBody()</div>
 </div>
-
+<div class="auth-footer"><a asp-area="" asp-controller="Home" asp-action="Index">Back to dashboard</a></div>
 @section Scripts {
-    @RenderSection("Scripts", required: false)
+    @await RenderSectionAsync("Scripts", required: false)
 }

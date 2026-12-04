@@ -15,7 +15,8 @@ internal sealed class EntityProfileMiddleware(RequestDelegate next)
             endpoint!.Metadata.GetMetadata<IAuthorizeData>() != null &&
             endpoint.Metadata.GetMetadata<IAllowAnonymous>() == null && RequiresProfile(action) &&
             (!EntityProfileSession.HasWorkspace(context.Session) ||
-             !EntityProfileSession.HasSelection(context.Session, context.User.Identity.Name)))
+             !EntityProfileSession.HasSelection(context.Session, context.User.Identity.Name) ||
+             context.Session.GetString(EntityProfileSession.ProfileCompleted) == "0"))
         {
             var destination = context.Request.PathBase + context.Request.Path + context.Request.QueryString;
             var checkpoint = context.Request.PathBase.Add(new PathString("/Account/ContinueSignIn"));
@@ -29,5 +30,5 @@ internal sealed class EntityProfileMiddleware(RequestDelegate next)
     private static bool RequiresProfile(ControllerActionDescriptor action) =>
         action.ControllerName is not ("License" or "Error") &&
         !(action.ControllerName == "Home" && action.ActionName == "Error") &&
-        !(action.ControllerName == "Account" && action.ActionName is "ContinueSignIn" or "SelectProfile" or "SetProfile");
+        !(action.ControllerName == "Account" && action.ActionName is "ContinueSignIn" or "SelectProfile" or "SetProfile" or "Onboarding");
 }

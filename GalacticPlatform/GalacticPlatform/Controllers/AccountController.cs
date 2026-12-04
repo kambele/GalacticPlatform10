@@ -13,7 +13,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace ThePlatformCore.Controllers
 {
     [Authorize]
-    public class AccountController : Controller
+    public partial class AccountController : Controller
     {
         private readonly ILogger<HomeController> _logger;
         public BSABEntities db { get; set; }

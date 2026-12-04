@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ThePlatformCore.Data;
 using ThePlatformCore.Services;
+using ThePlatformCore.Services.Authentication;
 
 namespace ThePlatformCore.Areas.Identity.Pages.Account;
 
@@ -23,15 +24,13 @@ public class SelectAppModel(SignInManager<IdentityUser> signInManager) : PageMod
 
     public IActionResult OnGet(string? returnUrl = null)
     {
-        ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl ?? HttpContext.Session.GetString("ReturnUrl"));
-        Systems = Helper.GetPlatformSystem();
+        PrepareChoices(returnUrl);
         return Page();
     }
 
     public async Task<IActionResult> OnPostChooseAsync(string? app, string? returnUrl = null)
     {
-        ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl ?? HttpContext.Session.GetString("ReturnUrl"));
-        Systems = Helper.GetPlatformSystem();
+        var accountDestination = PrepareChoices(returnUrl);
         var selected = Systems.FirstOrDefault(system => string.Equals(system.AppDb, app, StringComparison.OrdinalIgnoreCase));
         if (selected == null)
         {
@@ -50,16 +49,33 @@ public class SelectAppModel(SignInManager<IdentityUser> signInManager) : PageMod
         var entityConnection = new EntityConnectionStringBuilder
         {
             Provider = "System.Data.SqlClient",
-            ProviderConnectionString = sql.ConnectionString,
+            ProviderConnectionString = new SqlConnectionStringBuilder(sql.ConnectionString)
+            {
+                MultipleActiveResultSets = true
+            }.ConnectionString,
             Metadata = "res://*/BuilderModel.csdl|res://*/BuilderModel.ssdl|res://*/BuilderModel.msl"
         };
 
         await signInManager.SignOutAsync();
         HttpContext.Session.Clear();
         HttpContext.Session.SetString("System", selected.AppDb);
+        HttpContext.Session.SetString("WorkspaceDisplayName", selected.AppName);
         HttpContext.Session.SetString("ConnectionString", entityConnection.ConnectionString);
         HttpContext.Session.SetString(WorkspaceSqlConnection.SessionKey, WorkspaceSqlConnection.Format(sql));
+        if (accountDestination) return LocalRedirect(ReturnUrl);
         return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
+    }
+
+    private bool PrepareChoices(string? returnUrl)
+    {
+        var destination = returnUrl ?? HttpContext.Session.GetString("ReturnUrl");
+        var accountDestination = AccountWorkspace.IsAccountContinuation(Url, destination);
+        ReturnUrl = accountDestination ? destination! : EntityProfileSession.NormalizeReturnUrl(Url, destination);
+        var application = accountDestination ? AccountWorkspace.ApplicationIn(ReturnUrl) : null;
+        var systems = Helper.GetPlatformSystem();
+        Systems = string.IsNullOrWhiteSpace(application) ? systems :
+            systems.Where(system => string.Equals(system.AppDb, application, StringComparison.OrdinalIgnoreCase)).ToList();
+        return accountDestination;
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)

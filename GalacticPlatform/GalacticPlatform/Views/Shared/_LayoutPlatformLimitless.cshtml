@@ -27,9 +27,10 @@
 
 
 
-    var db = new BSAB_RegulatGen.BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
+    using var db = new BSAB_RegulatGen.BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
     var system = db.system_setting.FirstOrDefault();
     var portal_module = db.modules.Where(f => f.module_types.module_type_name == "Form Module" && f.is_active && f.is_show).ToList();
+    var navigationComponents = db.system_components.Where(f => !f.is_deleted).ToList();
 
     var settings = BSAB_RegulatGen.Helper.GetQueryDataTable("select * from system_setting WHERE id = 1", BSAB_RegulatGen.Helper.GetDataSessionConnectionString(sessions));
     DataRow setting = null;
@@ -1327,7 +1328,7 @@
 
                         <div class="row row-cols-1 row-cols-sm-3 g-0">
                             @{
-                                foreach (var c in db.system_components.Where(f => f.is_deleted == false))
+                                foreach (var c in navigationComponents)
                                 {
                                     if (!Context.Session.HasLicensedFeature(string.IsNullOrWhiteSpace(c.code) ? c.name : c.code))
                                     {
@@ -1627,10 +1628,10 @@
 
 
                         @{
-                            foreach (var m in db.system_menus.Where(f => f.parent_menu == null).OrderBy(f => f.sort_order))
+                            foreach (var m in db.system_menus.Where(f => f.parent_menu == null).OrderBy(f => f.sort_order).ToList())
                             {
-                                var md = db.modules.Single(f => f.id == m.route_module);
-                                if (selectedProfile != null)
+                                var md = db.modules.FirstOrDefault(f => f.id == m.route_module);
+                                if (selectedProfile != null && md != null)
                                 {
                                     if (BSAB_RegulatGen.Helper.IsSubscribed(selectedProfile.Entity, md, db))
                                     {
@@ -1653,7 +1654,7 @@
                             </li>
                         }
                         @{
-                            foreach (var sc in db.system_components.Where(f => f.is_deleted == false))
+                            foreach (var sc in navigationComponents)
                             {
                                 if (!Context.Session.HasLicensedFeature(string.IsNullOrWhiteSpace(sc.code) ? sc.name : sc.code))
                                 {

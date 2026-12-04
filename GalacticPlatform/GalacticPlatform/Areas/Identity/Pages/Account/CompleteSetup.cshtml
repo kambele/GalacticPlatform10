@@ -1,104 +1,22 @@
-﻿@page
+@page
 @model CompleteSetupModel
 @{
-    ViewData["Title"] = "Complete Setup";
+    ViewData["Title"] = "Complete your profile";
+    ViewData["AuthDescription"] = "Fill in the required details before opening the application.";
+    ViewData["AuthWide"] = true;
 }
-
-<!-- Login form -->
-<div class="card mb-0 login-form">
-    <div class="card-body">
-        <div class="text-center mb-6">
-            <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
-                @if (Model.Logo.HasValue)
-                {
-                    <img src="@Url.Action("Download", "Action", new { area = "", id = Model.Logo })" class="h-48px" alt="">
-                }
-            </div>
-            <h5 class="mb-0">
-                Complete Profile Setup
-
-            </h5>
-            
-        </div>
-
-        <div class=" mb-6">
-            <div id="profile-setup-token">@Html.AntiForgeryToken()</div>
-            @Html.Raw(Model.EntityForm)
-        </div>
- 
-
-
+@if (Model.Logo.HasValue)
+{
+    <div class="auth-workspace">
+        <img src="@Url.Action("Download", "Action", new { area = "", id = Model.Logo })" alt="">
     </div>
-</div>
-<!-- /registration form -->
-<script>
-
-    function postFormAjax(form, url, container) {
-        // $('.pickadate-strings').pickadate({
-
-        //     format: 'yyyy-mm-dd',
-        //     formatSubmit: 'yyyy-mm-dd',
-        //     locale: {
-        //         format: 'yyyy-mm-dd'
-        //     }
-        // });
-        var formdata = new FormData(form);
-        //$("#" + form.id + "-body").empty().append("Loading...")
-        $("#" + form.id + "-button-icon").removeClass('icon-paperplane ml-2')
-        $("#" + form.id + "-button-icon").addClass('icon-spinner4 spinner mr-2')
-        //alert(formdata);
-        $.ajax(form.action, {
-            type: form.method,  // http method
-            data: formdata,  // data to submit
-            cache: false,
-            contentType: false,
-            processData: false,
-            enctype: 'multipart/form-data',
-            headers: {
-                RequestVerificationToken: document.querySelector('#profile-setup-token input').value
-            },
-
-            success: function (data, status, xhr) {
-                //$("#" + form.id + "-body").append('status: ' + status + ', data: ' + data);
-
-                if (typeof data === 'string' && data.startsWith('/')) {
-                    swal.fire({
-                        text: 'Your data has been saved successfully',
-                        icon: 'success',
-                        toast: true,
-                        showConfirmButton: false,
-                        position: 'top-end',
-                        timer: 1500
-                    });
-                    window.location.href = data;
-                } else {
-                    swal.fire({
-                        text: 'An error occurred',
-                        icon: 'error',
-                        toast: true,
-                        showConfirmButton: false,
-                        position: 'top-end',
-                        timer: 1500
-                    });
-                    $("#" + container).empty().append(data);
-                    $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
-                    $("#" + form.id + "-button-icon").addClass('icon-paperplane ml-2')
-
-                }
-
-
-
-            },
-            error: function (jqXhr, textStatus, errorMessage) {
-                $("#" + form.id + "-body").append('Error' + errorMessage);
-                $("#" + form.id + "-button-icon").removeClass('icon-spinner4 spinner mr-2')
-                $("#" + form.id + "-button-icon").addClass('icon-blocked mr-2')
-            }
-        });
-
-
-    }
-
-
-</script>
-
+}
+<div id="profile-setup-token">@Html.AntiForgeryToken()</div>
+<p id="profile-setup-status" class="alert alert-danger" role="alert" hidden></p>
+<div class="auth-modular-form">@Html.Raw(Model.EntityForm)</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/assets/js/vendor/notifications/sweet_alert.min.js"></script>
+    <script src="~/assets/select2.min.js"></script>
+    <script src="~/assets/js/profile-setup.js" asp-append-version="true"></script>
+}

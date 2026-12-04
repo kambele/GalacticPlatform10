@@ -36,7 +36,7 @@ public class CompleteSetupModel : PageModel
             ? EntityProfileSession.CompanySetupPage : EntityProfileSession.IndividualSetupPage;
         var setupPage = module?.module_pages.FirstOrDefault(page => page.name == pageName && page.page_type_id == 2);
         if (module == null || setupPage == null)
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, "The entity profile setup form is not configured. Contact your administrator.");
+            return RedirectToAction("Onboarding", "Account", new { area = "", profileID = selected.UserProfile.id, returnUrl = destination });
 
         module.data_source = Helper.GetDataSessionConnectionString(sessions);
         var row = DatabaseHelp.GetQueryDataRow("SELECT * FROM entities WHERE id = " + selected.Entity.id, module.data_source, sessions);

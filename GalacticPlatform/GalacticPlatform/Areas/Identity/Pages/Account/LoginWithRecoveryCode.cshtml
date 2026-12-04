@@ -1,0 +1,19 @@
+@page
+@model LoginWithRecoveryCodeModel
+@{
+    ViewData["Title"] = "Use a recovery code";
+    ViewData["AuthDescription"] = "Enter one of the unused codes you saved when you set up two-factor authentication.";
+}
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Code" class="form-label">Recovery code</label>
+        <input asp-for="Input.Code" class="form-control" autocomplete="one-time-code" required>
+        <span asp-validation-for="Input.Code" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Verify and sign in</button>
+</form>
+<div class="auth-footer"><a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Back to sign in</a></div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

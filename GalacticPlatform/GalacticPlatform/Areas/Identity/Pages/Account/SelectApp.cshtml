@@ -1,37 +1,35 @@
-﻿@page
+@page
 @model SelectAppModel
 @{
-    ViewData["Title"] = "Select Application";
+    ViewData["Title"] = "Choose an application";
+    ViewData["AuthDescription"] = "Select the application you want to open.";
+    ViewData["AuthWide"] = true;
 }
-
-<div class="container">
-    <div class="col-md-12">
-        <div class="card-body" style="background: none;">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="row">
-                @foreach (var application in Model.Systems)
-                {
-                    <form class="col-sm-3" style="height: 250px;" asp-page="./SelectApp" asp-page-handler="Choose" method="post">
-                        <input type="hidden" name="app" value="@application.AppDb">
-                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
-                        <button type="submit" class="btn p-0 border-0 w-100 text-decoration-none">
-                        <div class="card text-center bg-primary bg-opacity-10">
-                            <div class="card-body text-center">
-                                <div class="d-inline-flex align-items-center justify-content-center mb-4 mt-2">
-                                    <img src="data:image/png;base64, @application.AppLogo" class="h-48px" alt="">
-                                </div>
-                                <br />
-                                <span class="text-muted">@application.AppName</span>
-                            </div>
-                        </div>
-                        </button>
-                    </form>
-                }
-            </div>
-        </div>
-    </div>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+@if (Model.Systems.Count == 0 && ViewData.ModelState.IsValid)
+{
+    <p class="alert alert-info mb-0" role="status">No applications are available. Contact your administrator if you expected one here.</p>
+    <a asp-page="./SelectApp" class="btn btn-light mt-3">Show all applications</a>
+}
+<div class="auth-choice-grid">
+    @foreach (var application in Model.Systems)
+    {
+        <form asp-page="./SelectApp" asp-page-handler="Choose" method="post">
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+            <button class="auth-choice" type="submit" name="app" value="@application.AppDb">
+                <span class="auth-choice-icon" aria-hidden="true">
+                    @if (!string.IsNullOrWhiteSpace(application.AppLogo))
+                    {
+                        <img src="data:image/png;base64,@application.AppLogo" alt="">
+                    }
+                    else
+                    {
+                        <i class="ph-squares-four"></i>
+                    }
+                </span>
+                <span>@application.AppName</span>
+                <i class="ph-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+    }
 </div>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

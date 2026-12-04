@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
 using ThePlatformCore.Data;
 using ThePlatformCore.Middleware;
+using ThePlatformCore.Services.Authentication;
 using ThePlatformCore.Services.Licensing;
+using ThePlatformCore.Services.Sms;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +23,16 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<WorkspaceEmailSender>();
+builder.Services.AddTransient<IEmailSender>(services => services.GetRequiredService<WorkspaceEmailSender>());
+builder.Services.AddTransient<AccountEmailLinks>();
+builder.Services.AddScoped<IUserAuthenticationMethodService, UserAuthenticationMethodService>();
+builder.Services.Configure<SmsOptions>(builder.Configuration.GetSection("Sms"));
+builder.Services.AddHttpClient<ISmsSender, UrlTemplateSmsSender>(client =>
+    client.Timeout = TimeSpan.FromSeconds(10)).RemoveAllLoggers();
+builder.Services.AddRazorPages(options =>
+    options.Conventions.AuthorizeAreaFolder("Identity", "/Account/Manage"));
 builder.Services.Configure<LicensingOptions>(builder.Configuration.GetSection("Licensing"));
 builder.Services.AddSingleton<IRsaLicenseSigner, RsaLicenseSigner>();
 builder.Services.AddSingleton<IMachineBindingProvider, MachineBindingProvider>();

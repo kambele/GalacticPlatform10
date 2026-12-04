@@ -11,6 +11,7 @@ internal static class EntityProfileSession
     internal const string ProfileId = "CURRENT_USER_PROFILE_ID";
     internal const string EntityId = "CURRENT_USER_ENTITY_ID";
     internal const string EntityType = "CURRENT_USER_ENTITY_PROFILE_TYPE";
+    internal const string ProfileCompleted = "CURRENT_USER_PROFILE_COMPLETED";
     internal const string IndividualSetupPage = "Complete Setup for Individual";
     internal const string CompanySetupPage = "Complete Setup for Company";
 
@@ -172,6 +173,7 @@ internal static class EntityProfileSession
         session.SetString(ProfileId, profile.UserProfile.id.ToString());
         session.SetString(EntityId, profile.Entity.id.ToString());
         session.SetString(EntityType, profile.Entity.profile_type ?? string.Empty);
+        session.SetString(ProfileCompleted, profile.UserProfile.profile_completed == true ? "1" : "0");
     }
 
     internal static void ClearSelection(ISession session)
@@ -179,6 +181,7 @@ internal static class EntityProfileSession
         session.Remove(ProfileId);
         session.Remove(EntityId);
         session.Remove(EntityType);
+        session.Remove(ProfileCompleted);
         session.Remove("CURRENT_USER_MODULE_ID");
     }
 
@@ -204,6 +207,7 @@ internal static class EntityProfileSession
         return path.Equals("/Account/ContinueSignIn", StringComparison.OrdinalIgnoreCase) ||
             path.Equals("/Account/SelectProfile", StringComparison.OrdinalIgnoreCase) ||
             path.Equals("/Account/SetProfile", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/Account/Onboarding", StringComparison.OrdinalIgnoreCase) ||
             (path.StartsWith("/Identity/Account/", StringComparison.OrdinalIgnoreCase) &&
              !path.StartsWith("/Identity/Account/Manage", StringComparison.OrdinalIgnoreCase))
                 ? url.Content("~/")! : returnUrl;

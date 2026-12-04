@@ -1,233 +1,130 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
-#nullable disable
-
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Text.Encodings.Web;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Data;
 using BSAB_RegulatGen;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Extensions.Logging;
-using ThePlatformCore.Data;
-using Microsoft.EntityFrameworkCore;
+using ThePlatformCore.Services;
+using ThePlatformCore.Services.Authentication;
 
-namespace ThePlatformCore.Areas.Identity.Pages.Account
+namespace ThePlatformCore.Areas.Identity.Pages.Account;
+
+[AllowAnonymous]
+public sealed class RegisterModel(
+    UserManager<IdentityUser> users,
+    SignInManager<IdentityUser> signIn,
+    AccountEmailLinks email,
+    ILogger<RegisterModel> logger) : PageModel
 {
-    public class RegisterModel : PageModel
+    [BindProperty]
+    public RegistrationInput Input { get; set; } = new();
+    public string ReturnUrl { get; private set; } = "/";
+
+    public IActionResult OnGet(string? returnUrl = null)
     {
-        private readonly SignInManager<IdentityUser> _signInManager;
-        private readonly UserManager<IdentityUser> _userManager;
-        private readonly IUserStore<IdentityUser> _userStore;
-        private readonly IUserEmailStore<IdentityUser> _emailStore;
-        private readonly ILogger<RegisterModel> _logger;
-        private readonly IEmailSender _emailSender;
-        public BSABEntities _db;
-        public ApplicationDbContext _context;
-        public RegisterModel(
-            UserManager<IdentityUser> userManager,
-            IUserStore<IdentityUser> userStore,
-            SignInManager<IdentityUser> signInManager,
-            ILogger<RegisterModel> logger,
-            IEmailSender emailSender, ApplicationDbContext _context)
+        ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl);
+        return AccountWorkspace.Matches(HttpContext.Session) ? Page() : AccountWorkspace.Choose(this);
+    }
+
+    public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
+    {
+        ReturnUrl = EntityProfileSession.NormalizeReturnUrl(Url, returnUrl);
+        if (!AccountWorkspace.Matches(HttpContext.Session)) return AccountWorkspace.Choose(this);
+        if (!ModelState.IsValid) return Page();
+
+        var address = Input.Email.Trim();
+        var identity = new IdentityUser(address) { Email = address };
+        var created = await users.CreateAsync(identity, Input.Password);
+        if (!created.Succeeded)
         {
-            _userManager = userManager;
-            _userStore = userStore;
-            _emailStore = GetEmailStore();
-            _signInManager = signInManager;
-            _logger = logger;
-            _emailSender = emailSender;
-            this._context = _context;
-           // _db = new BSABEntities();   
-        }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        [BindProperty]
-        public InputModel Input { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        public string ReturnUrl { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        public IList<AuthenticationScheme> ExternalLogins { get; set; }
-
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        public class InputModel
-        {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
-            [Required]
-            [EmailAddress]
-            [Display(Name = "Email")]
-            public string Email { get; set; }
-
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
-            [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
-            [DataType(DataType.Password)]
-            [Display(Name = "Password")]
-            public string Password { get; set; }
-
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
-            [DataType(DataType.Password)]
-            [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
-            public string ConfirmPassword { get; set; }
-        }
-
-
-        public async Task OnGetAsync(string returnUrl = null)
-        {
-            ReturnUrl = returnUrl;
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
-        }
-
-        public async Task<IActionResult> OnPostAsync(string returnUrl = null)
-        {
-            returnUrl ??= Url.Content("~/");
-            if (HttpContext.Session != null)
-            {
-                if (HttpContext.Session.GetString("ConnectionStringIdentity") != null)
-                {
-                    _context.Database.SetConnectionString(HttpContext.Session.GetString("ConnectionStringIdentity"));
-
-                }
-                if (HttpContext.Session.GetString("ConnectionString") != null)
-                {
-                    _db = new BSABEntities(HttpContext.Session.GetString("ConnectionString"));
-
-                }
-            }
-            Dictionary<string, object> sessions = new Dictionary<string, object>();
-            foreach (var s in HttpContext.Session.Keys)
-            {
-                sessions.Add(s, HttpContext.Session.GetString(s));
-
-            }
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
-            if (ModelState.IsValid)
-            {
-                var user = CreateUser();
-
-                await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
-                await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
-                var result = await _userManager.CreateAsync(user, Input.Password);
-
-                if (result.Succeeded)
-                {
-                    _logger.LogInformation("User created a new account with password.");
-                    var userId = await _userManager.GetUserIdAsync(user);
-                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                    var newUser = new BSAB_RegulatGen.user();
-                    newUser.username = Input.Email;
-                    newUser.email_address = Input.Email;
-                    newUser.status = "Not Confirmed";
-                    newUser.last_login = DateTime.Now;
-                    newUser.login_attempts = 0;
-                    newUser.is_admin = false;
-                    newUser.is_sync = false;
-                    newUser.is_deleted = false;
-                    newUser.date_created = DateTime.Now;
-                    newUser.token = code;
-
-                    _db.users.Add(newUser);
-                    _db.SaveChanges();
-
-                  
-                    var query = "INSERT INTO accounts ([account_number],[user],[account_description],[balance],[commission],[activation_date],[points],[account_status],[account_type]) VALUES(CONVERT(int,(SELECT TOP 1 account_number FROM accounts ORDER BY id DESC)) + 1," + newUser.id.ToString() + ",'User Account for " + Input.Email + "',0,0,GETDATE(),0,'Active','Basic Account')";
-                    Helper.ExecuteInsertQuery(query,sessions);
-
-
-                    var entity =  Helper.ExecuteInsertQuery("INSERT INTO entities ([profile_type],[entity_name],[email_address],[entity_group],[balance],[commission],[activation_date],[points],[account_status],[account_type]) VALUES('Individual','" + Input.Email+ "','"+ Input.Email + "',1,0.0,0.0,GETDATE(),0,'Active','Basic User Account')", sessions);
-                    var userProfile = Helper.ExecuteInsertQuery("INSERT INTO user_profiles ([user],[entity],[profile_completed]) VALUES(" + newUser.id.ToString() +",(SELECT id FROM entities WHERE profile_type = 'Individual' AND entity_name = '" + Input.Email + "'),0)",sessions);
-
-
-                    code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                    var callbackUrl = Url.Page(
-                        "/Account/ConfirmEmail",
-                        pageHandler: null,
-                        values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
-                        protocol: Request.Scheme);
-
-                    await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-
-
-
-
-
-
-                    if (_userManager.Options.SignIn.RequireConfirmedAccount)
-                    {
-                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
-                    }
-                    else
-                    {
-                        await _signInManager.SignInAsync(user, isPersistent: false);
-                        return RedirectToAction("ContinueSignIn", "Account", new { area = "", returnUrl });
-                    }
-                }
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
-            }
-
-            // If we got this far, something failed, redisplay form
+            foreach (var error in created.Errors) ModelState.AddModelError(string.Empty, error.Description);
             return Page();
         }
 
-        private IdentityUser CreateUser()
+        try
         {
-            try
-            {
-                return Activator.CreateInstance<IdentityUser>();
-            }
-            catch
-            {
-                throw new InvalidOperationException($"Can't create an instance of '{nameof(IdentityUser)}'. " +
-                    $"Ensure that '{nameof(IdentityUser)}' is not an abstract class and has a parameterless constructor, or alternatively " +
-                    $"override the register page in /Areas/Identity/Pages/Account/Register.cshtml");
-            }
+            ProvisionPlatformAccount(address);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Platform registration failed for Identity user {UserId}.", identity.Id);
+            var rollback = await users.DeleteAsync(identity);
+            if (!rollback.Succeeded)
+                logger.LogError("Could not roll back Identity registration for user {UserId}.", identity.Id);
+            ModelState.AddModelError(string.Empty, "The account could not be set up. Please try again.");
+            return Page();
         }
 
-        private IUserEmailStore<IdentityUser> GetEmailStore()
+        if (users.Options.SignIn.RequireConfirmedAccount)
         {
-            if (!_userManager.SupportsUserEmail)
-            {
-                throw new NotSupportedException("The default UI requires a user store with email support.");
-            }
-            return (IUserEmailStore<IdentityUser>)_userStore;
+            await email.SendConfirmationAsync(this, identity, ReturnUrl);
+            return RedirectToPage("./RegisterConfirmation", new { returnUrl = ReturnUrl });
         }
+
+        await signIn.SignOutAsync();
+        EntityProfileSession.ClearIdentity(HttpContext.Session);
+        await signIn.SignInAsync(identity, isPersistent: false);
+        return RedirectToAction("ContinueSignIn", "Account", new { area = "", returnUrl = ReturnUrl });
+    }
+
+    private void ProvisionPlatformAccount(string address)
+    {
+        using var db = new BSABEntities(HttpContext.Session.GetString("ConnectionString"));
+        using var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable);
+        if (db.users.Any(item => item.username == address))
+        {
+            transaction.Commit();
+            return;
+        }
+
+        var now = DateTime.Now;
+        var platformUser = new user
+        {
+            username = address, email_address = address, status = "Not Confirmed", date_created = now,
+            last_login = now, login_attempts = 0, is_admin = false, is_deleted = false, is_sync = false
+        };
+        db.users.Add(platformUser);
+        db.SaveChanges();
+
+        // The old account-number sequence is shared across registration requests.
+        db.Database.ExecuteSqlCommand("""
+            INSERT INTO dbo.accounts
+              ([account_number], [user], [account_description], [balance], [commission], [activation_date], [points], [account_status], [account_type])
+            SELECT COALESCE(MAX(TRY_CONVERT(bigint, account_number)), 0) + 1, @p0, @p1, 0, 0, GETDATE(), 0, 'Active', 'Basic Account'
+            FROM dbo.accounts WITH (UPDLOCK, HOLDLOCK);
+            """, platformUser.id, "User Account for " + address);
+
+        if (!db.entities.Any(item => item.email_address == address && !item.is_deleted))
+        {
+            var person = new entity
+            {
+                profile_type = "Individual", entity_name = address, email_address = address, entity_group = 1,
+                balance = 0, commission = 0, points = 0, activation_date = now, account_status = "Pending Onboarding",
+                account_type = "Basic User Account", date_created = now, is_sync = true
+            };
+            db.entities.Add(person);
+            db.SaveChanges();
+            platformUser.entity_id = person.id;
+            db.user_profiles.Add(new user_profiles
+            {
+                user = platformUser.id, entity = person.id, profile_completed = false, date_created = now, is_sync = true
+            });
+            db.SaveChanges();
+        }
+
+        transaction.Commit();
+    }
+
+    public sealed class RegistrationInput
+    {
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required, DataType(DataType.Password), StringLength(100, MinimumLength = 6)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required, DataType(DataType.Password), Display(Name = "Confirm password"), Compare(nameof(Password))]
+        public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
+using ThePlatformCore.Services.Authentication;
 
 namespace ThePlatformCore.Areas.Identity.Pages.Account.Manage
 {
@@ -124,7 +125,14 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account.Manage
                 return Page();
             }
 
-            await _userManager.SetTwoFactorEnabledAsync(user, true);
+            var methods = HttpContext.RequestServices.GetRequiredService<IUserAuthenticationMethodService>();
+            var configured = await methods.SetAsync(user, UserAuthenticationMethods.Authenticator);
+            if (!configured.Succeeded)
+            {
+                foreach (var error in configured.Errors) ModelState.AddModelError(string.Empty, error.Description);
+                await LoadSharedKeyAndQrCodeUriAsync(user);
+                return Page();
+            }
             var userId = await _userManager.GetUserIdAsync(user);
             _logger.LogInformation("User with ID '{UserId}' has enabled 2FA with an authenticator app.", userId);
 

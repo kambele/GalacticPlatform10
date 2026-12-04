@@ -1,0 +1,32 @@
+@model ThePlatformCore.ViewModel.ModuleViewModel
+@if (ViewData["ProfileLogo"] is long logoId)
+{
+    <div class="auth-workspace"><img src="@Url.Action("Download", "Action", new { id = logoId })" alt=""></div>
+}
+@if (Model.Profiles.Count == 0)
+{
+    <p class="alert alert-info" role="status">No active entity profile is assigned to your account. Contact your administrator.</p>
+}
+else
+{
+    <form asp-action="SetProfile" method="post">
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+        <div class="mb-3">
+            <label for="profileID" class="form-label">Entity profile</label>
+            <select id="profileID" class="form-select" name="profileID" required>
+                <option value="">Choose a profile</option>
+                @foreach (var profile in Model.Profiles)
+                {
+                    <option value="@profile.UserProfile.id">@profile.Entity.entity_name (@profile.Entity.profile_type)</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Continue</button>
+    </form>
+}
+<div class="auth-footer auth-actions">
+    <a asp-area="Identity" asp-page="/Account/SelectApp" asp-route-returnUrl="@Model.ReturnUrl">Switch application</a>
+    <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+        <button type="submit" class="btn btn-light">Sign out</button>
+    </form>
+</div>

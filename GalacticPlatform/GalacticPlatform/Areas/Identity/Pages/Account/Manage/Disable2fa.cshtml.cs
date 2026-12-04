@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
+using ThePlatformCore.Services.Authentication;
 
 namespace ThePlatformCore.Areas.Identity.Pages.Account.Manage
 {
@@ -41,7 +42,7 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account.Manage
 
             if (!await _userManager.GetTwoFactorEnabledAsync(user))
             {
-                throw new InvalidOperationException($"Cannot disable 2FA for user as it's not currently enabled.");
+                return RedirectToPage("./TwoFactorAuthentication");
             }
 
             return Page();
@@ -55,14 +56,16 @@ namespace ThePlatformCore.Areas.Identity.Pages.Account.Manage
                 return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
             }
 
-            var disable2faResult = await _userManager.SetTwoFactorEnabledAsync(user, false);
+            var methods = HttpContext.RequestServices.GetRequiredService<IUserAuthenticationMethodService>();
+            var disable2faResult = await methods.SetAsync(user, UserAuthenticationMethods.Standard);
             if (!disable2faResult.Succeeded)
             {
-                throw new InvalidOperationException($"Unexpected error occurred disabling 2FA.");
+                foreach (var error in disable2faResult.Errors) ModelState.AddModelError(string.Empty, error.Description);
+                return Page();
             }
 
             _logger.LogInformation("User with ID '{UserId}' has disabled 2fa.", _userManager.GetUserId(User));
-            StatusMessage = "2fa has been disabled. You can reenable 2fa when you setup an authenticator app";
+            StatusMessage = "Two-factor authentication is disabled.";
             return RedirectToPage("./TwoFactorAuthentication");
         }
     }
