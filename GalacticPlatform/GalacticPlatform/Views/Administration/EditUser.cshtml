@@ -1,0 +1,88 @@
+@model ThePlatformCore.ViewModel.AdministrationUserInput
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = Model.Username;
+    ViewData["AdminSection"] = "users";
+}
+<a class="admin-back" asp-action="Users"><i class="ph-arrow-left" aria-hidden="true"></i> User management</a>
+<header class="admin-page-heading">
+    <div><h1>@(Model.Username ?? "User account")</h1><p>@(Model.Email ?? "No email recorded")</p></div>
+    <span class="admin-status">@(Model.IsAdministrator ? "Administrator" : "User")</span>
+</header>
+<div class="admin-editor">
+    <section class="admin-panel admin-form-panel">
+        <h2>User details</h2>
+        <form asp-action="EditUser" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="admin-field-grid">
+                <div><label class="form-label" asp-for="FirstName">First name</label><input class="form-control" asp-for="FirstName"><span asp-validation-for="FirstName" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="LastName">Last name</label><input class="form-control" asp-for="LastName"><span asp-validation-for="LastName" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="Position"></label><input class="form-control" asp-for="Position"><span asp-validation-for="Position" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="MobileNumber">Mobile number</label><input class="form-control" asp-for="MobileNumber" type="tel"><span asp-validation-for="MobileNumber" class="text-danger"></span></div>
+            </div>
+            <fieldset class="admin-form-section">
+                <legend>Assigned roles</legend>
+                @if (Model.AvailableRoles.Count == 0)
+                {
+                    <p class="admin-muted">There are no roles available for assignment.</p>
+                }
+                else
+                {
+                    <div class="admin-role-options">
+                        @foreach (var role in Model.AvailableRoles)
+                        {
+                            var assigned = Model.RoleIds.Contains(long.Parse(role.Value, System.Globalization.CultureInfo.InvariantCulture));
+                            <label class="admin-role-option">
+                                <input type="checkbox" class="form-check-input" name="RoleIds" value="@role.Value" checked="@assigned"> @role.Text
+                            </label>
+                        }
+                    </div>
+                }
+                <span asp-validation-for="RoleIds" class="text-danger"></span>
+            </fieldset>
+            <button type="submit" class="btn btn-primary">Save user</button>
+        </form>
+    </section>
+    <div class="admin-editor-side">
+        <section class="admin-panel admin-form-panel">
+            <h2>Sign-in access</h2>
+            @if (!Model.HasIdentity)
+            {
+                <p class="admin-muted mb-0">No sign-in account is linked to this username.</p>
+            }
+            else
+            {
+                <p><span class="admin-status @(Model.IsLocked ? "is-inactive" : "is-active")">@(Model.IsLocked ? "Locked" : "Available")</span></p>
+                @if (!Model.IsCurrentUser)
+                {
+                    <details class="admin-access">
+                        <summary>@(Model.IsLocked ? "Restore sign-in access" : "Block sign-in access")</summary>
+                        <p>@(Model.IsLocked ? "This user will be able to attempt sign-in again." : "This prevents new sign-ins and invalidates the account's security stamp.")</p>
+                        <form asp-action="UserAccess" asp-route-id="@Model.Id" method="post">
+                            <button class="btn @(Model.IsLocked ? "btn-primary" : "btn-outline-danger")" name="locked" value="@(Model.IsLocked ? "false" : "true")" type="submit">
+                                @(Model.IsLocked ? "Restore access" : "Block access")
+                            </button>
+                        </form>
+                    </details>
+                }
+            }
+        </section>
+        <section class="admin-panel admin-form-panel">
+            <h2>Entity profiles</h2>
+            @if (Model.Entities.Count == 0) { <p class="admin-muted mb-0">No entity profiles are linked.</p> }
+            <ul class="admin-related">
+                @foreach (var item in Model.Entities)
+                {
+                    <li><div>
+                        @if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.EntityProfiles))
+                        {
+                            <a asp-action="EditEntity" asp-route-id="@item.Id">@item.Name</a>
+                        }
+                        else { <span>@item.Name</span> }
+                        <small>@item.Category</small>
+                    </div><span class="admin-status">@item.Status</span></li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>

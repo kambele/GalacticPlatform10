@@ -1431,6 +1431,13 @@
 
 
                             <div class="dropdown-divider"></div>
+                            @if (appUser.is_admin == true)
+                            {
+                                <a asp-controller="Administration" asp-action="Index" class="dropdown-item">
+                                    <i class="ph-squares-four me-2" aria-hidden="true"></i>
+                                    Administration Workspace
+                                </a>
+                            }
 
                             @{
                                 if (appUser.is_admin == true && !BSAB_RegulatGen.Helper.IsBaseSystem(sessions))
@@ -1444,7 +1451,7 @@
                                     }
                                     if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Developer))
                                     {
-                                        <a href="/Module/Developer" class="dropdown-item">
+                                        <a asp-controller="Developer" asp-action="Index" class="dropdown-item">
                                             <i class="ph-robot  me-2"></i>
                                             Developer
                                         </a>
@@ -1505,7 +1512,7 @@
                                     }
                                     if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Developer))
                                     {
-                                        <a href="/Module/Developer" class="dropdown-item">
+                                        <a asp-controller="Developer" asp-action="Index" class="dropdown-item">
                                             <i class="ph-robot  me-2"></i>
                                             Developer
                                         </a>

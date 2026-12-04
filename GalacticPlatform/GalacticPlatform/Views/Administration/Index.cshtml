@@ -1,0 +1,33 @@
+@model ThePlatformCore.ViewModel.AdministrationOverview
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = "Administration Workspace";
+}
+<header class="admin-hero">
+    <div>
+        <h1>Administration Workspace</h1>
+        <p>Manage access, entity profiles and modules for @Model.Workspace.</p>
+    </div>
+    <i class="ph-circles-three-plus" aria-hidden="true"></i>
+</header>
+@if (Model.Sections.Count == 0)
+{
+    <p class="admin-empty admin-panel">The selected application has no licensed administration sections.</p>
+}
+else
+{
+    <div class="admin-overview">
+        @foreach (var item in Model.Sections)
+        {
+            <a class="admin-section-card" asp-controller="@item.Controller" asp-action="@item.Action">
+                <span class="admin-card-top">
+                    <span class="admin-section-icon"><i class="@item.Icon" aria-hidden="true"></i></span>
+                    <i class="ph-arrow-up-right admin-section-arrow" aria-hidden="true"></i>
+                </span>
+                <strong class="admin-section-count">@item.Count.ToString("N0")</strong>
+                <span class="admin-section-name">@item.Title</span>
+                <span class="admin-section-description">@item.Description</span>
+            </a>
+        }
+    </div>
+}

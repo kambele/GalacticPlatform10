@@ -1,0 +1,56 @@
+@model ThePlatformCore.ViewModel.AdministrationEntityInput
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = Model.Id == 0 ? "New entity" : Model.Name;
+    ViewData["AdminSection"] = "entities";
+}
+<a class="admin-back" asp-action="Entities"><i class="ph-arrow-left" aria-hidden="true"></i> Entity management</a>
+<header class="admin-page-heading">
+    <div><h1>@ViewData["Title"]</h1><p>Maintain the entity name and contact information.</p></div>
+    @if (Model.Status != null) { <span class="admin-status">@Model.Status</span> }
+</header>
+<div class="admin-editor">
+    <section class="admin-panel admin-form-panel">
+        <h2>Entity details</h2>
+        <form asp-action="EditEntity" asp-route-id="@(Model.Id == 0 ? (long?)null : Model.Id)" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="admin-field-grid">
+                <div><label class="form-label" asp-for="Name">Entity name</label><input class="form-control" asp-for="Name" required><span asp-validation-for="Name" class="text-danger"></span></div>
+                @if (Model.Id == 0)
+                {
+                    <div><label class="form-label" asp-for="Type">Profile type</label><select class="form-select" asp-for="Type"><option value="Individual">Individual</option><option value="Company">Company</option></select><span asp-validation-for="Type" class="text-danger"></span></div>
+                }
+                else
+                {
+                    <div><label class="form-label" for="existing-type">Profile type</label><input id="existing-type" class="form-control" value="@Model.Type" readonly></div>
+                }
+                <div><label class="form-label" asp-for="RegisteredName">Registered name</label><input class="form-control" asp-for="RegisteredName"><span asp-validation-for="RegisteredName" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="Email">Contact email</label><input class="form-control" asp-for="Email"><span asp-validation-for="Email" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="Telephone"></label><input class="form-control" asp-for="Telephone" type="tel"><span asp-validation-for="Telephone" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="Website"></label><input class="form-control" asp-for="Website" inputmode="url"><span asp-validation-for="Website" class="text-danger"></span></div>
+                <div class="admin-span"><label class="form-label" asp-for="Address">Physical address</label><textarea class="form-control" asp-for="Address" rows="3"></textarea><span asp-validation-for="Address" class="text-danger"></span></div>
+            </div>
+            <div class="admin-save"><button type="submit" class="btn btn-primary">Save entity</button><a asp-action="Entities">Cancel</a></div>
+        </form>
+    </section>
+    @if (Model.Id != 0)
+    {
+        <section class="admin-panel admin-form-panel">
+            <h2>Linked users</h2>
+            @if (Model.Members.Count == 0) { <p class="admin-muted mb-0">No users are linked to this entity.</p> }
+            <ul class="admin-related">
+                @foreach (var item in Model.Members)
+                {
+                    <li><div>
+                        @if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.UserManagement))
+                        {
+                            <a asp-action="EditUser" asp-route-id="@item.Id">@item.Name</a>
+                        }
+                        else { <span>@item.Name</span> }
+                        <small>@item.Detail</small>
+                    </div><span class="admin-status">@item.Status</span></li>
+                }
+            </ul>
+        </section>
+    }
+</div>

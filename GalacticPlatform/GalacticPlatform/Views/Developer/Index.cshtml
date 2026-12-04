@@ -1,0 +1,74 @@
+@model ThePlatformCore.ViewModel.DeveloperDirectory
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = "Developer";
+    ViewData["AdminSection"] = "developer";
+}
+<header class="admin-page-heading">
+    <div><h1>Developer</h1><p>Browse the module catalogue and review the fields and pages defined for each module.</p></div>
+    <a class="btn btn-primary" asp-action="Edit"><i class="ph-plus me-2" aria-hidden="true"></i>New module</a>
+</header>
+<section class="admin-panel" aria-label="Module catalogue">
+    <form method="get" asp-action="Index" class="admin-toolbar">
+        <div class="admin-search-field">
+            <label class="form-label" for="module-search">Search modules</label>
+            <div class="admin-search-input"><i class="ph-magnifying-glass" aria-hidden="true"></i><input class="form-control" id="module-search" name="q" type="search" value="@Model.Query" maxlength="120"></div>
+        </div>
+        <div class="admin-filter-field">
+            <label class="form-label" for="typeId">Module type</label>
+            <select class="form-select" id="typeId" name="typeId">
+                <option value="">All types</option>
+                @foreach (var type in Model.Types) { <option value="@type.Value" selected="@(type.Value == Model.TypeId?.ToString())">@type.Text</option> }
+            </select>
+        </div>
+        <div class="admin-filter-field">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">All statuses</option>
+                <option value="active" selected="@(Model.Status == "active")">Active</option>
+                <option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Apply</button>
+        @if (Model.Query.Length > 0 || Model.TypeId.HasValue || Model.Status.Length > 0)
+        {
+            <a class="btn btn-light" asp-action="Index">Clear</a>
+        }
+    </form>
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="admin-empty">No modules match these filters.</p>
+    }
+    else
+    {
+        <div class="admin-table-frame">
+            <table class="admin-table">
+                <thead><tr><th scope="col">Module</th><th scope="col">Type</th><th scope="col">Fields</th><th scope="col">Pages</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var module in Model.Rows)
+                    {
+                        <tr>
+                            <th scope="row"><a asp-action="Edit" asp-route-id="@module.Id">@(module.Name ?? "Unnamed module")</a><small>@(module.Table ?? module.Slug)</small></th>
+                            <td data-label="Type">@(module.Type ?? "Unassigned")</td>
+                            <td data-label="Fields">@module.Fields</td>
+                            <td data-label="Pages">@module.Pages</td>
+                            <td data-label="Status"><span class="admin-status @(module.Active ? "is-active" : "is-inactive")">@(module.Active ? "Active" : "Inactive")</span></td>
+                            <td class="admin-table-action"><a asp-action="Edit" asp-route-id="@module.Id" aria-label="Open @module.Name">Open <i class="ph-arrow-right" aria-hidden="true"></i></a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <footer class="admin-list-footer">
+        <span>@Model.Total.ToString("N0") @(Model.Total == 1 ? "module" : "modules")</span>
+        @if (Model.LastPage > 1)
+        {
+            <nav aria-label="Module catalogue pages">
+                @if (Model.Page > 1) { <a asp-action="Index" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId" asp-route-status="@Model.Status" asp-route-p="@(Model.Page - 1)">Previous</a> }
+                <span>Page @Model.Page of @Model.LastPage</span>
+                @if (Model.Page < Model.LastPage) { <a asp-action="Index" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId" asp-route-status="@Model.Status" asp-route-p="@(Model.Page + 1)">Next</a> }
+            </nav>
+        }
+    </footer>
+</section>

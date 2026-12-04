@@ -1,0 +1,52 @@
+@model ThePlatformCore.ViewModel.DeveloperModuleInput
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = Model.Id.HasValue ? Model.Name : "New module";
+    ViewData["AdminSection"] = "developer";
+}
+<a class="admin-back" asp-action="Index"><i class="ph-arrow-left" aria-hidden="true"></i> Developer</a>
+<header class="admin-page-heading">
+    <div><h1>@ViewData["Title"]</h1><p>Manage module configuration for the selected application.</p></div>
+    @if (Model.CanOpenBuilder && Model.Id.HasValue)
+    {
+        <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" class="btn btn-light"><i class="ph-layout me-2" aria-hidden="true"></i>Open form builder</a>
+    }
+</header>
+<div class="admin-editor">
+    <section class="admin-panel admin-form-panel">
+        <h2>Module settings</h2>
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="admin-field-grid">
+                <div class="admin-span"><label class="form-label" asp-for="Name">Module name</label><input class="form-control" asp-for="Name" required><span asp-validation-for="Name" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="Slug">Slug</label><input class="form-control" asp-for="Slug" readonly="@Model.Id.HasValue" required="@(!Model.Id.HasValue)"><span asp-validation-for="Slug" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="Table">Database table</label><input class="form-control" asp-for="Table" readonly="@Model.Id.HasValue" required="@(!Model.Id.HasValue)"><span asp-validation-for="Table" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="TypeId">Module type</label><select class="form-select" asp-for="TypeId" asp-items="Model.Types" required><option value="">Select a type</option></select><span asp-validation-for="TypeId" class="text-danger"></span></div>
+                <div><label class="form-label" asp-for="ComponentId">System component</label><select class="form-select" asp-for="ComponentId" asp-items="Model.Components"><option value="">No component</option></select><span asp-validation-for="ComponentId" class="text-danger"></span></div>
+                <div class="admin-span"><label class="form-label" asp-for="Description"></label><textarea class="form-control" asp-for="Description" rows="4"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+                <div class="form-check form-switch"><input class="form-check-input" asp-for="Active"><label class="form-check-label" asp-for="Active">Active module</label></div>
+                <div class="form-check form-switch"><input class="form-check-input" asp-for="Show"><label class="form-check-label" asp-for="Show">Show in the platform</label></div>
+            </div>
+            <div class="admin-save"><button type="submit" class="btn btn-primary">Save module</button><a asp-action="Index">Cancel</a></div>
+        </form>
+    </section>
+    @if (Model.Id.HasValue)
+    {
+        <div class="admin-editor-side">
+            <section class="admin-panel admin-form-panel">
+                <h2>Fields <span class="admin-count-inline">@Model.Fields.Count</span></h2>
+                @if (Model.Fields.Count == 0) { <p class="admin-muted mb-0">This module has no fields.</p> }
+                <ul class="admin-related">
+                    @foreach (var field in Model.Fields) { <li><div><strong>@field.Name</strong><small>@field.Detail</small></div></li> }
+                </ul>
+            </section>
+            <section class="admin-panel admin-form-panel">
+                <h2>Pages <span class="admin-count-inline">@Model.Pages.Count</span></h2>
+                @if (Model.Pages.Count == 0) { <p class="admin-muted mb-0">This module has no pages.</p> }
+                <ul class="admin-related">
+                    @foreach (var definition in Model.Pages) { <li><div><strong>@definition.Name</strong><small>@definition.Detail</small></div></li> }
+                </ul>
+            </section>
+        </div>
+    }
+</div>

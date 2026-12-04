@@ -16,6 +16,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text;
 using ThePlatformCore.Models;
+using ThePlatformCore.Services;
 using ThePlatformCore.ViewModel;
 
 namespace ThePlatformCore.Controllers
@@ -950,6 +951,7 @@ namespace ThePlatformCore.Controllers
             return View(model);
         }
 
+        [ServiceFilter(typeof(AdministrationAccess))]
         public ActionResult Developer(string id, string tab)
         {
 

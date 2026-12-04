@@ -1,0 +1,68 @@
+@{
+    var title = ViewData["Title"] as string ?? "Administration";
+    var section = ViewData["AdminSection"] as string ?? "overview";
+    var workspace = Context.Session.GetString("WorkspaceDisplayName") ??
+        Context.Session.GetString("SYSTEM_SETTING_APPLICATION_NAME") ?? "Selected application";
+    var links = new (string Key, string Label, string Icon, string Controller, string Action, string? Feature)[]
+    {
+        ("overview", "Overview", "ph-squares-four", "Administration", "Index", null),
+        ("users", "User management", "ph-users", "Administration", "Users", LicenseFeatureCatalog.UserManagement),
+        ("entities", "Entity management", "ph-buildings", "Administration", "Entities", LicenseFeatureCatalog.EntityProfiles),
+        ("roles", "Roles", "ph-shield-check", "Administration", "Roles", LicenseFeatureCatalog.UserManagement),
+        ("developer", "Developer", "ph-code", "Developer", "Index", LicenseFeatureCatalog.Developer)
+    };
+}
+<!doctype html>
+<html lang="en" dir="ltr" data-color-theme="light" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@title | GalacticPlatform</title>
+    <link rel="stylesheet" href="~/assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="~/assets/icons/phosphor/styles.min.css">
+    <link rel="stylesheet" href="~/assets/css/ltr/all.min.full.css">
+    <link rel="stylesheet" href="~/assets/css/administration.css" asp-append-version="true">
+</head>
+<body class="admin-body">
+    <a class="admin-skip visually-hidden-focusable" href="#admin-main">Skip to content</a>
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-controller="Administration" asp-action="Index">
+                <span class="admin-brand-icon" aria-hidden="true"><i class="ph-planet"></i></span>
+                <span>GalacticPlatform</span>
+            </a>
+            <nav class="admin-nav" aria-label="Administration workspace">
+                @foreach (var link in links)
+                {
+                    if (link.Feature != null && !Context.Session.HasLicensedFeature(link.Feature)) continue;
+                    <a asp-controller="@link.Controller" asp-action="@link.Action" class="@(section == link.Key ? "is-current" : "")"
+                       aria-current="@(section == link.Key ? "page" : null)">
+                        <i class="@link.Icon" aria-hidden="true"></i><span>@link.Label</span>
+                    </a>
+                }
+            </nav>
+            <a class="admin-exit" asp-controller="Home" asp-action="Index">
+                <i class="ph-arrow-left" aria-hidden="true"></i> Platform dashboard
+            </a>
+        </aside>
+        <main class="admin-main" id="admin-main">
+            <div class="admin-topline">
+                <a asp-controller="Administration" asp-action="Index">Administration</a>
+                <span class="admin-workspace"><i class="ph-buildings" aria-hidden="true"></i>@workspace</span>
+            </div>
+            <div class="admin-content">
+                @if (TempData["AdministrationMessage"] is string message)
+                {
+                    <div class="alert alert-success" role="status">@message</div>
+                }
+                @if (TempData["AdministrationError"] is string error)
+                {
+                    <div class="alert alert-danger" role="alert">@error</div>
+                }
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

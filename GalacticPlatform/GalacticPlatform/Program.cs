@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
 using ThePlatformCore.Data;
 using ThePlatformCore.Middleware;
+using ThePlatformCore.Services;
 using ThePlatformCore.Services.Authentication;
 using ThePlatformCore.Services.Licensing;
 using ThePlatformCore.Services.Sms;
@@ -22,6 +23,7 @@ DbProviderFactories.RegisterFactory("System.Data.SqlClient", System.Data.SqlClie
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<AdministrationAccess>();
 builder.Services.AddSession();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<WorkspaceEmailSender>();

@@ -1,0 +1,67 @@
+@model ThePlatformCore.ViewModel.AdministrationDirectory
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = Model.Title;
+    ViewData["AdminSection"] = Model.Action.ToLowerInvariant();
+    var hasCategory = !string.IsNullOrEmpty(Model.CategoryLabel);
+    var hasStatus = !string.IsNullOrEmpty(Model.StatusLabel);
+}
+<header class="admin-page-heading">
+    <div><h1>@Model.Title</h1><p>@Model.Description</p></div>
+    @if (Model.CreateLabel != null)
+    {
+        <a class="btn btn-primary" asp-action="@Model.EditAction"><i class="ph-plus me-2" aria-hidden="true"></i>@Model.CreateLabel</a>
+    }
+</header>
+<section class="admin-panel" aria-label="@Model.Title">
+    <form method="get" asp-action="@Model.Action" class="admin-toolbar">
+        <div class="admin-search-field">
+            <label class="form-label" for="directory-search">Search @Model.Action.ToLowerInvariant()</label>
+            <div class="admin-search-input"><i class="ph-magnifying-glass" aria-hidden="true"></i><input class="form-control" id="directory-search" name="q" value="@Model.Query" type="search" maxlength="120"></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if (Model.Query.Length > 0)
+        {
+            <a class="btn btn-light" asp-action="@Model.Action">Clear</a>
+        }
+    </form>
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="admin-empty">@(ViewData["DirectoryMessage"] as string ?? (Model.Query.Length > 0 ? "No records match your search." : "No records are available."))</p>
+    }
+    else
+    {
+        <div class="admin-table-frame">
+            <table class="admin-table">
+                <thead><tr><th scope="col">@Model.NameLabel</th><th scope="col">@Model.DetailLabel</th>
+                    @if (hasCategory) { <th scope="col">@Model.CategoryLabel</th> }
+                    @if (hasStatus) { <th scope="col">@Model.StatusLabel</th> }
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr></thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <th scope="row"><a asp-action="@Model.EditAction" asp-route-id="@row.Id">@(row.Name ?? "Unnamed record")</a></th>
+                        <td data-label="@Model.DetailLabel">@(row.Detail ?? "—")</td>
+                        @if (hasCategory) { <td data-label="@Model.CategoryLabel">@(row.Category ?? "—")</td> }
+                        @if (hasStatus) { <td data-label="@Model.StatusLabel"><span class="admin-status">@(row.Status ?? "Unspecified")</span></td> }
+                        <td class="admin-table-action"><a asp-action="@Model.EditAction" asp-route-id="@row.Id" aria-label="Open @row.Name">Open <i class="ph-arrow-right" aria-hidden="true"></i></a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <footer class="admin-list-footer">
+        <span>@Model.Total.ToString("N0") @(Model.Total == 1 ? "record" : "records")</span>
+        @if (Model.LastPage > 1)
+        {
+            <nav aria-label="Directory pages">
+                @if (Model.Page > 1) { <a asp-action="@Model.Action" asp-route-q="@Model.Query" asp-route-p="@(Model.Page - 1)">Previous</a> }
+                <span>Page @Model.Page of @Model.LastPage</span>
+                @if (Model.Page < Model.LastPage) { <a asp-action="@Model.Action" asp-route-q="@Model.Query" asp-route-p="@(Model.Page + 1)">Next</a> }
+            </nav>
+        }
+    </footer>
+</section>
