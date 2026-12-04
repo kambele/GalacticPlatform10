@@ -1,0 +1,83 @@
+@model ThePlatformCore.ViewModel.DeveloperModuleInput
+@{
+    var selected = Model.SelectedPage;
+    var visible = Model.Layout.Where(control => control.Visible).ToList();
+    var hidden = Model.Layout.Where(control => !control.Visible).ToList();
+    var columns = Math.Clamp(visible.Count == 0 ? 1 : visible.Max(control => control.Column), 1, 12);
+}
+<section class="admin-panel">
+    <header class="dev-panel-heading">
+        <h2>Page layout</h2>
+        @if (selected != null)
+        {
+            <div class="dev-actions">
+                @if (visible.Count > 1)
+                {
+                    <form asp-action="ArrangeLayout" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" method="post">
+                        <button type="submit" class="btn btn-light"><i class="ph-grid-four me-2" aria-hidden="true"></i>Arrange in two columns</button>
+                    </form>
+                }
+                <a class="btn btn-primary" asp-action="Placement" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id">
+                    <i class="ph-plus me-2" aria-hidden="true"></i>Place field
+                </a>
+            </div>
+        }
+    </header>
+    @if (selected == null)
+    {
+        <p class="admin-empty">Add a page to place fields in its layout.</p>
+    }
+    else
+    {
+        <form method="get" asp-action="Edit" asp-route-id="@Model.Id" class="admin-toolbar">
+            <input type="hidden" name="tab" value="layout">
+            <div class="admin-search-field">
+                <label for="pageId" class="form-label">Page</label>
+                <select id="pageId" name="pageId" class="form-select">
+                    @foreach (var definition in Model.Pages)
+                    {
+                        <option value="@definition.Id" selected="@(selected.Id == definition.Id)">@definition.Name</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-light">Open page</button>
+        </form>
+        @if (visible.Count == 0)
+        {
+            <p class="admin-empty">There are no visible controls on this page.</p>
+        }
+        else
+        {
+            <div class="dev-canvas" aria-label="Layout preview">
+                @foreach (var row in visible.GroupBy(control => control.Row))
+                {
+                    <div class="dev-canvas-group">
+                        <span class="dev-row-label">Row @row.Key</span>
+                        <div class="dev-canvas-row" style="--layout-columns:@columns">
+                            @foreach (var control in row)
+                            {
+                                <a class="dev-layout-control" style="--control-span:@Math.Clamp(control.Span, 1, columns)"
+                                   asp-action="Placement" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" asp-route-id="@control.Id">
+                                    <i class="ph-textbox" aria-hidden="true"></i><span><strong>@control.Name</strong><small>@(control.Control ?? "Control")</small></span>
+                                    <i class="ph-pencil-simple" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @if (hidden.Count > 0)
+        {
+            <div class="dev-hidden-controls">
+                <h3>Hidden controls</h3>
+                <ul class="admin-related">
+                    @foreach (var control in hidden)
+                    {
+                        <li><a asp-action="Placement" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" asp-route-id="@control.Id">@control.Name</a></li>
+                    }
+                </ul>
+            </div>
+        }
+    }
+</section>

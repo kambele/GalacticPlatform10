@@ -1,15 +1,40 @@
 @model ThePlatformCore.ViewModel.DeveloperDirectory
 @{
     Layout = "/Views/Shared/_LayoutAdministration.cshtml";
-    ViewData["Title"] = "Developer";
+    ViewData["Title"] = "Developer Studio";
     ViewData["AdminSection"] = "developer";
+    var metrics = new[] { ("Modules", Model.Metrics.Modules, "ph-cube"), ("Active", Model.Metrics.Active, "ph-check-circle"),
+        ("Fields", Model.Metrics.Fields, "ph-textbox"), ("Pages", Model.Metrics.Pages, "ph-layout") };
 }
-<header class="admin-page-heading">
-    <div><h1>Developer</h1><p>Browse the module catalogue and review the fields and pages defined for each module.</p></div>
-    <a class="btn btn-primary" asp-action="Edit"><i class="ph-plus me-2" aria-hidden="true"></i>New module</a>
+<header class="dev-hero">
+    <div>
+        <div class="dev-title"><i class="ph-code" aria-hidden="true"></i><h1>Developer Studio</h1></div>
+        <p>Configure modules, build pages, and manage access in the selected application.</p>
+    </div>
+    <a class="btn btn-light" asp-action="Edit"><i class="ph-plus me-2" aria-hidden="true"></i>New module</a>
 </header>
-<section class="admin-panel" aria-label="Module catalogue">
-    <form method="get" asp-action="Index" class="admin-toolbar">
+<div class="dev-metrics" aria-label="Workspace totals">
+    @foreach (var metric in metrics)
+    {
+        <div class="admin-panel dev-metric"><i class="@metric.Item3" aria-hidden="true"></i><div><span>@metric.Item1</span><strong>@metric.Item2.ToString("N0")</strong></div></div>
+    }
+</div>
+<section class="admin-panel" aria-labelledby="module-catalogue-title">
+    <header class="dev-panel-heading">
+        <h2 id="module-catalogue-title">Module catalogue</h2>
+        <nav class="dev-segment" aria-label="Catalogue view">
+            <a asp-action="Index" asp-route-display="cards" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId"
+               asp-route-status="@Model.Status" asp-route-p="@Model.Page" aria-current="@(Model.ViewMode == "cards" ? "page" : null)">
+                <i class="ph-squares-four" aria-hidden="true"></i> Cards
+            </a>
+            <a asp-action="Index" asp-route-display="table" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId"
+               asp-route-status="@Model.Status" asp-route-p="@Model.Page" aria-current="@(Model.ViewMode == "table" ? "page" : null)">
+                <i class="ph-list" aria-hidden="true"></i> Table
+            </a>
+        </nav>
+    </header>
+    <form method="get" asp-action="Index" class="admin-toolbar dev-browser-controls">
+        <input type="hidden" name="display" value="@Model.ViewMode">
         <div class="admin-search-field">
             <label class="form-label" for="module-search">Search modules</label>
             <div class="admin-search-input"><i class="ph-magnifying-glass" aria-hidden="true"></i><input class="form-control" id="module-search" name="q" type="search" value="@Model.Query" maxlength="120"></div>
@@ -29,31 +54,54 @@
                 <option value="inactive" selected="@(Model.Status == "inactive")">Inactive</option>
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Apply</button>
+        <button type="submit" class="btn btn-primary">Apply filters</button>
         @if (Model.Query.Length > 0 || Model.TypeId.HasValue || Model.Status.Length > 0)
         {
-            <a class="btn btn-light" asp-action="Index">Clear</a>
+            <a class="btn btn-light" asp-action="Index" asp-route-display="@Model.ViewMode">Clear</a>
         }
     </form>
     @if (Model.Rows.Count == 0)
     {
         <p class="admin-empty">No modules match these filters.</p>
     }
+    else if (Model.ViewMode == "cards")
+    {
+        <div class="dev-card-grid">
+            @foreach (var module in Model.Rows)
+            {
+                var fields = module.Fields == 1 ? "1 field" : $"{module.Fields} fields";
+                var pages = module.Pages == 1 ? "1 page" : $"{module.Pages} pages";
+                <article class="dev-module-card">
+                    <div class="dev-card-header">
+                        <span class="dev-module-icon"><i class="ph-cube" aria-hidden="true"></i></span>
+                        <span class="admin-status @(module.Active ? "is-active" : "is-inactive")">@(module.Active ? "Active" : "Inactive")</span>
+                    </div>
+                    <h3><a asp-action="Edit" asp-route-id="@module.Id">@(module.Name ?? "Unnamed module")</a></h3>
+                    <code>@(module.Table ?? module.Slug ?? "—")</code>
+                    <p>@(module.Type ?? "Unassigned type") @if (module.Component != null) { <span> · @module.Component</span> }</p>
+                    <div class="dev-card-footer">
+                        <a asp-action="Edit" asp-route-id="@module.Id" asp-route-tab="fields" aria-label="@fields in @module.Name">@fields</a>
+                        <a asp-action="Edit" asp-route-id="@module.Id" asp-route-tab="pages" aria-label="@pages in @module.Name">@pages</a>
+                        <a class="dev-card-open" asp-action="Edit" asp-route-id="@module.Id" aria-label="Open @module.Name"><i class="ph-arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
     else
     {
         <div class="admin-table-frame">
             <table class="admin-table">
-                <thead><tr><th scope="col">Module</th><th scope="col">Type</th><th scope="col">Fields</th><th scope="col">Pages</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">Module</th><th scope="col">Type</th><th scope="col">Fields</th><th scope="col">Pages</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                     @foreach (var module in Model.Rows)
                     {
                         <tr>
                             <th scope="row"><a asp-action="Edit" asp-route-id="@module.Id">@(module.Name ?? "Unnamed module")</a><small>@(module.Table ?? module.Slug)</small></th>
                             <td data-label="Type">@(module.Type ?? "Unassigned")</td>
-                            <td data-label="Fields">@module.Fields</td>
-                            <td data-label="Pages">@module.Pages</td>
+                            <td data-label="Fields"><a asp-action="Edit" asp-route-id="@module.Id" asp-route-tab="fields">@module.Fields</a></td>
+                            <td data-label="Pages"><a asp-action="Edit" asp-route-id="@module.Id" asp-route-tab="pages">@module.Pages</a></td>
                             <td data-label="Status"><span class="admin-status @(module.Active ? "is-active" : "is-inactive")">@(module.Active ? "Active" : "Inactive")</span></td>
-                            <td class="admin-table-action"><a asp-action="Edit" asp-route-id="@module.Id" aria-label="Open @module.Name">Open <i class="ph-arrow-right" aria-hidden="true"></i></a></td>
                         </tr>
                     }
                 </tbody>
@@ -65,9 +113,9 @@
         @if (Model.LastPage > 1)
         {
             <nav aria-label="Module catalogue pages">
-                @if (Model.Page > 1) { <a asp-action="Index" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId" asp-route-status="@Model.Status" asp-route-p="@(Model.Page - 1)">Previous</a> }
+                @if (Model.Page > 1) { <a asp-action="Index" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId" asp-route-status="@Model.Status" asp-route-display="@Model.ViewMode" asp-route-p="@(Model.Page - 1)">Previous</a> }
                 <span>Page @Model.Page of @Model.LastPage</span>
-                @if (Model.Page < Model.LastPage) { <a asp-action="Index" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId" asp-route-status="@Model.Status" asp-route-p="@(Model.Page + 1)">Next</a> }
+                @if (Model.Page < Model.LastPage) { <a asp-action="Index" asp-route-q="@Model.Query" asp-route-typeId="@Model.TypeId" asp-route-status="@Model.Status" asp-route-display="@Model.ViewMode" asp-route-p="@(Model.Page + 1)">Next</a> }
             </nav>
         }
     </footer>

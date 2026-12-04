@@ -1,0 +1,44 @@
+@model ThePlatformCore.ViewModel.DeveloperPermissionsInput
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = "Page permissions";
+    ViewData["AdminSection"] = "developer";
+}
+<a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="permissions"><i class="ph-arrow-left" aria-hidden="true"></i> Permissions</a>
+<header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.PageName</p></div></header>
+<section class="admin-panel admin-form-panel dev-editor-panel">
+    @if (Model.UsesSystemAccess)
+    {
+        <p class="admin-muted mb-0">This system module uses the platform’s built-in access rules.</p>
+    }
+    else if (!Model.HasRoleCatalog)
+    {
+        <p class="admin-muted mb-0">The selected application does not have a role catalogue.</p>
+    }
+    else
+    {
+        <form asp-action="Permissions" asp-route-moduleId="@Model.ModuleId" asp-route-pageId="@Model.PageId" method="post">
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            <fieldset>
+                <legend class="h6">Allowed roles</legend>
+                <p>With no roles assigned, the page follows the module’s existing access rules.</p>
+                @if (Model.Roles.Count == 0)
+                {
+                    <p class="admin-muted">There are no roles in the catalogue.</p>
+                }
+                <div class="admin-role-options">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <label class="admin-role-option"><input type="checkbox" class="form-check-input" name="RoleIds" value="@role.Value"
+                            checked="@Model.RoleIds.Contains(long.Parse(role.Value))"> @role.Text</label>
+                    }
+                </div>
+            </fieldset>
+            @if (Model.ExistingOtherRoles.Count > 0)
+            {
+                <p class="admin-muted mt-3">Existing assignments outside the role catalogue: @string.Join(", ", Model.ExistingOtherRoles)</p>
+            }
+            <div class="admin-save"><button type="submit" class="btn btn-primary">Save access roles</button><a asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="permissions">Cancel</a></div>
+        </form>
+    }
+</section>

@@ -3,50 +3,138 @@
     Layout = "/Views/Shared/_LayoutAdministration.cshtml";
     ViewData["Title"] = Model.Id.HasValue ? Model.Name : "New module";
     ViewData["AdminSection"] = "developer";
+    var tabs = new[] { ("overview", "Overview", "ph-gauge"), ("fields", "Fields", "ph-textbox"), ("pages", "Pages", "ph-layout"),
+        ("layout", "Page layout", "ph-grid-four"), ("permissions", "Permissions", "ph-shield-check") };
 }
-<a class="admin-back" asp-action="Index"><i class="ph-arrow-left" aria-hidden="true"></i> Developer</a>
-<header class="admin-page-heading">
-    <div><h1>@ViewData["Title"]</h1><p>Manage module configuration for the selected application.</p></div>
+<a class="admin-back" asp-action="Index"><i class="ph-arrow-left" aria-hidden="true"></i> Module catalogue</a>
+<header class="admin-page-heading dev-module-heading">
+    <div class="dev-title">
+        <span class="dev-module-icon dev-module-icon-large"><i class="ph-cube" aria-hidden="true"></i></span>
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            @if (Model.Id.HasValue)
+            {
+                <div class="dev-module-subtitle">
+                    <code>@Model.Table</code><span class="admin-status @(Model.Active ? "is-active" : "is-inactive")">@(Model.Active ? "Active" : "Inactive")</span>
+                </div>
+            }
+        </div>
+    </div>
     @if (Model.CanOpenBuilder && Model.Id.HasValue)
     {
         <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" class="btn btn-light"><i class="ph-layout me-2" aria-hidden="true"></i>Open form builder</a>
     }
 </header>
-<div class="admin-editor">
-    <section class="admin-panel admin-form-panel">
-        <h2>Module settings</h2>
-        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-            <div class="admin-field-grid">
-                <div class="admin-span"><label class="form-label" asp-for="Name">Module name</label><input class="form-control" asp-for="Name" required><span asp-validation-for="Name" class="text-danger"></span></div>
-                <div><label class="form-label" asp-for="Slug">Slug</label><input class="form-control" asp-for="Slug" readonly="@Model.Id.HasValue" required="@(!Model.Id.HasValue)"><span asp-validation-for="Slug" class="text-danger"></span></div>
-                <div><label class="form-label" asp-for="Table">Database table</label><input class="form-control" asp-for="Table" readonly="@Model.Id.HasValue" required="@(!Model.Id.HasValue)"><span asp-validation-for="Table" class="text-danger"></span></div>
-                <div><label class="form-label" asp-for="TypeId">Module type</label><select class="form-select" asp-for="TypeId" asp-items="Model.Types" required><option value="">Select a type</option></select><span asp-validation-for="TypeId" class="text-danger"></span></div>
-                <div><label class="form-label" asp-for="ComponentId">System component</label><select class="form-select" asp-for="ComponentId" asp-items="Model.Components"><option value="">No component</option></select><span asp-validation-for="ComponentId" class="text-danger"></span></div>
-                <div class="admin-span"><label class="form-label" asp-for="Description"></label><textarea class="form-control" asp-for="Description" rows="4"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
-                <div class="form-check form-switch"><input class="form-check-input" asp-for="Active"><label class="form-check-label" asp-for="Active">Active module</label></div>
-                <div class="form-check form-switch"><input class="form-check-input" asp-for="Show"><label class="form-check-label" asp-for="Show">Show in the platform</label></div>
+@if (Model.Id.HasValue)
+{
+    <nav class="dev-tabs" aria-label="Module workspace">
+        @foreach (var pane in tabs)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-tab="@pane.Item1" aria-current="@(pane.Item1 == Model.Tab ? "page" : null)">
+                <i class="@pane.Item3" aria-hidden="true"></i>@pane.Item2
+            </a>
+        }
+    </nav>
+}
+@if (Model.Tab == "overview")
+{
+    <div class="admin-editor">
+        <partial name="_ModuleSettings" model="Model" />
+        @if (Model.Id.HasValue)
+        {
+            <section class="admin-panel admin-form-panel">
+                <h2>Module structure</h2>
+                <div class="dev-structure-links">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-tab="fields"><i class="ph-textbox" aria-hidden="true"></i><span>Fields</span><strong>@Model.Fields.Count</strong></a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-tab="pages"><i class="ph-layout" aria-hidden="true"></i><span>Pages</span><strong>@Model.Pages.Count</strong></a>
+                </div>
+                @if (Model.Fields.Count == 0 || Model.Pages.Count == 0)
+                {
+                    <div class="dev-setup-note">
+                        @if (Model.Fields.Count == 0) { <a asp-action="Field" asp-route-moduleId="@Model.Id">Add the first field</a> }
+                        @if (Model.Pages.Count == 0) { <a asp-action="PageDefinition" asp-route-moduleId="@Model.Id">Create the first page</a> }
+                    </div>
+                }
+            </section>
+        }
+    </div>
+}
+else if (Model.Tab == "fields")
+{
+    <section class="admin-panel">
+        <header class="dev-panel-heading"><h2>Fields <span class="admin-count-inline">@Model.Fields.Count</span></h2>
+            <a class="btn btn-primary" asp-action="Field" asp-route-moduleId="@Model.Id"><i class="ph-plus me-2" aria-hidden="true"></i>Add field</a>
+        </header>
+        @if (Model.Fields.Count == 0) { <p class="admin-empty">This module has no fields.</p> }
+        else
+        {
+            <div class="admin-table-frame">
+                <table class="admin-table dev-fields-table"><thead><tr><th scope="col">Field</th><th scope="col">Control</th><th scope="col">Data type</th><th scope="col">Order</th><th scope="col">Behaviour</th></tr></thead>
+                <tbody>
+                @foreach (var field in Model.Fields)
+                {
+                    <tr>
+                        <th scope="row"><a asp-action="Field" asp-route-moduleId="@Model.Id" asp-route-id="@field.Id">@field.Name</a><small>@field.Column</small></th>
+                        <td data-label="Control">@(field.ControlType ?? "Unassigned")</td><td data-label="Data type">@(field.DataType ?? "Unassigned")</td>
+                        <td data-label="Order">@field.Order</td>
+                        <td data-label="Behaviour"><div class="dev-statuses">@if (field.Required) { <span class="admin-status">Required</span> } @if (field.ReadOnly) { <span class="admin-status">Read only</span> } @if (!field.Required && !field.ReadOnly) { <span>Standard</span> }</div></td>
+                    </tr>
+                }
+                </tbody></table>
             </div>
-            <div class="admin-save"><button type="submit" class="btn btn-primary">Save module</button><a asp-action="Index">Cancel</a></div>
-        </form>
+        }
     </section>
-    @if (Model.Id.HasValue)
-    {
-        <div class="admin-editor-side">
-            <section class="admin-panel admin-form-panel">
-                <h2>Fields <span class="admin-count-inline">@Model.Fields.Count</span></h2>
-                @if (Model.Fields.Count == 0) { <p class="admin-muted mb-0">This module has no fields.</p> }
-                <ul class="admin-related">
-                    @foreach (var field in Model.Fields) { <li><div><strong>@field.Name</strong><small>@field.Detail</small></div></li> }
-                </ul>
-            </section>
-            <section class="admin-panel admin-form-panel">
-                <h2>Pages <span class="admin-count-inline">@Model.Pages.Count</span></h2>
-                @if (Model.Pages.Count == 0) { <p class="admin-muted mb-0">This module has no pages.</p> }
-                <ul class="admin-related">
-                    @foreach (var definition in Model.Pages) { <li><div><strong>@definition.Name</strong><small>@definition.Detail</small></div></li> }
-                </ul>
-            </section>
-        </div>
-    }
-</div>
+}
+else if (Model.Tab == "pages")
+{
+    <section class="admin-panel">
+        <header class="dev-panel-heading"><h2>Pages <span class="admin-count-inline">@Model.Pages.Count</span></h2>
+            <a class="btn btn-primary" asp-action="PageDefinition" asp-route-moduleId="@Model.Id"><i class="ph-plus me-2" aria-hidden="true"></i>Add page</a>
+        </header>
+        @if (Model.Pages.Count == 0) { <p class="admin-empty">This module has no pages.</p> }
+        else
+        {
+            <div class="dev-card-grid">
+                @foreach (var definition in Model.Pages)
+                {
+                    <article class="dev-module-card dev-page-card">
+                        <div class="dev-card-header"><span class="dev-module-icon"><i class="ph-layout" aria-hidden="true"></i></span><span class="admin-status">@(definition.Type ?? "Custom")</span></div>
+                        <h3><a asp-action="PageDefinition" asp-route-moduleId="@Model.Id" asp-route-id="@definition.Id">@definition.Name</a></h3>
+                        <p>@definition.Controls @(definition.Controls == 1 ? "control" : "controls")</p>
+                        <div class="dev-card-footer">
+                            <a asp-action="PageDefinition" asp-route-moduleId="@Model.Id" asp-route-id="@definition.Id">Edit settings</a>
+                            <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-tab="layout" asp-route-pageId="@definition.Id">Open layout <i class="ph-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}
+else if (Model.Tab == "layout")
+{
+    <partial name="_PageLayout" model="Model" />
+}
+else
+{
+    <section class="admin-panel">
+        <header class="dev-panel-heading"><h2>Page access roles</h2></header>
+        @if (Model.Pages.Count == 0) { <p class="admin-empty">Create a page before assigning access roles.</p> }
+        else
+        {
+            <div class="admin-table-frame"><table class="admin-table">
+                <thead><tr><th scope="col">Page</th><th scope="col">Assigned roles</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                @foreach (var definition in Model.Pages)
+                {
+                    <tr>
+                        <th scope="row">@definition.Name</th>
+                        <td data-label="Assigned roles">@(string.IsNullOrWhiteSpace(definition.Permissions) ? "None assigned" : definition.Permissions)</td>
+                        <td class="admin-table-action"><a asp-action="Permissions" asp-route-moduleId="@Model.Id" asp-route-pageId="@definition.Id">Manage access <i class="ph-arrow-right" aria-hidden="true"></i></a></td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </section>
+}

@@ -1,0 +1,25 @@
+@model ThePlatformCore.ViewModel.DeveloperFieldInput
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = Model.Id.HasValue ? "Edit field" : "Add field";
+    ViewData["AdminSection"] = "developer";
+}
+<a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="fields"><i class="ph-arrow-left" aria-hidden="true"></i> Fields</a>
+<header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.ModuleName</p></div></header>
+<section class="admin-panel admin-form-panel dev-editor-panel">
+    <form asp-action="Field" asp-route-moduleId="@Model.ModuleId" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <div class="admin-field-grid">
+            <div><label class="form-label" asp-for="Name">Field name</label><input class="form-control" asp-for="Name" required><span asp-validation-for="Name" class="text-danger"></span></div>
+            <div><label class="form-label" asp-for="DatabaseColumn">Database column</label><input class="form-control" asp-for="DatabaseColumn" readonly="@Model.Id.HasValue" required="@(!Model.Id.HasValue)"><span asp-validation-for="DatabaseColumn" class="text-danger"></span></div>
+            <div><label class="form-label" asp-for="ControlTypeId">Control type</label><select class="form-select" asp-for="ControlTypeId" asp-items="Model.Controls" ><option value="">Select a control</option></select><span asp-validation-for="ControlTypeId" class="text-danger"></span></div>
+            <div><label class="form-label" asp-for="DataTypeId">Data type</label><select class="form-select" asp-for="DataTypeId" asp-items="Model.DataTypes" ><option value="">Select a data type</option></select><span asp-validation-for="DataTypeId" class="text-danger"></span></div>
+            <div><label class="form-label" asp-for="Order">Sort order</label><input class="form-control" asp-for="Order" min="0"><span asp-validation-for="Order" class="text-danger"></span></div>
+            <div><label class="form-label" asp-for="Placeholder">Placeholder</label><input class="form-control" asp-for="Placeholder" ><span asp-validation-for="Placeholder" class="text-danger"></span></div>
+            <div class="admin-span"><label class="form-label" asp-for="Help">Help text</label><textarea class="form-control" asp-for="Help" rows="3"></textarea><span asp-validation-for="Help" class="text-danger"></span></div>
+            <div class="form-check form-switch"><input class="form-check-input" asp-for="Required"><label class="form-check-label" asp-for="Required">Required field</label></div>
+            <div class="form-check form-switch"><input class="form-check-input" asp-for="ReadOnly"><label class="form-check-label" asp-for="ReadOnly">Read only</label></div>
+        </div>
+        <div class="admin-save"><button type="submit" class="btn btn-primary">Save field</button><a asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="fields">Cancel</a></div>
+    </form>
+</section>

@@ -56,30 +56,3 @@ public sealed class AdministrationRoleInput
     public string Name { get; set; } = "";
     [StringLength(600)] public string? Description { get; set; }
 }
-
-public sealed record DeveloperModuleRow(Guid Id, string Name, string? Slug, string? Type, string? Table, bool Active,
-    int Fields, int Pages);
-public sealed record DeveloperDirectory(string Query, long? TypeId, string Status, int Page, int Total,
-    IReadOnlyList<SelectListItem> Types, IReadOnlyList<DeveloperModuleRow> Rows)
-{
-    public int LastPage => Math.Max(1, (Total - 1) / AdministrationDirectory.PageSize + 1);
-}
-public sealed class DeveloperModuleInput
-{
-    public Guid? Id { get; set; }
-    [Required, StringLength(150)] public string Name { get; set; } = "";
-    [Required, StringLength(100), RegularExpression("[A-Za-z0-9][A-Za-z0-9_-]*")] public string Slug { get; set; } = "";
-    [Required, StringLength(100), RegularExpression("[A-Za-z_][A-Za-z0-9_]*", ErrorMessage = "Use letters, digits and underscores for the table name.")]
-    public string Table { get; set; } = "";
-    [StringLength(1000)] public string? Description { get; set; }
-    [Required] public long? TypeId { get; set; }
-    public long? ComponentId { get; set; }
-    public bool Active { get; set; }
-    public bool Show { get; set; }
-    [BindNever] public IReadOnlyList<SelectListItem> Types { get; set; } = [];
-    [BindNever] public IReadOnlyList<SelectListItem> Components { get; set; } = [];
-    [BindNever] public IReadOnlyList<DeveloperDefinition> Fields { get; set; } = [];
-    [BindNever] public IReadOnlyList<DeveloperDefinition> Pages { get; set; } = [];
-    [BindNever] public bool CanOpenBuilder { get; set; }
-}
-public sealed record DeveloperDefinition(string Name, string? Detail);

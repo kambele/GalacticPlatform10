@@ -256,8 +256,32 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXEVkaXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Developer/Field.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXEZpZWxkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Developer/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Developer/PageDefinition.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXFBhZ2VEZWZpbml0aW9uLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Developer/Permissions.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXFBlcm1pc3Npb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Developer/Placement.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXFBsYWNlbWVudC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Developer/_ModuleSettings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXF9Nb2R1bGVTZXR0aW5ncy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Developer/_PageLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGV2ZWxvcGVyXF9QYWdlTGF5b3V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/Project/GalacticPlatform/GalacticPlatform/GalacticPlatform/Views/Error/NotFound.cshtml]

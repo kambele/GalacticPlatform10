@@ -11,18 +11,24 @@ namespace ThePlatformCore.Controllers;
 
 [Authorize, ServiceFilter(typeof(AdministrationAccess)), AutoValidateAntiforgeryToken]
 [Route("Developer")]
-public sealed class DeveloperController(AdministrationAccess access) : Controller
+public sealed partial class DeveloperController(AdministrationAccess access) : Controller
 {
     private BSABEntities Database => access.Database;
     private bool Licensed => HttpContext.Session.HasLicensedFeature(LicenseFeatureCatalog.Developer);
 
     [HttpGet("")]
-    public IActionResult Index(string? q, long? typeId, string? status, int p = 1)
+    public IActionResult Index(string? q, long? typeId, string? status, int p = 1, string? display = null,
+        Guid? id = null, string? tab = null, Guid? pageId = null)
     {
         if (!Licensed) return Forbid();
+        if (id.HasValue) return RedirectToAction(nameof(Edit), new { id, tab, pageId });
         var search = AdministrationController.Search(q);
         var filter = status is "active" or "inactive" ? status : "";
-        var modules = Database.modules.Where(item => !item.is_deleted);
+        var allModules = Database.modules.Where(item => !item.is_deleted);
+        var metrics = new DeveloperMetrics(allModules.Count(), allModules.Count(item => item.is_active),
+            Database.module_items.Count(item => !item.is_deleted && allModules.Any(module => module.id == item.module_id)),
+            Database.module_pages.Count(item => allModules.Any(module => module.id == item.module_id)));
+        var modules = allModules;
         if (search.Length > 0)
             modules = modules.Where(item => item.name.Contains(search) || item.slug.Contains(search) || item.database_table.Contains(search));
         if (typeId.HasValue) modules = modules.Where(item => item.module_type_id == typeId);
@@ -36,15 +42,18 @@ public sealed class DeveloperController(AdministrationAccess access) : Controlle
             {
                 item.id, item.name, item.slug, item.database_table, item.is_active,
                 Type = item.module_types.module_type_name,
+                Component = Database.system_components.Where(component => component.id == item.system_component && !component.is_deleted)
+                    .Select(component => component.name).FirstOrDefault(),
                 Fields = item.module_items.Count(field => !field.is_deleted),
                 Pages = item.module_pages.Count
             }).ToList().Select(item => new DeveloperModuleRow(item.id, item.name, item.slug, item.Type,
-                item.database_table, item.is_active, item.Fields, item.Pages)).ToList();
-        return View(new DeveloperDirectory(search, typeId, filter, page, total, ModuleTypes(), rows));
+                item.database_table, item.is_active, item.Fields, item.Pages, item.Component)).ToList();
+        return View(new DeveloperDirectory(search, typeId, filter, display == "table" ? "table" : "cards",
+            page, total, ModuleTypes(), rows, metrics));
     }
 
     [HttpGet("{id:guid}", Order = -1), HttpGet("New")]
-    public IActionResult Edit([FromRoute] Guid? id)
+    public IActionResult Edit([FromRoute] Guid? id, string? tab, Guid? pageId)
     {
         if (!Licensed) return Forbid();
         var model = new DeveloperModuleInput();
@@ -58,9 +67,19 @@ public sealed class DeveloperController(AdministrationAccess access) : Controlle
                 Description = module.description, TypeId = module.module_type_id, ComponentId = module.system_component,
                 Active = module.is_active, Show = module.is_show
             };
+            model.Tab = tab?.ToLowerInvariant() switch
+            {
+                "fields" => "fields", "pages" => "pages", "layout" => "layout", "permissions" => "permissions", _ => "overview"
+            };
         }
 
         LoadEditor(model);
+        if (model.Tab == "layout")
+        {
+            model.SelectedPage = pageId.HasValue ? model.Pages.FirstOrDefault(page => page.Id == pageId) : model.Pages.FirstOrDefault();
+            if (pageId.HasValue && model.SelectedPage == null) return NotFound();
+            if (model.SelectedPage != null) model.Layout = GetLayout(model.SelectedPage.Id);
+        }
         return View(model);
     }
 
@@ -111,7 +130,7 @@ public sealed class DeveloperController(AdministrationAccess access) : Controlle
         await Database.SaveChangesAsync();
         transaction.Commit();
         TempData["AdministrationMessage"] = "Module configuration saved.";
-        return RedirectToAction(nameof(Edit), new { id = module.id });
+        return OpenTab(module.id, "overview");
     }
 
     private module? Find(Guid id) => Database.modules.FirstOrDefault(item => item.id == id && !item.is_deleted);
@@ -129,11 +148,15 @@ public sealed class DeveloperController(AdministrationAccess access) : Controlle
         if (!model.Id.HasValue) return;
 
         model.Fields = Database.module_items.Where(item => item.module_id == model.Id && !item.is_deleted)
-            .OrderBy(item => item.sort_order).ThenBy(item => item.name).Select(item => new { item.name, item.database_column })
-            .ToList().Select(item => new DeveloperDefinition(item.name, item.database_column)).ToList();
+            .OrderBy(item => item.sort_order).ThenBy(item => item.name)
+            .Select(item => new { item.id, item.name, item.database_column, Control = item.control_types.name,
+                Data = item.data_types.name, item.sort_order, item.is_required, item.@readonly })
+            .ToList().Select(item => new DeveloperFieldRow(item.id, item.name, item.database_column, item.Control,
+                item.Data, item.sort_order, item.is_required, item.@readonly)).ToList();
         model.Pages = Database.module_pages.Where(item => item.module_id == model.Id).OrderBy(item => item.name)
-            .Select(item => new { item.name, PageType = item.page_types.name }).ToList()
-            .Select(item => new DeveloperDefinition(item.name, item.PageType)).ToList();
+            .Select(item => new { item.id, item.name, item.label, PageType = item.page_types.name,
+                Controls = item.module_page_items.Count(control => !control.is_deleted), item.permissions }).ToList()
+            .Select(item => new DeveloperPageRow(item.id, item.name, item.label, item.PageType, item.Controls, item.permissions)).ToList();
         model.CanOpenBuilder = Database.modules.Any(item => !item.is_deleted && item.database_table == "modules" &&
             item.module_pages.Any(page => page.page_type_id == 1));
     }
