@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using ThePlatformCore.Data;
 using ThePlatformCore.Services;
 
 namespace ThePlatformCore.Areas.Identity.Pages.Account;
@@ -57,7 +58,7 @@ public class SelectAppModel(SignInManager<IdentityUser> signInManager) : PageMod
         HttpContext.Session.Clear();
         HttpContext.Session.SetString("System", selected.AppDb);
         HttpContext.Session.SetString("ConnectionString", entityConnection.ConnectionString);
-        HttpContext.Session.SetString("ConnectionStringIdentity", sql.ConnectionString);
+        HttpContext.Session.SetString(WorkspaceSqlConnection.SessionKey, WorkspaceSqlConnection.Format(sql));
         return RedirectToPage("./Login", new { returnUrl = ReturnUrl });
     }
 
