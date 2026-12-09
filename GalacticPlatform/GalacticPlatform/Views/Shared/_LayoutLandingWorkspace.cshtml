@@ -1,0 +1,55 @@
+@model ThePlatformCore.ViewModel.LandingWorkspace
+<!doctype html>
+<html lang="en" dir="ltr" class="launch-document" data-color-theme="light" data-bs-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | GalacticPlatform</title>
+    <link rel="stylesheet" href="~/assets/fonts/inter/inter.css">
+    <link rel="stylesheet" href="~/assets/icons/phosphor/styles.min.css">
+    <link rel="stylesheet" href="~/assets/icons/icomoon/styles.min.css">
+    <link rel="stylesheet" href="~/assets/icons/fontawesome/styles.min.css">
+    <link rel="stylesheet" href="~/assets/icons/material/styles.min.css">
+    <link rel="stylesheet" href="~/assets/css/ltr/all.min.full.css">
+    <link rel="stylesheet" href="~/assets/css/landing-workspace.css" asp-append-version="true">
+    <script src="~/assets/js/landing-workspace.js" asp-append-version="true" defer></script>
+</head>
+<body class="launch-body">
+    <a class="launch-skip visually-hidden-focusable" href="#launch-main">Skip to content</a>
+    <header class="launch-header">
+        <div class="launch-frame launch-header-grid">
+            <a class="launch-brand" asp-controller="LandingPage" asp-action="Index">
+                <span class="launch-brand-icon"><i class="ph-planet" aria-hidden="true"></i></span>
+                GalacticPlatform
+            </a>
+            <nav aria-label="Platform navigation" class="launch-nav">
+                <a asp-controller="Home" asp-action="Index"><i class="ph-house" aria-hidden="true"></i> Dashboard</a>
+                <a asp-controller="Workspace" asp-action="Index"><i class="ph-briefcase" aria-hidden="true"></i> My workspace</a>
+                <a asp-controller="LandingPage" asp-action="Index" aria-current="page"><i class="ph-squares-four" aria-hidden="true"></i> Navigation</a>
+            </nav>
+            <details class="launch-profile" data-launch-profile>
+                <summary aria-label="Account menu for @Model.UserName, @Model.EntityName">
+                    <span class="launch-avatar"><i class="ph-user" aria-hidden="true"></i></span>
+                    <span class="launch-profile-label"><strong>@Model.UserName</strong><span>@Model.EntityName</span></span>
+                    <i class="ph-caret-down" aria-hidden="true"></i>
+                </summary>
+                <div class="launch-profile-menu">
+                    <div class="launch-profile-details"><strong>@Model.UserName</strong><span>@Model.EntityName</span></div>
+                    <a asp-controller="Account" asp-action="SelectProfile" asp-route-returnUrl="@Url.Action("Index", "LandingPage")"><i class="ph-arrows-left-right" aria-hidden="true"></i> Switch profile</a>
+                    <a asp-area="Identity" asp-page="/Account/Manage/Index"><i class="ph-gear" aria-hidden="true"></i> Account settings</a>
+                    @if (Model.IsAdministrator)
+                    {
+                        <a asp-controller="Administration" asp-action="Index"><i class="ph-shield-check" aria-hidden="true"></i> Administration</a>
+                    }
+                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "LandingPage")" method="post">
+                        <button type="submit"><i class="ph-sign-out" aria-hidden="true"></i> Sign out</button>
+                    </form>
+                </div>
+            </details>
+        </div>
+    </header>
+    <main class="launch-frame launch-main" id="launch-main" tabindex="-1">
+        @RenderBody()
+    </main>
+</body>
+</html>
