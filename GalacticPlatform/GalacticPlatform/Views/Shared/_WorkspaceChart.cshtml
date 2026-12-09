@@ -1,0 +1,62 @@
+@using System.Text.Json
+@model ThePlatformCore.ViewModel.WorkspaceChart
+@{
+    var data = JsonSerializer.Serialize(new
+    {
+        labels = Model.Labels,
+        series = Model.Series.Select(series => new { name = series.Name, values = series.Values })
+    });
+}
+<section class="card admin-chart @(Model.Engine == "echarts" ? "admin-chart-wide" : "")" aria-label="@Model.Title">
+    <div class="card-header admin-chart-header">
+        <h2>@Model.Title</h2>
+        <p>@Model.Description</p>
+    </div>
+    @if (Model.HasData)
+    {
+        <div class="card-body admin-chart-body">
+            <div class="admin-chart-plot" data-workspace-chart="@Model.Engine" data-chart-values="@data" aria-hidden="true"></div>
+            <p class="admin-muted" data-chart-unavailable hidden>The chart could not load. The values are below.</p>
+            @if (Model.Engine == "c3")
+            {
+                <ul class="admin-chart-key">
+                    @for (var index = 0; index < Model.Labels.Count; index++)
+                    {
+                        <li><span class="admin-chart-dot" aria-hidden="true"></span>@Model.Labels[index]
+                            <strong>@Model.Series[0].Values[index].ToString("N0")</strong></li>
+                    }
+                </ul>
+            }
+        </div>
+        <details class="card-footer admin-chart-values">
+            <summary>View data</summary>
+            <table class="table table-sm mb-0" aria-label="@Model.Title values">
+                <thead>
+                    <tr>
+                        <th scope="col">@(Model.Engine == "echarts" ? "Month" : "Category")</th>
+                        @foreach (var series in Model.Series)
+                        {
+                            <th scope="col" class="text-end">@series.Name</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var index = 0; index < Model.Labels.Count; index++)
+                    {
+                        <tr>
+                            <th scope="row">@Model.Labels[index]</th>
+                            @foreach (var series in Model.Series)
+                            {
+                                <td class="text-end">@series.Values[index].ToString("N0")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </details>
+    }
+    else
+    {
+        <p class="card-body admin-muted mb-0">No records to display.</p>
+    }
+</section>

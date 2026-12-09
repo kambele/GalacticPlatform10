@@ -11,7 +11,10 @@
         <div class="dev-title"><i class="ph-code" aria-hidden="true"></i><h1>Developer Studio</h1></div>
         <p>Configure modules, build pages, and manage access in the selected application.</p>
     </div>
-    <a class="btn btn-light" asp-action="Edit"><i class="ph-plus me-2" aria-hidden="true"></i>New module</a>
+    <div class="dev-actions">
+        <a class="btn btn-light" href="#module-insights"><i class="ph-chart-bar me-2" aria-hidden="true"></i>Module insights</a>
+        <a class="btn btn-primary" asp-action="Edit"><i class="ph-plus me-2" aria-hidden="true"></i>New module</a>
+    </div>
 </header>
 <div class="dev-metrics" aria-label="Workspace totals">
     @foreach (var metric in metrics)
@@ -120,3 +123,15 @@
         }
     </footer>
 </section>
+<section class="admin-chart-section" id="module-insights" aria-labelledby="module-insights-title">
+    <h2 id="module-insights-title">Module insights</h2>
+    <div class="admin-chart-grid">
+        @foreach (var chart in Model.Charts)
+        {
+            <partial name="/Views/Shared/_WorkspaceChart.cshtml" model="chart" />
+        }
+    </div>
+</section>
+@section Scripts {
+    <partial name="/Views/Shared/_WorkspaceChartScripts.cshtml" model="Model.Charts" />
+}

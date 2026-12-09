@@ -3,12 +3,11 @@
     Layout = "/Views/Shared/_LayoutAdministration.cshtml";
     ViewData["Title"] = "Administration Workspace";
 }
-<header class="admin-hero">
+<header class="admin-page-heading admin-dashboard-heading">
     <div>
         <h1>Administration Workspace</h1>
-        <p>Manage access, entity profiles and modules for @Model.Workspace.</p>
+        <p>Overview for @Model.Workspace</p>
     </div>
-    <i class="ph-circles-three-plus" aria-hidden="true"></i>
 </header>
 @if (Model.Sections.Count == 0)
 {
@@ -24,10 +23,22 @@ else
                     <span class="admin-section-icon"><i class="@item.Icon" aria-hidden="true"></i></span>
                     <i class="ph-arrow-up-right admin-section-arrow" aria-hidden="true"></i>
                 </span>
-                <strong class="admin-section-count">@item.Count.ToString("N0")</strong>
                 <span class="admin-section-name">@item.Title</span>
+                <strong class="admin-section-count">@item.Count.ToString("N0")</strong>
                 <span class="admin-section-description">@item.Description</span>
             </a>
         }
     </div>
+}
+@if (Model.Charts.Count > 0)
+{
+    <div class="admin-chart-grid" aria-label="Workspace activity and composition">
+        @foreach (var chart in Model.Charts)
+        {
+            <partial name="/Views/Shared/_WorkspaceChart.cshtml" model="chart" />
+        }
+    </div>
+}
+@section Scripts {
+    <partial name="/Views/Shared/_WorkspaceChartScripts.cshtml" model="Model.Charts" />
 }

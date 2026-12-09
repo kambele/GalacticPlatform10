@@ -28,6 +28,14 @@ public sealed partial class DeveloperController(AdministrationAccess access) : C
         var metrics = new DeveloperMetrics(allModules.Count(), allModules.Count(item => item.is_active),
             Database.module_items.Count(item => !item.is_deleted && allModules.Any(module => module.id == item.module_id)),
             Database.module_pages.Count(item => allModules.Any(module => module.id == item.module_id)));
+        var moduleTypes = allModules.GroupBy(item => item.module_types.module_type_name)
+            .Select(group => new { Label = group.Key, Count = group.Count() }).ToList();
+        WorkspaceChart[] charts =
+        [
+            WorkspaceChart.Breakdown("Modules by type", "All module definitions in this application", "Modules",
+                moduleTypes.Select(type => (type.Label, type.Count))),
+            WorkspaceChart.ModuleStatus(metrics.Active, Math.Max(0, metrics.Modules - metrics.Active))
+        ];
         var modules = allModules;
         if (search.Length > 0)
             modules = modules.Where(item => item.name.Contains(search) || item.slug.Contains(search) || item.database_table.Contains(search));
@@ -49,7 +57,7 @@ public sealed partial class DeveloperController(AdministrationAccess access) : C
             }).ToList().Select(item => new DeveloperModuleRow(item.id, item.name, item.slug, item.Type,
                 item.database_table, item.is_active, item.Fields, item.Pages, item.Component)).ToList();
         return View(new DeveloperDirectory(search, typeId, filter, display == "table" ? "table" : "cards",
-            page, total, ModuleTypes(), rows, metrics));
+            page, total, ModuleTypes(), rows, metrics, charts));
     }
 
     [HttpGet("{id:guid}", Order = -1), HttpGet("New")]

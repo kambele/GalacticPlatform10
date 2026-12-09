@@ -1,4 +1,5 @@
 using System.Data;
+using System.Globalization;
 using BSAB_RegulatGen;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -20,23 +21,59 @@ public sealed class AdministrationController(AdministrationAccess access, UserMa
     public IActionResult Index()
     {
         var sections = new List<AdministrationSection>();
+        var charts = new List<WorkspaceChart>();
+        var registrations = new List<WorkspaceChartSeries>();
+        var today = DateTime.Today;
+        var firstMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-5);
+        var months = Enumerable.Range(0, 6).Select(offset => firstMonth.AddMonths(offset)).ToArray();
         if (Licensed(LicenseFeatureCatalog.UserManagement))
         {
+            var users = Database.users.Where(item => !item.is_deleted);
             sections.Add(new("Users", "Find users, manage sign-in access and assign roles.", "ph-users", "Administration", nameof(Users),
-                Database.users.Count(item => !item.is_deleted)));
+                users.Count()));
             sections.Add(new("Roles", "Manage the roles used by platform permissions.", "ph-shield-check", "Administration", nameof(Roles),
                 HasRoleCatalog() ? Database.Database.SqlQuery<int>("SELECT COUNT(*) FROM dbo.roles WHERE ISNULL(is_deleted, 0) = 0").Single() : 0));
+            registrations.Add(RegistrationSeries("Users", users.Select(item => item.date_created), months));
         }
         if (Licensed(LicenseFeatureCatalog.EntityProfiles))
+        {
+            var entities = Database.entities.Where(item => !item.is_deleted);
+            var types = entities.GroupBy(item => item.profile_type)
+                .Select(group => new { Label = group.Key, Count = group.Count() }).ToList();
             sections.Insert(sections.Count > 0 ? 1 : 0, new("Entities", "Manage companies, individuals and their profile records.", "ph-buildings",
-                "Administration", nameof(Entities), Database.entities.Count(item => !item.is_deleted)));
+                "Administration", nameof(Entities), types.Sum(type => type.Count)));
+            registrations.Add(RegistrationSeries("Entities", entities.Select(item => item.date_created), months));
+            charts.Add(WorkspaceChart.Breakdown("Entity profile types", "Current records by profile type", "Entities",
+                types.Select(type => (type.Label, type.Count))));
+        }
         if (Licensed(LicenseFeatureCatalog.Developer))
+        {
+            var states = Database.modules.Where(item => !item.is_deleted).GroupBy(item => item.is_active)
+                .Select(group => new { Active = group.Key, Count = group.Count() }).ToDictionary(group => group.Active, group => group.Count);
+            var active = states.GetValueOrDefault(true);
+            var inactive = states.GetValueOrDefault(false);
             sections.Add(new("Developer", "Find modules and edit their configuration.", "ph-code", "Developer", "Index",
-                Database.modules.Count(item => !item.is_deleted)));
+                active + inactive));
+            charts.Add(WorkspaceChart.ModuleStatus(active, inactive));
+        }
+        if (registrations.Count > 0)
+            charts.Insert(0, new("echarts", "New registrations", "Last six calendar months, including the current month",
+                months.Select(month => month.ToString("MMM yyyy", CultureInfo.CurrentCulture)).ToList(), registrations));
 
         var title = HttpContext.Session.GetString("WorkspaceDisplayName") ??
             HttpContext.Session.GetString("SYSTEM_SETTING_APPLICATION_NAME") ?? "Selected application";
-        return View(new AdministrationOverview(title, sections));
+        return View(new AdministrationOverview(title, sections, charts));
+    }
+
+    private static WorkspaceChartSeries RegistrationSeries(string name, IQueryable<DateTime> dates, IReadOnlyList<DateTime> months)
+    {
+        var first = months[0];
+        var end = months[^1].AddMonths(1);
+        var counts = dates.Where(date => date >= first && date < end)
+            .GroupBy(date => new { date.Year, date.Month })
+            .Select(group => new { group.Key.Year, group.Key.Month, Count = group.Count() }).ToList()
+            .ToDictionary(group => (group.Year, group.Month), group => group.Count);
+        return new(name, months.Select(month => counts.GetValueOrDefault((month.Year, month.Month))).ToList());
     }
 
     [HttpGet("Users")]

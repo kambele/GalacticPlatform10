@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace ThePlatformCore.ViewModel;
 
 public sealed record AdministrationSection(string Title, string Description, string Icon, string Controller, string Action, int Count);
-public sealed record AdministrationOverview(string Workspace, IReadOnlyList<AdministrationSection> Sections);
+public sealed record AdministrationOverview(string Workspace, IReadOnlyList<AdministrationSection> Sections,
+    IReadOnlyList<WorkspaceChart> Charts);
 
 public sealed record AdministrationRow(long Id, string Name, string? Detail, string? Category, string? Status);
 public sealed record AdministrationDirectory(

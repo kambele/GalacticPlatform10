@@ -13,7 +13,7 @@
     };
 }
 <!doctype html>
-<html lang="en" dir="ltr" data-color-theme="light" data-bs-theme="light">
+<html lang="en" dir="ltr" class="layout-static admin-document" data-color-theme="light" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,13 +29,23 @@
 </head>
 <body class="admin-body">
     <a class="admin-skip visually-hidden-focusable" href="#admin-main">Skip to content</a>
-    <div class="admin-shell">
-        <aside class="admin-sidebar">
-            <a class="admin-brand" asp-controller="Administration" asp-action="Index">
-                <span class="admin-brand-icon" aria-hidden="true"><i class="ph-planet"></i></span>
-                <span>GalacticPlatform</span>
-            </a>
-            <nav class="admin-nav" aria-label="Administration workspace">
+    <header class="admin-header">
+        <div class="navbar navbar-light admin-topline">
+            <div class="admin-chrome">
+                <a class="admin-brand" asp-controller="Administration" asp-action="Index">
+                    <span class="admin-brand-icon" aria-hidden="true"><i class="ph-planet"></i></span>
+                    <span>GalacticPlatform</span>
+                </a>
+                <div class="admin-header-actions">
+                    <span class="admin-workspace"><i class="ph-buildings" aria-hidden="true"></i><span>@workspace</span></span>
+                    <a class="admin-exit btn btn-light" asp-controller="Home" asp-action="Index">
+                        <i class="ph-arrow-up-right" aria-hidden="true"></i> Platform dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+        <nav class="navbar navbar-light admin-navigation" aria-label="Administration workspace">
+            <div class="admin-chrome admin-nav">
                 @foreach (var link in links)
                 {
                     if (link.Feature != null && !Context.Session.HasLicensedFeature(link.Feature)) continue;
@@ -44,29 +54,22 @@
                         <i class="@link.Icon" aria-hidden="true"></i><span>@link.Label</span>
                     </a>
                 }
-            </nav>
-            <a class="admin-exit" asp-controller="Home" asp-action="Index">
-                <i class="ph-arrow-left" aria-hidden="true"></i> Platform dashboard
-            </a>
-        </aside>
-        <main class="admin-main" id="admin-main">
-            <div class="admin-topline">
-                <a asp-controller="Administration" asp-action="Index">Administration</a>
-                <span class="admin-workspace"><i class="ph-buildings" aria-hidden="true"></i>@workspace</span>
             </div>
-            <div class="admin-content">
-                @if (TempData["AdministrationMessage"] is string message)
-                {
-                    <div class="alert alert-success" role="status">@message</div>
-                }
-                @if (TempData["AdministrationError"] is string error)
-                {
-                    <div class="alert alert-danger" role="alert">@error</div>
-                }
-                @RenderBody()
-            </div>
-        </main>
-    </div>
+        </nav>
+    </header>
+    <main class="admin-main" id="admin-main" tabindex="-1">
+        <div class="admin-content">
+            @if (TempData["AdministrationMessage"] is string message)
+            {
+                <div class="alert alert-success" role="status">@message</div>
+            }
+            @if (TempData["AdministrationError"] is string error)
+            {
+                <div class="alert alert-danger" role="alert">@error</div>
+            }
+            @RenderBody()
+        </div>
+    </main>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

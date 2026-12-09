@@ -10,7 +10,8 @@ public sealed record DeveloperModuleRow(Guid Id, string Name, string? Slug, stri
 public sealed record DeveloperMetrics(int Modules, int Active, int Fields, int Pages);
 
 public sealed record DeveloperDirectory(string Query, long? TypeId, string Status, string ViewMode, int Page, int Total,
-    IReadOnlyList<SelectListItem> Types, IReadOnlyList<DeveloperModuleRow> Rows, DeveloperMetrics Metrics)
+    IReadOnlyList<SelectListItem> Types, IReadOnlyList<DeveloperModuleRow> Rows, DeveloperMetrics Metrics,
+    IReadOnlyList<WorkspaceChart> Charts)
 {
     public int LastPage => Math.Max(1, (Total - 1) / AdministrationDirectory.PageSize + 1);
 }
