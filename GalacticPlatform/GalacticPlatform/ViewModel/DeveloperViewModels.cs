@@ -32,7 +32,6 @@ public sealed class DeveloperModuleInput
     [BindNever] public IReadOnlyList<SelectListItem> Components { get; set; } = [];
     [BindNever] public IReadOnlyList<DeveloperFieldRow> Fields { get; set; } = [];
     [BindNever] public IReadOnlyList<DeveloperPageRow> Pages { get; set; } = [];
-    [BindNever] public bool CanOpenBuilder { get; set; }
     [BindNever] public string Tab { get; set; } = "overview";
     [BindNever] public DeveloperPageRow? SelectedPage { get; set; }
     [BindNever] public IReadOnlyList<DeveloperLayoutRow> Layout { get; set; } = [];

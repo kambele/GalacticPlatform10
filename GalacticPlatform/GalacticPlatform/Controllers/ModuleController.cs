@@ -17,6 +17,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using ThePlatformCore.Models;
 using ThePlatformCore.Services;
+using ThePlatformCore.Services.Licensing;
 using ThePlatformCore.ViewModel;
 
 namespace ThePlatformCore.Controllers
@@ -952,8 +953,20 @@ namespace ThePlatformCore.Controllers
         }
 
         [ServiceFilter(typeof(AdministrationAccess))]
-        public ActionResult Developer(string id, string tab)
+        [HttpGet]
+        public ActionResult Developer(string? id, string? tab, Guid? pageId, bool classic = false)
         {
+            if (!HttpContext.Session.HasLicensedFeature(LicenseFeatureCatalog.Developer)) return Forbid();
+            if (!classic)
+            {
+                Guid? moduleId = null;
+                if (!string.IsNullOrWhiteSpace(id))
+                {
+                    if (!Guid.TryParse(id, out var parsed)) return NotFound();
+                    moduleId = parsed;
+                }
+                return View("DeveloperWorkspace", new ModuleDeveloperWorkspace(moduleId, tab, pageId));
+            }
 
 
 
@@ -1042,7 +1055,7 @@ namespace ThePlatformCore.Controllers
 
 
             model.platformSystems = BSAB_RegulatGen.Helper.GetPlatformSystem();
-            model.ReturnUrl = Url.Action("Developer", "Module", new { id = id, tab = tab });
+            model.ReturnUrl = Url.Action("Developer", "Module", new { id, tab, classic = true });
 
             var pageAdd = db.modules.Single(f => f.database_table == "modules").module_pages.First(f => f.page_type_id == 1);
             pageAdd.module.data_source = Helper.GetDataSessionConnectionString(sessions);

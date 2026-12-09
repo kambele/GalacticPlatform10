@@ -1,0 +1,53 @@
+@model ThePlatformCore.ViewModel.ModuleDeveloperWorkspace
+@{
+    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = "Module Developer";
+    ViewData["AdminSection"] = "developer";
+    var initialPanel = Model.ModuleId.HasValue
+        ? Url.Action("WorkspacePanel", "Developer", new { id = Model.ModuleId, tab = Model.Tab, pageId = Model.PageId })
+        : null;
+}
+<header class="admin-page-heading module-dev-heading">
+    <div><h1>Module Developer</h1><p>Build and organize the fields and pages in your application.</p></div>
+    <a class="btn btn-primary" asp-controller="Developer" asp-action="Edit" data-mdev-drawer><i class="ph-plus me-2" aria-hidden="true"></i>New module</a>
+</header>
+<div class="module-dev-workspace" data-mdev-workspace data-catalogue-url="@Url.Action("Catalogue", "Developer")" data-initial-panel="@initialPanel">
+    <aside class="card module-dev-catalogue" aria-label="Module catalogue">
+        <div class="card-header"><h2 class="h5 mb-0">Modules</h2></div>
+        <form class="module-dev-search" method="get" asp-controller="Developer" asp-action="Index" data-mdev-search>
+            <label for="module-dev-search" class="visually-hidden">Search modules</label>
+            <div class="input-group">
+                <input id="module-dev-search" class="form-control" type="search" name="q" maxlength="120" placeholder="Search modules">
+                <button class="btn btn-light" type="submit" aria-label="Search modules"><i class="ph-magnifying-glass" aria-hidden="true"></i></button>
+            </div>
+        </form>
+        <div data-mdev-catalogue aria-live="polite"><p class="module-dev-placeholder">Loading modules…</p></div>
+    </aside>
+    <section class="card module-dev-main" data-mdev-panel aria-label="Module workspace" aria-busy="false">
+        <div class="module-dev-empty">
+            <span class="module-dev-icon"><i class="ph-cube" aria-hidden="true"></i></span>
+            <h2>Choose a module</h2>
+            <p>Select a module to open its settings, fields, pages and layout.</p>
+        </div>
+    </section>
+    <div class="visually-hidden" role="status" data-mdev-announcement></div>
+    <div hidden data-mdev-token>@Html.AntiForgeryToken()</div>
+    <dialog class="module-dev-drawer" aria-labelledby="module-dev-drawer-title" data-mdev-dialog>
+        <header class="module-dev-drawer-header">
+            <h2 id="module-dev-drawer-title" data-mdev-drawer-title>Module editor</h2>
+            <button class="btn btn-light btn-icon" type="button" data-mdev-close aria-label="Close editor" autofocus><i class="ph-x" aria-hidden="true"></i></button>
+        </header>
+        <div class="module-dev-drawer-body" data-mdev-drawer-body></div>
+    </dialog>
+</div>
+<p class="module-dev-classic">
+    <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.ModuleId" asp-route-classic="true">Classic tools</a>
+</p>
+<noscript><p><a asp-controller="Developer" asp-action="Index" asp-route-id="@Model.ModuleId" asp-route-tab="@Model.Tab">Open the full-page Developer Studio</a></p></noscript>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/css/module-developer.css" asp-append-version="true">
+}
+@section Scripts {
+    <script src="~/assets/sortable.min.js" defer></script>
+    <script src="~/assets/js/module-developer.js" asp-append-version="true" defer></script>
+}

@@ -1,16 +1,20 @@
 @model ThePlatformCore.ViewModel.DeveloperPlacementInput
 @{
-    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    var inDrawer = Context.Request.Headers["X-Module-Developer"] == "drawer";
+    Layout = inDrawer ? null : "/Views/Shared/_LayoutAdministration.cshtml";
     ViewData["Title"] = Model.Id.HasValue ? "Edit placement" : "Place field";
     ViewData["AdminSection"] = "developer";
 }
-<a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="layout" asp-route-pageId="@Model.PageId"><i class="ph-arrow-left" aria-hidden="true"></i> Page layout</a>
-<header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.PageName</p></div></header>
+@if (!inDrawer)
+{
+    <a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="layout" asp-route-pageId="@Model.PageId"><i class="ph-arrow-left" aria-hidden="true"></i> Page layout</a>
+    <header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.PageName</p></div></header>
+}
 <section class="admin-panel admin-form-panel dev-editor-panel">
     @if (!Model.Id.HasValue && Model.Fields.Count == 0)
     {
         <p>All eligible fields are already placed, or this module has no fields with a control type.</p>
-        <a asp-action="Field" asp-route-moduleId="@Model.ModuleId" class="btn btn-primary">Add a field</a>
+        <a asp-action="Field" asp-route-moduleId="@Model.ModuleId" class="btn btn-primary" data-mdev-drawer>Add a field</a>
     }
     else
     {

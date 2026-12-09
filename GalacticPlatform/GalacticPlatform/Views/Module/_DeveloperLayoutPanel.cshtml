@@ -1,0 +1,77 @@
+@model ThePlatformCore.ViewModel.DeveloperModuleInput
+@{
+    var selected = Model.SelectedPage;
+    var visible = Model.Layout.Where(item => item.Visible).ToList();
+    var hidden = Model.Layout.Where(item => !item.Visible).ToList();
+}
+<div class="module-dev-pane-heading">
+    <h3>Page layout</h3>
+    @if (selected != null)
+    {
+        <div class="module-dev-actions">
+            @if (visible.Count > 1)
+            {
+                <form method="post" asp-controller="Developer" asp-action="ArrangeLayout" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" data-mdev-submit>
+                    <button class="btn btn-light" type="submit">Arrange in two columns</button>
+                </form>
+            }
+            <a class="btn btn-primary" asp-controller="Developer" asp-action="Placement" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" data-mdev-drawer>Place field</a>
+        </div>
+    }
+</div>
+@if (selected == null)
+{
+    <p class="admin-muted">Add a page before placing fields.</p>
+}
+else
+{
+    <form class="module-dev-page-picker" method="get" asp-controller="Module" asp-action="Developer"
+          data-mdev-page-picker="@Url.Action("WorkspacePanel", "Developer", new { id = Model.Id, tab = "layout" })">
+        <input type="hidden" name="id" value="@Model.Id">
+        <input type="hidden" name="tab" value="layout">
+        <label for="module-dev-page" class="form-label">Page</label>
+        <div class="input-group">
+            <select id="module-dev-page" name="pageId" class="form-select">
+                @foreach (var definition in Model.Pages)
+                {
+                    <option value="@definition.Id" selected="@(definition.Id == selected.Id)">@definition.Name</option>
+                }
+            </select>
+            <button class="btn btn-light" type="submit">Open page</button>
+        </div>
+    </form>
+    @if (visible.Count == 0)
+    {
+        <p class="admin-muted">There are no visible controls on this page.</p>
+    }
+    else
+    {
+        <div data-mdev-sort="@Url.Action("SortLayout", "Developer", new { id = Model.Id, pageId = selected.Id })">
+            <ol class="module-dev-sort-list" data-mdev-sort-list>
+                @foreach (var control in visible)
+                {
+                    <li data-sort-id="@control.Id">
+                        <div class="module-dev-record">
+                            <a asp-controller="Developer" asp-action="Placement" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" asp-route-id="@control.Id" data-mdev-drawer>@control.Name</a>
+                            <small>Row @control.Row · Column @control.Column · Span @control.Span</small>
+                        </div>
+                        <partial name="/Views/Module/_DeveloperSortControls.cshtml" />
+                    </li>
+                }
+            </ol>
+            <partial name="/Views/Module/_DeveloperSortFooter.cshtml" />
+        </div>
+    }
+    @if (hidden.Count > 0)
+    {
+        <details class="module-dev-hidden">
+            <summary>Hidden controls (@hidden.Count)</summary>
+            <ul class="module-dev-record-list">
+                @foreach (var control in hidden)
+                {
+                    <li><a asp-controller="Developer" asp-action="Placement" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" asp-route-id="@control.Id" data-mdev-drawer>@control.Name</a></li>
+                }
+            </ul>
+        </details>
+    }
+}

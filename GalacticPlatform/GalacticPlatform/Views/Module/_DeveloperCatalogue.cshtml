@@ -1,0 +1,28 @@
+@model ThePlatformCore.ViewModel.ModuleDeveloperCatalogue
+@if (Model.Total == 0)
+{
+    <p class="module-dev-placeholder">No modules match your search.</p>
+}
+else
+{
+    <ul class="module-dev-modules" data-mdev-module-list>
+        @foreach (var module in Model.Modules)
+        {
+            <li>
+                <a asp-controller="Module" asp-action="Developer" asp-route-id="@module.Id"
+                   data-mdev-open="@Url.Action("WorkspacePanel", "Developer", new { id = module.Id })" data-module-id="@module.Id">
+                    <i class="ph-cube" aria-hidden="true"></i>
+                    <span><strong>@(module.Name ?? "Unnamed module")</strong><small>@module.Slug</small></span>
+                    @if (!module.Active) { <span class="module-dev-inactive" aria-label="Inactive"></span> }
+                </a>
+            </li>
+        }
+    </ul>
+    <div class="module-dev-list-footer" data-mdev-catalogue-footer>
+        <span>@Math.Min(Model.Page * 15, Model.Total) of @Model.Total.ToString("N0")</span>
+        @if (Model.Page < Model.LastPage)
+        {
+            <button class="btn btn-light btn-sm" type="button" data-mdev-more="@(Model.Page + 1)">Load more</button>
+        }
+    </div>
+}

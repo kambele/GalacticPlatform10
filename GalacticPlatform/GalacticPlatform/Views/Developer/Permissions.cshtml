@@ -1,11 +1,15 @@
 @model ThePlatformCore.ViewModel.DeveloperPermissionsInput
 @{
-    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    var inDrawer = Context.Request.Headers["X-Module-Developer"] == "drawer";
+    Layout = inDrawer ? null : "/Views/Shared/_LayoutAdministration.cshtml";
     ViewData["Title"] = "Page permissions";
     ViewData["AdminSection"] = "developer";
 }
-<a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="permissions"><i class="ph-arrow-left" aria-hidden="true"></i> Permissions</a>
-<header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.PageName</p></div></header>
+@if (!inDrawer)
+{
+    <a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="permissions"><i class="ph-arrow-left" aria-hidden="true"></i> Permissions</a>
+    <header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.PageName</p></div></header>
+}
 <section class="admin-panel admin-form-panel dev-editor-panel">
     @if (Model.UsesSystemAccess)
     {

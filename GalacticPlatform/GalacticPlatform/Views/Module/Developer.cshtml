@@ -18,6 +18,9 @@
     builder.data_source = BSAB_RegulatGen.Helper.GetDataSessionConnectionString(Model.Session);
 
     var hasModule = !string.IsNullOrEmpty(Model.Id);
+    var classicUrl = Url.Action("Developer", "Module", new { id = "", classic = true })!;
+    var classicReturn = Uri.EscapeDataString(Model.ReturnUrl ?? classicUrl);
+    var classicHomeReturn = Uri.EscapeDataString(classicUrl);
     var builderPortalHtml = hasModule
         ? UIHelper.ShowBuilderPortal(Guid.Parse(Model.Id), Model.Session, Model.Form, Model.ReturnUrl)
         : string.Empty;
@@ -231,7 +234,7 @@
             {
                 <!-- Build current module -->
                 <li class="nav-item">
-                    <a href="/Module/Developer/?id=@Model.Module.id"
+                    <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Module.id" asp-route-classic="true"
                        class=" rounded btn btn-outline-primary">
                         <div class="d-flex align-items-center mx-md-1">
                             <i class="icon-hammer-wrench"></i>
@@ -333,12 +336,12 @@
                 {
                     <!-- Clear system -->
                     <li class="nav-item ms-1">
-                        <a onclick="deleteActionMsg('/Action/?actionName=clear-system&return_url=/Module/Developer',
+                        <a onclick="deleteActionMsg('/Action/?actionName=clear-system&return_url=@classicHomeReturn',
                                                             'Clear System',
                                                             'You are about to delete all system modules',
                                                             'Yes, Delete',
                                                             'No, Cancel',
-                                                            '/Module/Developer');"
+                                                            '@classicUrl');"
                            href="#"
                            class="nav-link text-danger">
                             <i class="icon-trash me-2"></i>
@@ -373,7 +376,7 @@
                         </a>
                     </li>
                     <li class="nav-item ms-1">
-                        <a href="/Action/DeployAll/?return_url=@Model.ReturnUrl">
+                        <a href="/Action/DeployAll/?return_url=@classicReturn">
                             <i class="icon-spinner9  me-3"></i>
                            Deploy All
                         </a>
@@ -615,15 +618,15 @@
                             <a class="btn btn-primary btn-sm" href="/Module/?name=@m.name">
                                 <i class="icon-stack"></i>
                             </a>
-                            <a class="btn btn-success btn-sm" href="/Module/Developer/?id=@mid">
+                            <a class="btn btn-success btn-sm" asp-controller="Module" asp-action="Developer" asp-route-id="@mid" asp-route-classic="true">
                                 <i class="icon-equalizer2"></i>
                             </a>
-                            <a onclick="deleteActionMsg('/Action/?actionName=delete-module&module=@mid&return_url=/Module/Developer',
+                            <a onclick="deleteActionMsg('/Action/?actionName=delete-module&module=@mid&return_url=@classicHomeReturn',
                                                                     'Delete @m.name Module',
                                                                     'You are about to delete',
                                                                     'Yes, Delete',
                                                                     'No, Cancel',
-                                                                    '/Module/Developer');"
+                                                                    '@classicUrl');"
                                href="#" class="btn btn-danger btn-sm">
                                 <i class="icon-trash me-3"></i>
                             </a>
@@ -910,12 +913,12 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a onclick="deleteActionMsg('/Action/?actionName=delete-all-module-items&module=@Model.Module.id&return_url=/Module/Developer/?id=@Model.Module.id.ToString()',
+                                <a onclick="deleteActionMsg('/Action/?actionName=delete-all-module-items&module=@Model.Module.id&return_url=@classicReturn',
                                                                             'Delete all @Model.Module.name Module Items',
                                                                             'You are about to delete',
                                                                             'Yes, Delete',
                                                                             'No, Cancel',
-                                                                            '/Module/Developer/?id=@Model.Module.id.ToString()');"
+                                                                            '@Model.ReturnUrl');"
                                    href="#"
                                    class="nav-link text-danger">
                                     <i class="icon-trash me-3"></i>
@@ -923,12 +926,12 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a onclick="deleteActionMsg('/Action/?actionName=delete-module&module=@Model.Module.id&return_url=/Module/Developer',
+                                <a onclick="deleteActionMsg('/Action/?actionName=delete-module&module=@Model.Module.id&return_url=@classicHomeReturn',
                                                                     'Delete @Model.Module.name Module',
                                                                     'You are about to delete',
                                                                     'Yes, Delete',
                                                                     'No, Cancel',
-                                                                    '/Module/Developer');"
+                                                                    '@classicUrl');"
                                    href="#"
                                    class="nav-link text-danger">
                                     <i class="icon-trash me-3"></i>
@@ -939,12 +942,12 @@
                             @if (!Helper.IsBaseSystem(Model.Session))
                             {
                                 <li class="nav-item">
-                                    <a onclick="deleteActionMsg('/Action/?actionName=clear-system&return_url=/Module/Developer',
+                                    <a onclick="deleteActionMsg('/Action/?actionName=clear-system&return_url=@classicHomeReturn',
                                                                             'Clear System',
                                                                             'You are about to delete all system modules',
                                                                             'Yes, Delete',
                                                                             'No, Cancel',
-                                                                            '/Module/Developer');"
+                                                                            '@classicUrl');"
                                        href="#"
                                        class="nav-link text-danger">
                                         <i class="icon-trash me-3"></i>
@@ -1242,7 +1245,7 @@
             '/Action/?actionName=copy-module-schema'
             + '&destination=@Model.Module.id'
             + '&source=' + encodeURIComponent(src)
-            + '&return_url=@(Model.ReturnUrl ?? "/Module/Developer")';
+            + '&return_url=@classicReturn';
     }
 
     function updateModuleSchema() {
@@ -1253,7 +1256,7 @@
             '/Action/?actionName=update-module-schema'
             + '&destination=@Model.Module.id'
             + '&source=' + encodeURIComponent(src)
-            + '&return_url=@(Model.ReturnUrl ?? "/Module/Developer")';
+            + '&return_url=@classicReturn';
     }
 </script>
 }

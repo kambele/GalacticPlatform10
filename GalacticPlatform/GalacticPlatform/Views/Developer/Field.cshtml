@@ -1,11 +1,15 @@
 @model ThePlatformCore.ViewModel.DeveloperFieldInput
 @{
-    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    var inDrawer = Context.Request.Headers["X-Module-Developer"] == "drawer";
+    Layout = inDrawer ? null : "/Views/Shared/_LayoutAdministration.cshtml";
     ViewData["Title"] = Model.Id.HasValue ? "Edit field" : "Add field";
     ViewData["AdminSection"] = "developer";
 }
-<a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="fields"><i class="ph-arrow-left" aria-hidden="true"></i> Fields</a>
-<header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.ModuleName</p></div></header>
+@if (!inDrawer)
+{
+    <a class="admin-back" asp-action="Edit" asp-route-id="@Model.ModuleId" asp-route-tab="fields"><i class="ph-arrow-left" aria-hidden="true"></i> Fields</a>
+    <header class="admin-page-heading"><div><h1>@ViewData["Title"]</h1><p>@Model.ModuleName</p></div></header>
+}
 <section class="admin-panel admin-form-panel dev-editor-panel">
     <form asp-action="Field" asp-route-moduleId="@Model.ModuleId" asp-route-id="@Model.Id" method="post">
         <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>

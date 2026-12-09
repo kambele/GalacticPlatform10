@@ -15,6 +15,7 @@ public sealed partial class DeveloperController(AdministrationAccess access) : C
 {
     private BSABEntities Database => access.Database;
     private bool Licensed => HttpContext.Session.HasLicensedFeature(LicenseFeatureCatalog.Developer);
+    private bool DrawerRequest => Request.Headers["X-Module-Developer"] == "drawer";
 
     [HttpGet("")]
     public IActionResult Index(string? q, long? typeId, string? status, int p = 1, string? display = null,
@@ -137,8 +138,7 @@ public sealed partial class DeveloperController(AdministrationAccess access) : C
         module.is_show = model.Show;
         await Database.SaveChangesAsync();
         transaction.Commit();
-        TempData["AdministrationMessage"] = "Module configuration saved.";
-        return OpenTab(module.id, "overview");
+        return DefinitionSaved(module.id, "overview", "Module configuration saved.");
     }
 
     private module? Find(Guid id) => Database.modules.FirstOrDefault(item => item.id == id && !item.is_deleted);
@@ -153,19 +153,22 @@ public sealed partial class DeveloperController(AdministrationAccess access) : C
         model.Components = Database.system_components.Where(item => !item.is_deleted).OrderBy(item => item.name)
             .Select(item => new { item.id, item.name }).ToList()
             .Select(item => new SelectListItem(item.name, item.id.ToString())).ToList();
-        if (!model.Id.HasValue) return;
+        if (!model.Id.HasValue || DrawerRequest) return;
 
-        model.Fields = Database.module_items.Where(item => item.module_id == model.Id && !item.is_deleted)
-            .OrderBy(item => item.sort_order).ThenBy(item => item.name)
+        model.Fields = LoadFields(model.Id.Value);
+        model.Pages = LoadPages(model.Id.Value);
+    }
+
+    private List<DeveloperFieldRow> LoadFields(Guid id) =>
+        Database.module_items.Where(item => item.module_id == id && !item.is_deleted)
+            .OrderBy(item => item.sort_order).ThenBy(item => item.name).ThenBy(item => item.id)
             .Select(item => new { item.id, item.name, item.database_column, Control = item.control_types.name,
                 Data = item.data_types.name, item.sort_order, item.is_required, item.@readonly })
             .ToList().Select(item => new DeveloperFieldRow(item.id, item.name, item.database_column, item.Control,
                 item.Data, item.sort_order, item.is_required, item.@readonly)).ToList();
-        model.Pages = Database.module_pages.Where(item => item.module_id == model.Id).OrderBy(item => item.name)
+    private List<DeveloperPageRow> LoadPages(Guid id) =>
+        Database.module_pages.Where(item => item.module_id == id).OrderBy(item => item.name).ThenBy(item => item.id)
             .Select(item => new { item.id, item.name, item.label, PageType = item.page_types.name,
                 Controls = item.module_page_items.Count(control => !control.is_deleted), item.permissions }).ToList()
             .Select(item => new DeveloperPageRow(item.id, item.name, item.label, item.PageType, item.Controls, item.permissions)).ToList();
-        model.CanOpenBuilder = Database.modules.Any(item => !item.is_deleted && item.database_table == "modules" &&
-            item.module_pages.Any(page => page.page_type_id == 1));
-    }
 }

@@ -1,0 +1,105 @@
+@model ThePlatformCore.ViewModel.ModuleDeveloperPanel
+@{
+    var definitions = Model.Definitions;
+    var tabs = new[] { ("overview", "Overview"), ("fields", "Fields"), ("pages", "Pages"),
+        ("layout", "Page layout"), ("permissions", "Permissions") };
+}
+<div data-mdev-module="@Model.Id" data-mdev-tab="@Model.Tab" data-mdev-page="@definitions.SelectedPage?.Id">
+    <header class="module-dev-panel-header">
+        <span class="module-dev-icon"><i class="ph-cube" aria-hidden="true"></i></span>
+        <div><h2>@(Model.Name ?? "Unnamed module")</h2><code>@Model.Table</code></div>
+        <span class="admin-status @(Model.Active ? "is-active" : "is-inactive")">@(Model.Active ? "Active" : "Inactive")</span>
+    </header>
+    <nav class="dev-tabs module-dev-tabs" aria-label="Module tabs">
+        @foreach (var pane in tabs)
+        {
+            <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" asp-route-tab="@pane.Item1"
+               data-mdev-open="@Url.Action("WorkspacePanel", "Developer", new { id = Model.Id, tab = pane.Item1 })"
+               aria-current="@(pane.Item1 == Model.Tab ? "page" : null)">@pane.Item2</a>
+        }
+    </nav>
+    <div class="module-dev-pane">
+        @if (Model.Tab == "overview")
+        {
+            <div class="module-dev-pane-heading">
+                <h3>Module settings</h3>
+                <a class="btn btn-primary" asp-controller="Developer" asp-action="Edit" asp-route-id="@Model.Id" data-mdev-drawer>Edit module</a>
+            </div>
+            <dl class="module-dev-facts">
+                <div><dt>Module type</dt><dd>@(Model.Type ?? "Unassigned")</dd></div>
+                <div><dt>System component</dt><dd>@(Model.Component ?? "Unassigned")</dd></div>
+                <div><dt>Description</dt><dd>@(Model.Description ?? "—")</dd></div>
+            </dl>
+            @if (Model.HasClassicTools)
+            {
+                <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" asp-route-classic="true">Open classic builder tools</a>
+            }
+        }
+        else if (Model.Tab == "fields")
+        {
+            <div class="module-dev-pane-heading">
+                <h3>Fields <span class="admin-count-inline">@definitions.Fields.Count</span></h3>
+                <a class="btn btn-primary" asp-controller="Developer" asp-action="Field" asp-route-moduleId="@Model.Id" data-mdev-drawer>Add field</a>
+            </div>
+            @if (definitions.Fields.Count == 0) { <p class="admin-muted">This module has no fields.</p> }
+            else
+            {
+                <div data-mdev-sort="@Url.Action("SortFields", "Developer", new { id = Model.Id })">
+                    <ol class="module-dev-sort-list" data-mdev-sort-list>
+                        @foreach (var field in definitions.Fields)
+                        {
+                            <li data-sort-id="@field.Id">
+                                <div class="module-dev-record">
+                                    <a asp-controller="Developer" asp-action="Field" asp-route-moduleId="@Model.Id" asp-route-id="@field.Id" data-mdev-drawer>@field.Name</a>
+                                    <small>@field.Column @if (field.ControlType != null) { <span> · @field.ControlType</span> }</small>
+                                </div>
+                                <partial name="/Views/Module/_DeveloperSortControls.cshtml" />
+                            </li>
+                        }
+                    </ol>
+                    <partial name="/Views/Module/_DeveloperSortFooter.cshtml" />
+                </div>
+            }
+        }
+        else if (Model.Tab == "pages" || Model.Tab == "permissions")
+        {
+            <div class="module-dev-pane-heading">
+                <h3>@(Model.Tab == "pages" ? "Pages" : "Page access roles")</h3>
+                @if (Model.Tab == "pages")
+                {
+                    <a class="btn btn-primary" asp-controller="Developer" asp-action="PageDefinition" asp-route-moduleId="@Model.Id" data-mdev-drawer>Add page</a>
+                }
+            </div>
+            @if (definitions.Pages.Count == 0) { <p class="admin-muted">This module has no pages.</p> }
+            else
+            {
+                <ul class="module-dev-record-list">
+                    @foreach (var definition in definitions.Pages)
+                    {
+                        <li>
+                            <div class="module-dev-record"><strong>@definition.Name</strong>
+                                <small>@(Model.Tab == "pages" ? definition.Type : definition.Permissions ?? "None assigned")</small>
+                            </div>
+                            <div class="module-dev-actions">
+                            @if (Model.Tab == "pages")
+                            {
+                                <a class="btn btn-light" asp-controller="Developer" asp-action="PageDefinition" asp-route-moduleId="@Model.Id" asp-route-id="@definition.Id" data-mdev-drawer>Edit page</a>
+                                <a class="btn btn-light" asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" asp-route-tab="layout" asp-route-pageId="@definition.Id"
+                                   data-mdev-open="@Url.Action("WorkspacePanel", "Developer", new { id = Model.Id, tab = "layout", pageId = definition.Id })">Open layout</a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-light" asp-controller="Developer" asp-action="Permissions" asp-route-moduleId="@Model.Id" asp-route-pageId="@definition.Id" data-mdev-drawer>Manage access</a>
+                            }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+        else
+        {
+            <partial name="/Views/Module/_DeveloperLayoutPanel.cshtml" model="definitions" />
+        }
+    </div>
+</div>

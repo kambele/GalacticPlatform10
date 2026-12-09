@@ -1,11 +1,18 @@
 @model ThePlatformCore.ViewModel.DeveloperModuleInput
 @{
-    Layout = "/Views/Shared/_LayoutAdministration.cshtml";
+    var inDrawer = Context.Request.Headers["X-Module-Developer"] == "drawer";
+    Layout = inDrawer ? null : "/Views/Shared/_LayoutAdministration.cshtml";
     ViewData["Title"] = Model.Id.HasValue ? Model.Name : "New module";
     ViewData["AdminSection"] = "developer";
     var tabs = new[] { ("overview", "Overview", "ph-gauge"), ("fields", "Fields", "ph-textbox"), ("pages", "Pages", "ph-layout"),
         ("layout", "Page layout", "ph-grid-four"), ("permissions", "Permissions", "ph-shield-check") };
 }
+@if (inDrawer)
+{
+    <partial name="_ModuleSettings" model="Model" />
+}
+else
+{
 <a class="admin-back" asp-action="Index"><i class="ph-arrow-left" aria-hidden="true"></i> Module catalogue</a>
 <header class="admin-page-heading dev-module-heading">
     <div class="dev-title">
@@ -20,7 +27,7 @@
             }
         </div>
     </div>
-    @if (Model.CanOpenBuilder && Model.Id.HasValue)
+    @if (Model.Id.HasValue)
     {
         <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" class="btn btn-light"><i class="ph-layout me-2" aria-hidden="true"></i>Open form builder</a>
     }
@@ -137,4 +144,5 @@ else
             </table></div>
         }
     </section>
+}
 }

@@ -350,8 +350,20 @@ public sealed partial class DeveloperController
     {
         await Database.SaveChangesAsync();
         transaction?.Commit();
+        return DefinitionSaved(moduleId, tab, message, pageId);
+    }
+
+    private IActionResult DefinitionSaved(Guid id, string tab, string message, Guid? pageId = null)
+    {
+        if (DrawerRequest)
+            return Json(new
+            {
+                message,
+                panelUrl = Url.Action(nameof(WorkspacePanel), new { id, tab, pageId }),
+                workspaceUrl = Url.Action("Developer", "Module", new { id, tab, pageId })
+            });
         TempData["AdministrationMessage"] = message;
-        return OpenTab(moduleId, tab, pageId);
+        return OpenTab(id, tab, pageId);
     }
 
     private RedirectToActionResult OpenTab(Guid id, string tab, Guid? pageId = null) =>

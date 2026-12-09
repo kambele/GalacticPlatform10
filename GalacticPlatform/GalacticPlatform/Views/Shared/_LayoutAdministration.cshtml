@@ -26,6 +26,7 @@
     {
         <link rel="stylesheet" href="~/assets/css/developer-workspace.css" asp-append-version="true">
     }
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="admin-body">
     <a class="admin-skip visually-hidden-focusable" href="#admin-main">Skip to content</a>
