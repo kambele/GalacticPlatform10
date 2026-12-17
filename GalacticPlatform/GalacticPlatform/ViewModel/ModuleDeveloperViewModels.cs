@@ -7,6 +7,7 @@ public sealed record ModuleDeveloperCatalogue(IReadOnlyList<ModuleDeveloperCatal
 public sealed record ModuleDeveloperCatalogueRow(Guid Id, string? Name, string? Slug, bool Active);
 
 public sealed record ModuleDeveloperPanel(Guid Id, string? Name, string? Table, string? Description, bool Active,
-    string Tab, string? Type, string? Component, DeveloperModuleInput Definitions, bool HasClassicTools);
+    string Tab, string? Type, string? Component, DeveloperModuleInput Definitions, bool HasClassicTools,
+    int FieldCount, int PageCount);
 
 public sealed record ModuleDeveloperOrder(Guid[]? Previous, Guid[]? Order);

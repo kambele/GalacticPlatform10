@@ -1,7 +1,7 @@
 @model ThePlatformCore.ViewModel.ModuleDeveloperCatalogue
 @if (Model.Total == 0)
 {
-    <p class="module-dev-placeholder">No modules match your search.</p>
+<p class="module-dev-placeholder" data-mdev-result-count="0 modules">No modules match your filters.</p>
 }
 else
 {
@@ -11,14 +11,15 @@ else
             <li>
                 <a asp-controller="Module" asp-action="Developer" asp-route-id="@module.Id"
                    data-mdev-open="@Url.Action("WorkspacePanel", "Developer", new { id = module.Id })" data-module-id="@module.Id">
-                    <i class="ph-cube" aria-hidden="true"></i>
+                    <span class="module-dev-catalogue-icon"><i class="ph-cube" aria-hidden="true"></i></span>
                     <span><strong>@(module.Name ?? "Unnamed module")</strong><small>@module.Slug</small></span>
-                    @if (!module.Active) { <span class="module-dev-inactive" aria-label="Inactive"></span> }
+                    @if (!module.Active) { <span class="module-dev-inactive">Inactive</span> }
+                    <i class="ph-caret-right module-dev-catalogue-arrow" aria-hidden="true"></i>
                 </a>
             </li>
         }
     </ul>
-    <div class="module-dev-list-footer" data-mdev-catalogue-footer>
+    <div class="module-dev-list-footer" data-mdev-catalogue-footer data-mdev-result-count="@Model.Total.ToString("N0") modules">
         <span>@Math.Min(Model.Page * 15, Model.Total) of @Model.Total.ToString("N0")</span>
         @if (Model.Page < Model.LastPage)
         {

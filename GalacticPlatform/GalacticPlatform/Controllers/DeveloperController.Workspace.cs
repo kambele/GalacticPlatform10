@@ -9,11 +9,13 @@ public sealed partial class DeveloperController
     private const int CataloguePageSize = 15;
 
     [HttpGet("Workspace/Catalogue")]
-    public IActionResult Catalogue(string? q, int p = 1)
+    public IActionResult Catalogue(string? q, int p = 1, string? status = null)
     {
         if (!Licensed) return Forbid();
         var search = AdministrationController.Search(q);
         var modules = Database.modules.Where(module => !module.is_deleted);
+        if (status == "active") modules = modules.Where(module => module.is_active);
+        if (status == "inactive") modules = modules.Where(module => !module.is_active);
         if (search.Length > 0)
             modules = modules.Where(module => module.name.Contains(search) || module.slug.Contains(search));
         var total = modules.Count();
@@ -53,9 +55,11 @@ public sealed partial class DeveloperController
             ? Database.system_components.Where(item => item.id == module.system_component && !item.is_deleted)
                 .Select(item => item.name).FirstOrDefault()
             : null;
+        var fieldCount = activeTab == "overview" ? Database.module_items.Count(item => item.module_id == id && !item.is_deleted) : 0;
+        var pageCount = activeTab == "overview" ? Database.module_pages.Count(page => page.module_id == id) : 0;
         return PartialView("~/Views/Module/_DeveloperPanel.cshtml", new ModuleDeveloperPanel(id, module.name, module.database_table,
             module.description, module.is_active, activeTab, activeTab == "overview" ? module.module_types?.module_type_name : null,
-            component, model, classic));
+            component, model, classic, fieldCount, pageCount));
     }
 
     [HttpPost("{id:guid}/Workspace/Fields/Sort")]

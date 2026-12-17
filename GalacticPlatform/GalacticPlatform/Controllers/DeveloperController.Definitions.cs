@@ -270,9 +270,9 @@ public sealed partial class DeveloperController
         Database.module_page_items.Where(item => item.module_page_id == pageId && !item.is_deleted)
             .OrderBy(item => item.row).ThenBy(item => item.col).ThenBy(item => item.id)
             .Select(item => new { item.id, Name = item.module_items.name ?? item.slug, Control = item.control_types.name,
-                item.row, item.col, item.colspan, item.is_show }).ToList()
+                item.row, item.col, item.colspan, item.is_show, item.rowspan }).ToList()
             .Select(item => new DeveloperLayoutRow(item.id, item.Name ?? "Custom control", item.Control,
-                item.row ?? 1, item.col ?? 1, item.colspan ?? 1, item.is_show)).ToList();
+                item.row ?? 1, item.col ?? 1, item.colspan ?? 1, item.is_show, item.rowspan ?? 1)).ToList();
 
     private module_items? FindField(Guid moduleId, Guid? id) => id.HasValue
         ? Database.module_items.FirstOrDefault(item => item.id == id && item.module_id == moduleId && !item.is_deleted)

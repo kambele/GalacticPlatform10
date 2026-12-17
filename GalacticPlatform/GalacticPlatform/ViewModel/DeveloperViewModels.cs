@@ -42,7 +42,7 @@ public sealed record DeveloperFieldRow(Guid Id, string Name, string? Column, str
 
 public sealed record DeveloperPageRow(Guid Id, string Name, string? Label, string? Type, int Controls, string? Permissions);
 
-public sealed record DeveloperLayoutRow(Guid Id, string Name, string? Control, int Row, int Column, int Span, bool Visible);
+public sealed record DeveloperLayoutRow(Guid Id, string Name, string? Control, int Row, int Column, int Span, bool Visible, int RowSpan = 1);
 
 public sealed class DeveloperFieldInput
 {

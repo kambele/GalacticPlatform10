@@ -3,6 +3,10 @@
     var selected = Model.SelectedPage;
     var visible = Model.Layout.Where(item => item.Visible).ToList();
     var hidden = Model.Layout.Where(item => !item.Visible).ToList();
+    var gridRows = visible.Select(item => item.Row).Distinct().OrderBy(row => row).ToList();
+    var useColumns = visible.All(item => item.Column is >= 1 and <= 12 && item.Span >= 1 && item.Span <= 13 - item.Column && item.RowSpan == 1)
+        && visible.GroupBy(item => item.Row).All(row => row.SelectMany(item => Enumerable.Range(item.Column, item.Span)).Distinct().Count() == row.Sum(item => item.Span));
+    var columnCount = useColumns && visible.Count > 0 ? visible.Max(item => item.Column + item.Span - 1) : 1;
 }
 <div class="module-dev-pane-heading">
     <h3>Page layout</h3>
@@ -47,13 +51,37 @@ else
     else
     {
         <div data-mdev-sort="@Url.Action("SortLayout", "Developer", new { id = Model.Id, pageId = selected.Id })">
+            <section class="module-dev-layout-preview" aria-labelledby="module-dev-preview-title" data-mdev-preview>
+                <div class="module-dev-preview-heading">
+                    <h4 id="module-dev-preview-title"><i class="ph-grid-four" aria-hidden="true"></i> Layout preview</h4>
+                    <small>Drag one control onto another to swap positions.</small>
+                </div>
+                <div class="module-dev-preview-grid @(useColumns ? "is-positioned" : "")" style="--preview-columns:@columnCount">
+                    @foreach (var control in visible)
+                    {
+                        var location = useColumns
+                            ? $"grid-column:{control.Column} / span {control.Span};grid-row:{gridRows.IndexOf(control.Row) + 1}"
+                            : null;
+                        <div class="module-dev-slot" data-mdev-slot data-position="@($"Row {control.Row} · Column {control.Column} · Span {control.Span}")" style="@location">
+                            <span class="module-dev-slot-position">R@(control.Row) · C@(control.Column)</span>
+                            <div class="module-dev-slot-control" data-mdev-slot-control>
+                                <i class="ph-dots-six-vertical" aria-hidden="true"></i>
+                                <strong data-mdev-slot-name>@control.Name</strong>
+                                <small data-mdev-slot-type>@control.Control</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+            <h4 class="module-dev-order-heading">Control order</h4>
             <ol class="module-dev-sort-list" data-mdev-sort-list>
                 @foreach (var control in visible)
                 {
-                    <li data-sort-id="@control.Id">
+                    <li data-sort-id="@control.Id" data-sort-name="@control.Name" data-sort-type="@control.Control">
+                        <span class="module-dev-icon module-dev-item-icon"><i class="ph-layout" aria-hidden="true"></i></span>
                         <div class="module-dev-record">
                             <a asp-controller="Developer" asp-action="Placement" asp-route-moduleId="@Model.Id" asp-route-pageId="@selected.Id" asp-route-id="@control.Id" data-mdev-drawer>@control.Name</a>
-                            <small>Row @control.Row · Column @control.Column · Span @control.Span</small>
+                            <small data-mdev-position>Row @control.Row · Column @control.Column · Span @control.Span</small>
                         </div>
                         <partial name="/Views/Module/_DeveloperSortControls.cshtml" />
                     </li>

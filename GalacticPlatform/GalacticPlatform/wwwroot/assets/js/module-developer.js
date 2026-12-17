@@ -11,8 +11,14 @@
     const announcement = workspace.querySelector("[data-mdev-announcement]");
     const token = workspace.querySelector("[data-mdev-token] input").value;
     const emptyPanel = panel.innerHTML;
-    const classic = document.querySelector(".module-dev-classic a");
+    const classic = document.querySelector("[data-mdev-classic]");
+    const libraryToggle = workspace.querySelector("[data-mdev-toggle-library]");
+    const narrow = matchMedia("(max-width: 800px)");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const drafts = new Map();
     let catalogueRequest;
+    let catalogueFilter;
+    let searchTimer;
     let panelRequest;
     let drawerRequest;
     let drawerTrigger;
@@ -54,12 +60,23 @@
         classic.href = back;
     }
 
+    function showLibrary(expanded) {
+        workspace.dataset.libraryExpanded = expanded;
+        libraryToggle.setAttribute("aria-expanded", expanded);
+    }
+
     async function loadCatalogue(page = 1) {
+        clearTimeout(searchTimer);
         catalogueRequest?.abort();
         const controller = new AbortController();
         catalogueRequest = controller;
         const url = new URL(workspace.dataset.catalogueUrl, location.href);
-        url.searchParams.set("q", search.elements.q.value.trim());
+        const query = search.elements.q.value.trim();
+        const status = search.elements.status.value;
+        const filter = JSON.stringify([query, status]);
+        if (filter !== catalogueFilter) page = 1;
+        url.searchParams.set("q", query);
+        url.searchParams.set("status", status);
         url.searchParams.set("p", page.toString());
         catalogue.setAttribute("aria-busy", "true");
         try {
@@ -73,12 +90,15 @@
                 const added = next.content.querySelector("[data-mdev-module-list]");
                 const footer = next.content.querySelector("[data-mdev-catalogue-footer]");
                 if (added && footer) {
+                    for (const item of added.children) item.classList.add("module-dev-enter");
                     current.append(...added.children);
                     catalogue.querySelector("[data-mdev-catalogue-footer]").replaceWith(footer);
                 }
             } else {
                 catalogue.innerHTML = html;
             }
+            catalogueFilter = filter;
+            announcement.textContent = catalogue.querySelector("[data-mdev-result-count]")?.dataset.mdevResultCount || "";
             markSelection();
         } catch (error) {
             if (!controller.signal.aborted) feedback(catalogue, error.message);
@@ -94,6 +114,7 @@
         currentPanel = null;
         panel.innerHTML = emptyPanel;
         panel.setAttribute("aria-busy", "false");
+        showLibrary(true);
         markSelection();
     }
 
@@ -112,13 +133,16 @@
             sort = null;
             panel.innerHTML = html;
             currentPanel = panelUrl;
-            if (options.push) history.pushState({ panelUrl }, "", workspaceUrl);
+            if (options.push && new URL(workspaceUrl, location.href).href !== location.href) {
+                history.pushState({ panelUrl }, "", workspaceUrl);
+            }
             markSelection();
             prepareSort();
+            if (options.collapseLibrary) showLibrary(false);
             if (options.focus) {
                 const target = panel.querySelector(".module-dev-tabs [aria-current]") || panel.querySelector("h2");
                 target?.focus({ preventScroll: true });
-                if (matchMedia("(max-width: 800px)").matches) panel.scrollIntoView({ block: "start" });
+                if (narrow.matches) panel.scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "instant" : "smooth" });
             }
             return true;
         } catch (error) {
@@ -134,8 +158,9 @@
         const controller = new AbortController();
         drawerRequest = controller;
         if (!dialog.open) drawerTrigger = link;
-        drawerTitle.textContent = link.textContent.trim();
+        drawerTitle.textContent = link.dataset.mdevTitle || link.textContent.trim();
         drawer.innerHTML = '<p class="module-dev-placeholder">Loading editor…</p>';
+        drawer.setAttribute("aria-busy", "true");
         if (!dialog.open) dialog.showModal();
         try {
             const response = await request(link.href, {
@@ -147,6 +172,8 @@
             drawer.querySelector("input:not([readonly]):not([type=hidden]), select, textarea")?.focus();
         } catch (error) {
             if (!controller.signal.aborted) feedback(drawer, error.message);
+        } finally {
+            if (drawerRequest === controller) drawer.removeAttribute("aria-busy");
         }
     }
 
@@ -187,29 +214,80 @@
         const list = area.querySelector("[data-mdev-sort-list]");
         const save = area.querySelector("[data-mdev-save]");
         const reset = area.querySelector("[data-mdev-reset]");
+        const reload = area.querySelector("[data-mdev-reload]");
         const summary = area.querySelector("[data-mdev-sort-feedback]");
+        const preview = area.querySelector("[data-mdev-preview]");
+        const slots = Array.from(area.querySelectorAll("[data-mdev-slot]"));
         const items = () => Array.from(list.children);
         const order = () => items().map(item => item.dataset.sortId);
         const previous = order();
         const normalMessage = summary.textContent;
+        const sortUrl = area.dataset.mdevSort;
+        const panelUrl = currentPanel;
+        const positions = slots.map(slot => [slot.dataset.position, slot.getAttribute("style")]);
+        let revision = JSON.stringify([previous, positions]);
+        let message = "";
         let saving = false;
+        let stale = false;
         let sortable;
+
+        function arrange(ids) {
+            const byId = new Map(items().map(item => [item.dataset.sortId, item]));
+            list.append(...ids.map(id => byId.get(id)));
+        }
+
+        const draft = drafts.get(sortUrl);
+        if (draft?.revision === revision) arrange(draft.order);
+        else if (draft) {
+            drafts.delete(sortUrl);
+            message = "The saved order changed. Your previous draft was cleared.";
+        }
 
         function refresh() {
             const records = items();
-            const changed = order().some((id, index) => id !== previous[index]);
+            const next = order();
+            const changed = next.some((id, index) => id !== previous[index]);
+            if (changed) drafts.set(sortUrl, { revision, order: next });
+            else drafts.delete(sortUrl);
+
             records.forEach((item, index) => {
-                item.querySelector("[data-mdev-move='up']").disabled = saving || index === 0;
-                item.querySelector("[data-mdev-move='down']").disabled = saving || index === records.length - 1;
+                for (const [direction, edge] of [["up", 0], ["down", records.length - 1]]) {
+                    const button = item.querySelector(`[data-mdev-move='${direction}']`);
+                    button.disabled = saving || index === edge;
+                    button.title = `Move ${item.dataset.sortName} ${direction}`;
+                }
+                const slot = slots[index];
+                if (!slot) return;
+                slot.querySelector("[data-mdev-slot-name]").textContent = item.dataset.sortName;
+                slot.querySelector("[data-mdev-slot-type]").textContent = item.dataset.sortType || "";
+                slot.querySelector("[data-mdev-slot-control]").draggable = !saving && records.length > 1;
+                item.querySelector("[data-mdev-position]").textContent = slot.dataset.position;
             });
-            save.disabled = saving || !changed;
+
+            area.classList.toggle("has-draft", changed);
+            save.disabled = saving || stale || !changed;
             reset.disabled = saving || !changed;
+            reload.hidden = !stale;
+            summary.textContent = saving ? "Saving order…" : message || (changed ? "Unsaved order" : normalMessage);
+        }
+
+        function moved(item) {
+            if (!stale) message = "";
+            refresh();
+            if (item) announcement.textContent = `${item.dataset.sortName} moved to position ${items().indexOf(item) + 1}.`;
         }
 
         if (window.Sortable && previous.length > 1) {
             sortable = window.Sortable.create(list, {
-                handle: ".module-dev-grip", animation: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 130,
-                ghostClass: "module-dev-ghost", onEnd: refresh
+                handle: ".module-dev-grip",
+                animation: reducedMotion.matches ? 0 : 185,
+                delay: 140, delayOnTouchOnly: true, touchStartThreshold: 4,
+                chosenClass: "module-dev-chosen", ghostClass: "module-dev-ghost", dragClass: "module-dev-drag",
+                onStart: () => area.classList.add("is-sorting"),
+                onEnd: event => {
+                    area.classList.remove("is-sorting");
+                    moved(event.oldIndex !== event.newIndex ? event.item : null);
+                }
             });
             sort = sortable;
         }
@@ -221,29 +299,77 @@
             const up = move.dataset.mdevMove === "up";
             if (up && item.previousElementSibling) item.previousElementSibling.before(item);
             if (!up && item.nextElementSibling) item.nextElementSibling.after(item);
-            refresh();
-            announcement.textContent = "Moved to position " + (items().indexOf(item) + 1) + ".";
+            moved(item);
             const nextFocus = move.disabled ? item.querySelector("[data-mdev-move]:not(:disabled)") : move;
-            nextFocus?.focus();
+            nextFocus?.focus({ preventScroll: true });
         });
+
+        if (preview && slots.length > 1) {
+            let origin;
+            let target;
+            function highlight(slot) {
+                target?.classList.remove("is-drop-target");
+                target = slot;
+                target?.classList.add("is-drop-target");
+            }
+            function finishDrag() {
+                origin?.classList.remove("is-drag-origin");
+                origin = null;
+                highlight(null);
+            }
+            preview.addEventListener("dragstart", event => {
+                const control = event.target.closest("[data-mdev-slot-control]");
+                if (!control || saving) return;
+                origin = control.closest("[data-mdev-slot]");
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", "layout control");
+                origin.classList.add("is-drag-origin");
+            });
+            preview.addEventListener("dragover", event => {
+                const slot = event.target.closest("[data-mdev-slot]");
+                if (!origin || !slot || slot === origin || saving) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                if (target !== slot) highlight(slot);
+            });
+            preview.addEventListener("dragleave", event => {
+                if (target && !target.contains(event.relatedTarget)) highlight(null);
+            });
+            preview.addEventListener("drop", event => {
+                const slot = event.target.closest("[data-mdev-slot]");
+                if (!origin || !slot || slot === origin || saving) return;
+                event.preventDefault();
+                const from = slots.indexOf(origin);
+                const to = slots.indexOf(slot);
+                const ids = order();
+                [ids[from], ids[to]] = [ids[to], ids[from]];
+                arrange(ids);
+                finishDrag();
+                moved(items()[to]);
+            });
+            preview.addEventListener("dragend", finishDrag);
+        }
+
         reset.addEventListener("click", () => {
-            const byId = new Map(items().map(item => [item.dataset.sortId, item]));
-            list.append(...previous.map(id => byId.get(id)));
-            summary.textContent = normalMessage;
+            arrange(previous);
+            if (!stale) message = "";
             refresh();
+        });
+        reload.addEventListener("click", () => {
+            drafts.delete(sortUrl);
+            openPanel(panelUrl, location.href, { focus: true });
         });
         save.addEventListener("click", async () => {
-            const panelUrl = currentPanel;
             const visiblePanelRequest = panelRequest;
+            const submitted = order();
             saving = true;
             sortable?.option("disabled", true);
             refresh();
-            summary.textContent = "Saving order…";
             try {
-                const response = await fetch(area.dataset.mdevSort, {
+                const response = await fetch(sortUrl, {
                     method: "POST", credentials: "same-origin",
                     headers: { "Content-Type": "application/json", RequestVerificationToken: token },
-                    body: JSON.stringify({ previous, order: order() })
+                    body: JSON.stringify({ previous, order: submitted })
                 });
                 if (response.redirected) {
                     window.location.assign(response.url);
@@ -251,20 +377,26 @@
                 }
                 if (response.status === 409) {
                     const problem = await response.json();
-                    summary.textContent = problem.message;
+                    stale = true;
+                    message = problem.message;
                     return;
                 }
                 if (!response.ok) throw new Error("The order could not be saved. Try again.");
                 const result = await response.json();
+                const pendingDraft = drafts.get(sortUrl);
+                if (pendingDraft?.revision === revision && pendingDraft.order.every((id, index) => id === submitted[index])) {
+                    drafts.delete(sortUrl);
+                }
                 if (!area.isConnected) return;
-                previous.splice(0, previous.length, ...order());
-                summary.textContent = result.message;
+                previous.splice(0, previous.length, ...submitted);
+                revision = JSON.stringify([previous, positions]);
+                message = result.message;
                 if (panelRequest === visiblePanelRequest && await openPanel(panelUrl, location.href)) {
                     feedback(panel, result.message, "success");
                     panel.querySelector(".module-dev-tabs [aria-current]")?.focus({ preventScroll: true });
                 }
             } catch (error) {
-                summary.textContent = error.message;
+                message = error.message;
             } finally {
                 saving = false;
                 if (area.isConnected) {
@@ -296,7 +428,7 @@
         if (link.hasAttribute("data-mdev-drawer") && !dialog.showModal) return;
         event.preventDefault();
         if (link.hasAttribute("data-mdev-drawer")) openDrawer(link);
-        else openPanel(link.dataset.mdevOpen, link.href, { push: true, focus: true });
+        else openPanel(link.dataset.mdevOpen, link.href, { push: true, focus: true, collapseLibrary: link.hasAttribute("data-module-id") });
     });
 
     workspace.addEventListener("submit", event => {
@@ -321,6 +453,17 @@
     dialog.addEventListener("close", () => {
         drawerRequest?.abort();
         if (drawerTrigger?.isConnected) drawerTrigger.focus({ preventScroll: true });
+    });
+    libraryToggle.addEventListener("click", () => showLibrary(workspace.dataset.libraryExpanded !== "true"));
+    search.elements.q.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadCatalogue(), 220);
+    });
+    search.elements.status.addEventListener("change", () => loadCatalogue());
+    window.addEventListener("beforeunload", event => {
+        if (!drafts.size) return;
+        event.preventDefault();
+        event.returnValue = "";
     });
     window.addEventListener("popstate", event => {
         if (event.state?.panelUrl) openPanel(event.state.panelUrl, location.href);

@@ -1,12 +1,12 @@
 @model ThePlatformCore.ViewModel.ModuleDeveloperPanel
 @{
     var definitions = Model.Definitions;
-    var tabs = new[] { ("overview", "Overview"), ("fields", "Fields"), ("pages", "Pages"),
-        ("layout", "Page layout"), ("permissions", "Permissions") };
+    var tabs = new[] { ("overview", "Overview", "ph-gauge"), ("fields", "Fields", "ph-textbox"), ("pages", "Pages", "ph-files"),
+        ("layout", "Page layout", "ph-grid-four"), ("permissions", "Permissions", "ph-shield-check") };
 }
 <div data-mdev-module="@Model.Id" data-mdev-tab="@Model.Tab" data-mdev-page="@definitions.SelectedPage?.Id">
     <header class="module-dev-panel-header">
-        <span class="module-dev-icon"><i class="ph-cube" aria-hidden="true"></i></span>
+        <span class="module-dev-icon module-dev-module-icon"><i class="ph-cube" aria-hidden="true"></i></span>
         <div><h2>@(Model.Name ?? "Unnamed module")</h2><code>@Model.Table</code></div>
         <span class="admin-status @(Model.Active ? "is-active" : "is-inactive")">@(Model.Active ? "Active" : "Inactive")</span>
     </header>
@@ -15,15 +15,25 @@
         {
             <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" asp-route-tab="@pane.Item1"
                data-mdev-open="@Url.Action("WorkspacePanel", "Developer", new { id = Model.Id, tab = pane.Item1 })"
-               aria-current="@(pane.Item1 == Model.Tab ? "page" : null)">@pane.Item2</a>
+               aria-current="@(pane.Item1 == Model.Tab ? "page" : null)"><i class="@pane.Item3" aria-hidden="true"></i>@pane.Item2</a>
         }
     </nav>
-    <div class="module-dev-pane">
+    <div class="module-dev-pane module-dev-enter">
         @if (Model.Tab == "overview")
         {
             <div class="module-dev-pane-heading">
                 <h3>Module settings</h3>
-                <a class="btn btn-primary" asp-controller="Developer" asp-action="Edit" asp-route-id="@Model.Id" data-mdev-drawer>Edit module</a>
+                <a class="btn btn-primary" asp-controller="Developer" asp-action="Edit" asp-route-id="@Model.Id" data-mdev-drawer><i class="ph-pencil-simple me-1" aria-hidden="true"></i>Edit module</a>
+            </div>
+            <div class="module-dev-overview-links">
+                <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" asp-route-tab="fields"
+                   data-mdev-open="@Url.Action("WorkspacePanel", "Developer", new { id = Model.Id, tab = "fields" })">
+                    <span class="module-dev-icon"><i class="ph-textbox" aria-hidden="true"></i></span><span><strong>@Model.FieldCount.ToString("N0")</strong> Fields</span><i class="ph-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" asp-route-tab="pages"
+                   data-mdev-open="@Url.Action("WorkspacePanel", "Developer", new { id = Model.Id, tab = "pages" })">
+                    <span class="module-dev-icon"><i class="ph-files" aria-hidden="true"></i></span><span><strong>@Model.PageCount.ToString("N0")</strong> Pages</span><i class="ph-arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
             <dl class="module-dev-facts">
                 <div><dt>Module type</dt><dd>@(Model.Type ?? "Unassigned")</dd></div>
@@ -39,7 +49,7 @@
         {
             <div class="module-dev-pane-heading">
                 <h3>Fields <span class="admin-count-inline">@definitions.Fields.Count</span></h3>
-                <a class="btn btn-primary" asp-controller="Developer" asp-action="Field" asp-route-moduleId="@Model.Id" data-mdev-drawer>Add field</a>
+                <a class="btn btn-primary" asp-controller="Developer" asp-action="Field" asp-route-moduleId="@Model.Id" data-mdev-drawer><i class="ph-plus me-1" aria-hidden="true"></i>Add field</a>
             </div>
             @if (definitions.Fields.Count == 0) { <p class="admin-muted">This module has no fields.</p> }
             else
@@ -48,10 +58,15 @@
                     <ol class="module-dev-sort-list" data-mdev-sort-list>
                         @foreach (var field in definitions.Fields)
                         {
-                            <li data-sort-id="@field.Id">
+                            <li data-sort-id="@field.Id" data-sort-name="@field.Name">
+                                <span class="module-dev-icon module-dev-item-icon"><i class="ph-textbox" aria-hidden="true"></i></span>
                                 <div class="module-dev-record">
                                     <a asp-controller="Developer" asp-action="Field" asp-route-moduleId="@Model.Id" asp-route-id="@field.Id" data-mdev-drawer>@field.Name</a>
                                     <small>@field.Column @if (field.ControlType != null) { <span> · @field.ControlType</span> }</small>
+                                </div>
+                                <div class="module-dev-field-flags">
+                                    @if (field.Required) { <span>Required</span> }
+                                    @if (field.ReadOnly) { <span>Read only</span> }
                                 </div>
                                 <partial name="/Views/Module/_DeveloperSortControls.cshtml" />
                             </li>
