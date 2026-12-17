@@ -117,12 +117,17 @@
     };
 
     let nextId = 0;
-    for (const container of document.querySelectorAll("[data-filter-suggestions-url]")) {
-        const columns = new Set(JSON.parse(container.dataset.filterTextColumns));
-        for (const input of container.querySelectorAll("input[name]")) {
-            if ((input.type === "text" || input.type === "search") && columns.has(input.name) && !input.readOnly && !input.disabled) {
-                initialize(input, container.dataset.filterSuggestionsUrl, "module-filter-suggestions-" + ++nextId);
+    function initializeWithin(root) {
+        for (const container of root.querySelectorAll("[data-filter-suggestions-url]")) {
+            const columns = new Set(JSON.parse(container.dataset.filterTextColumns));
+            for (const input of container.querySelectorAll("input[name]")) {
+                if ((input.type === "text" || input.type === "search") && columns.has(input.name) &&
+                    !input.readOnly && !input.disabled && !input.closest(".module-filter-combobox")) {
+                    initialize(input, container.dataset.filterSuggestionsUrl, "module-filter-suggestions-" + ++nextId);
+                }
             }
         }
     }
+    initializeWithin(document);
+    document.addEventListener("module-filter:loaded", event => initializeWithin(event.target));
 })();

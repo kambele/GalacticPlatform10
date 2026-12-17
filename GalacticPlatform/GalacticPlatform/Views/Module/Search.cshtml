@@ -1,114 +1,110 @@
-﻿@using BSAB_RegulatGen;
-@using ThePlatformCore.ViewModel;
-@using System.Data;
-@model ModuleViewModel;
+@model ThePlatformCore.ViewModel.ModuleViewModel
 @{
-	Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
-
-	ViewData["Title"] = Model.Module.name;
-	ViewData["SubTitle"] = "Search";
-
-	var filterHtml = ThePlatformCore.Services.ModuleTextFilter.Render(Model);
-	var hasSearch = Model.Session != null && Model.Session.ContainsKey(Model.Module.id + "SearchWhere");
-	var filterModalId = "search-filter-modal-" + Model.Module.id.ToString();
-	var resultCollapseId = "search-result-panel-" + Model.Module.id.ToString();
-	var addModule = BSAB_RegulatGen.BuilderHelper.ModalFormHtml(
-		Model.Module.module_pages.First(f => f.page_type_id == 1),
-		"Create New " + Model.Module.name,
-		"AddModule_" + Model.Module.id.ToString(),
-		Model.Form,
-		Model.Session,
-		"AddModule_" + Model.Module.id.ToString(),
-		"/Module/Details/?id=[id]",
-		"Quick Add New " + Model.Module.name,
-		"icon-add",
-		"btn btn-flat-primary",
-		null,
-		null,
-		null,
-		true,
-		true,
-		true,
-		false,
-		"/PostAjax/",
-		true,
-		true,
-		1,
-		"xl",
-		true);
-
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+    ViewData["Title"] = Model.Module.name;
+    ViewData["SubTitle"] = "Search";
+    ViewData["HidePlatformPageHeading"] = true;
+    var route = new { name = Model.Module.slug, menu = Model.Menu?.id };
+    var filterId = "search-filter-modal-" + Model.Module.id;
+    var createId = "AddModule_" + Model.Module.id;
+    var columns = ThePlatformCore.Services.ModuleSearchRows.Columns(Model.Page);
+    var canAdd = Model.Module.module_pages.Any(item => item.page_type_id == 1);
+    var hasFilters = Model.Session.ContainsKey(Model.Module.id + "SearchWhere");
 }
+<link rel="stylesheet" href="~/assets/css/module-search.css" asp-append-version="true">
+<div class="module-search" data-module-search data-has-filters="@hasFilters.ToString().ToLowerInvariant()"
+     data-rows-url="@Url.Action("SearchRows", route)" data-filters-url="@Url.Action("SearchFilters", route)"
+     data-create-url="@Url.Action("SearchCreate", route)" data-create-id="@createId">
+    <header class="module-search-heading">
+        <div>
+            <h1>@Model.Module.name</h1>
+            <p class="mb-0 text-muted">Browse records or narrow the results with filters.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#@filterId">
+                <i class="ph-funnel me-1" aria-hidden="true"></i> Search filters
+            </button>
+            @if (canAdd)
+            {
+                <button type="button" class="btn btn-light" data-module-search-create>
+                    <i class="ph-plus-circle me-1" aria-hidden="true"></i> Quick Add
+                </button>
+            }
+        </div>
+    </header>
 
-<div id="detail-container">
-	<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-		<div>
-			<h5 class="mb-0">@Model.Module.name Search</h5>
-			<div class="text-muted small">Filter records before loading results.</div>
-		</div>
-		<div class="d-flex flex-wrap gap-2">
-			<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#@filterModalId">
-				<i class="icon-search4 me-2"></i> Search Filters
-			</button>
-			@Html.Raw(addModule)
-		</div>
-	</div>
+    <section class="card module-search-results" aria-labelledby="module-results-title" data-module-results>
+        <header class="card-header module-search-results-header">
+            <h2 class="h5 mb-0" id="module-results-title">Results</h2>
+            <button type="button" class="btn btn-light btn-icon" data-card-action="fullscreen" aria-label="Maximize results" title="Maximize results">
+                <i class="ph-corners-out" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="card-body">
+            <form class="module-search-toolbar" data-module-search-toolbar hidden>
+                <div class="module-search-query">
+                    <label class="form-label" for="module-search-query">Search results</label>
+                    <input class="form-control" id="module-search-query" name="q" type="search" maxlength="100" placeholder="Search records">
+                </div>
+                <div>
+                    <label class="form-label" for="module-search-field">Search in</label>
+                    <select class="form-select" id="module-search-field" name="field">
+                        <option value="">All columns</option>
+                        @foreach (var column in columns)
+                        {
+                            <option value="@column.database_column">@(column.name ?? column.database_column)</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="module-search-sort">Sort by</label>
+                    <select class="form-select" id="module-search-sort" name="sort">
+                        <option value="">Record ID</option>
+                        @foreach (var column in columns.Where(item => !string.Equals(item.database_column, "id", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            <option value="@column.database_column">@(column.name ?? column.database_column)</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="module-search-order">Order</label>
+                    <select class="form-select" id="module-search-order" name="descending">
+                        <option value="false">Ascending</option>
+                        <option value="true">Descending</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="module-search-page-size">Per page</label>
+                    <select class="form-select" id="module-search-page-size" name="pageSize">
+                        <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-light">Search</button>
+            </form>
+            <div class="module-search-status" data-module-search-status role="status" aria-live="polite"></div>
+            <div data-module-search-error role="alert" hidden></div>
+            <div class="module-search-empty" data-module-search-start @(hasFilters ? "hidden" : "")>
+                <i class="ph-magnifying-glass" aria-hidden="true"></i>
+                <p>Open the filters to narrow your search, or browse all records.</p>
+                <button type="button" class="btn btn-light" data-module-search-browse>Browse records</button>
+            </div>
+            <div class="module-search-rows" data-module-search-rows></div>
+        </div>
+    </section>
 
-	<button id="buttonFilter" type="button" class="d-none" onclick="var modal = bootstrap.Modal.getInstance(document.getElementById('@filterModalId')); if (modal) { modal.hide(); } return false;"></button>
-	<button id="buttonResult" type="button" class="d-none" onclick="bootstrap.Collapse.getOrCreateInstance(document.getElementById('@resultCollapseId'), { toggle: false }).show(); return false;"></button>
-
-	<div class="card border shadow-none">
-		<div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-			<h6 class="mb-0 text-white">Result @Model.Module.name</h6>
-			<div class="d-flex align-items-center gap-2">
-				<button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#@filterModalId">
-					<i class="icon-search4 me-2"></i> Refine Search
-				</button>
-				<a href="#" class="btn btn-sm btn-light btn-icon" data-card-action="fullscreen" aria-label="Maximize results" title="Maximize results">
-					<i class="ph-corners-out"></i>
-				</a>
-			</div>
-		</div>
-
-		<div id="@resultCollapseId" class="collapse">
-			<div class="card-body" id="SearchContainer"></div>
-		</div>
-	</div>
+    <div id="@filterId" class="modal modal-blur fade" tabindex="-1" aria-labelledby="@(filterId + "-label")" aria-hidden="true" data-module-search-filter>
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h2 id="@(filterId + "-label")" class="modal-title h5 text-white">Search @Model.Module.name</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" data-module-search-filter-body></div>
+            </div>
+        </div>
+    </div>
+    <div data-module-search-create-slot></div>
 </div>
+<script src="~/assets/js/module-search.js" asp-append-version="true" defer></script>
 
-<div id="@filterModalId" class="modal modal-blur fade" tabindex="-1" aria-hidden="true">
-	<div class="modal-dialog modal-xl modal-dialog-scrollable">
-		<div class="modal-content">
-			<div class="modal-header bg-primary text-white">
-				<h5 class="modal-title text-white">
-					<i class="icon-search4 me-2"></i> Search @Model.Module.name
-				</h5>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-			<div class="modal-body" id="FilterContainer"
-                 data-filter-suggestions-url="@Url.Action("FilterSuggestions", "Module", new { id = Model.Module.id, pageId = Model.Page.id })"
-                 data-filter-text-columns="@System.Text.Json.JsonSerializer.Serialize(ThePlatformCore.Services.ModuleTextFilter.Columns(Model.Module))">
-				@Html.Raw(filterHtml)
-			</div>
-		</div>
-	</div>
-</div>
-
-<script>
-	$(document).ready(function () {
-		const hasSearch = @hasSearch.ToString().ToLowerInvariant();
-
-		if (hasSearch) {
-			$("#filter-submit-@Model.Module.id.ToString()").trigger("click");
-			return;
-		}
-
-		const filterModal = document.getElementById("@filterModalId");
-		if (filterModal) {
-			bootstrap.Modal.getOrCreateInstance(filterModal).show();
-		}
-	});
-</script>
-
-@section SideBarRight {
-	@* Search filters now open in the main page modal. *@
-}
+@section SideBarRight { }

@@ -1,0 +1,8 @@
+@using BSAB_RegulatGen
+@model ThePlatformCore.ViewModel.ModuleViewModel
+@{
+    var id = "AddModule_" + Model.Module.id;
+    var page = Model.Module.module_pages.First(item => item.page_type_id == 1);
+}
+@Html.Raw(BuilderHelper.ModalFormHtml(page, "Create New " + Model.Module.name, id, Model.Form, Model.Session, id,
+    "/Module/Details/?id=[id]", "", "", "", show_button: false, showTitle: false, autoCols: true, modalSize: "xl"))

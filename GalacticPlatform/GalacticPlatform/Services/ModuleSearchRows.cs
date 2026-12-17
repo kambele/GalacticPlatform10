@@ -1,0 +1,90 @@
+using System.Data;
+using System.Data.SqlClient;
+using BSAB_RegulatGen;
+using ThePlatformCore.ViewModel;
+
+namespace ThePlatformCore.Services;
+
+internal static class ModuleSearchRows
+{
+    internal static IReadOnlyList<module_items> Columns(module_pages page) =>
+        page.module_page_items.Where(item => item.is_show && item.control_types?.name is not (null or "LONG-TEXT"))
+            .OrderBy(item => item.row).Select(item => item.module_items)
+            .Where(item => item != null && !item.is_deleted && IsIdentifier(item.database_column))
+            .DistinctBy(item => item.database_column, StringComparer.OrdinalIgnoreCase).ToList();
+
+    internal static async Task<(DataTable Rows, bool HasNext)> Load(ModuleViewModel model, int page, int size,
+        string? query, string? field, string? sort, bool descending, CancellationToken cancellationToken)
+    {
+        var table = ModuleTextFilter.QuoteTable(model.Module.database_table);
+        var columns = Columns(model.Page);
+        var selected = columns.FirstOrDefault(item => string.Equals(item.database_column, field, StringComparison.OrdinalIgnoreCase));
+        var ordering = columns.FirstOrDefault(item => string.Equals(item.database_column, sort, StringComparison.OrdinalIgnoreCase));
+
+        // Preserve the stored page rules and submitted module filters used by the original search.
+        var conditions = new List<string> { $"{table}.[is_deleted] = 0" };
+        AddScope(conditions, model.Page.where_query, model.Session);
+        if (model.Session.TryGetValue(model.Module.id + "SearchWhere", out var savedFilter))
+            AddScope(conditions, savedFilter?.ToString(), model.Session);
+
+        using var connection = new SqlConnection(Helper.GetDataSessionConnectionString(model.Session));
+        using var command = connection.CreateCommand();
+        if (!string.IsNullOrEmpty(query) && columns.Count > 0)
+        {
+            var fields = selected == null ? columns : new[] { selected };
+            var matches = fields.Select(column => $"UPPER({DisplayExpression(table!, column)}) LIKE UPPER(@query) ESCAPE N'~'");
+            conditions.Add("(" + string.Join(" OR ", matches) + ")");
+            command.Parameters.Add("@query", SqlDbType.NVarChar, 202).Value = ModuleTextFilter.ContainsPattern(query);
+        }
+
+        var direction = descending ? "DESC" : "ASC";
+        var order = $"{table}.[id] {direction}";
+        if (ordering != null && !string.Equals(ordering.database_column, "id", StringComparison.OrdinalIgnoreCase))
+        {
+            var sortColumn = ordering.data_types?.name is "Integer" or "Decimal" or "Date" or "DateTime" or "Boolean" && ordering.control_types?.name != "MODULE"
+                ? $"{table}.{ModuleTextFilter.Quote(ordering.database_column)}"
+                : DisplayExpression(table!, ordering);
+            order = $"{sortColumn} {direction}, {table}.[id] {direction}";
+        }
+
+        command.CommandText = $"""
+            SELECT {table}.*
+            FROM {table}
+            WHERE {string.Join(" AND ", conditions)}
+            ORDER BY {order}
+            OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY
+            """;
+        command.Parameters.Add("@skip", SqlDbType.BigInt).Value = (page - 1L) * size;
+        command.Parameters.Add("@take", SqlDbType.Int).Value = size + 1;
+
+        await connection.OpenAsync(cancellationToken);
+        using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var rows = new DataTable();
+        rows.Load(reader);
+        var hasNext = rows.Rows.Count > size;
+        if (hasNext) rows.Rows.RemoveAt(size);
+        return (rows, hasNext);
+    }
+
+    private static void AddScope(List<string> conditions, string? predicate, Dictionary<string, object> session)
+    {
+        if (!string.IsNullOrWhiteSpace(predicate))
+            conditions.Add("(" + Helper.ParseQueryHtml(predicate, session, null) + ")");
+    }
+
+    private static string DisplayExpression(string table, module_items column)
+    {
+        var source = $"{table}.{ModuleTextFilter.Quote(column.database_column)}";
+        var text = $"TRY_CONVERT(nvarchar(4000), {source})";
+        var related = column.module1;
+        if (column.control_types?.name != "MODULE" || related == null || !IsIdentifier(related.alias))
+            return text;
+        var lookupTable = ModuleTextFilter.QuoteTable(related.database_table);
+        if (lookupTable == null) return text;
+
+        var label = ModuleTextFilter.Quote(related.alias);
+        return $"COALESCE((SELECT TOP (1) TRY_CONVERT(nvarchar(4000), lookup.{label}) FROM {lookupTable} AS lookup WHERE lookup.[id] = {source}), {text})";
+    }
+
+    private static bool IsIdentifier(string? value) => !string.IsNullOrWhiteSpace(value) && value.Length <= 128;
+}

@@ -1,0 +1,5 @@
+@model ThePlatformCore.ViewModel.ModuleViewModel
+<div data-filter-suggestions-url="@Url.Action("FilterSuggestions", "Module", new { id = Model.Module.id, pageId = Model.Page.id })"
+     data-filter-text-columns="@System.Text.Json.JsonSerializer.Serialize(ThePlatformCore.Services.ModuleTextFilter.Columns(Model.Module))">
+    @Html.Raw(ThePlatformCore.Services.ModuleTextFilter.Render(Model))
+</div>

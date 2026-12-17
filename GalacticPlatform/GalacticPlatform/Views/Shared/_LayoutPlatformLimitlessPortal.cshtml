@@ -502,7 +502,7 @@
         flat: false,
         showInitial: true
         });
-        new DataTable('.table', {
+        new DataTable('.table:not(.module-search-paged-table)', {
          destroy: true
          });
         const previewZoomButtonClasses = {
@@ -592,7 +592,7 @@
 
         $.get("/Action/?ActionName=get-related-table&page=" + m + "&data=" + dataID + "&return_url=" + return_url + "&param=" + colum, function (data, status) {
         $("#ContentFor-" + m).empty().append(data);
-        new DataTable('.table', {
+        new DataTable('.table:not(.module-search-paged-table)', {
         destroy: true
         });
 
@@ -941,6 +941,8 @@
             <div class="content-inner">
 
                 <!-- Page header -->
+                @if (ViewData["HidePlatformPageHeading"] is not true)
+                {
                 <div class="page-header">
                     <div class="page-header-content container d-lg-flex">
                         <div class="d-flex">
@@ -977,6 +979,7 @@
                         </div> *@
                     </div>
                 </div>
+                }
                 <!-- /page header -->
                 <!-- Content area -->
                 <div class="content container pt-0">
@@ -1165,7 +1168,7 @@
 
     <script type="text/javascript">
         $(document).ready(function () {
-        new DataTable('.table', {
+        new DataTable('.table:not(.module-search-paged-table)', {
         });
         $('.select2').each(function () {
         $(this).select2({
@@ -1625,7 +1628,7 @@
         }
         document.getElementById("buttonFilter").click();
         document.getElementById("buttonResult").click();
-        new DataTable('.table');
+        new DataTable('.table:not(.module-search-paged-table)');
         swal.fire({
         text: 'Search successfully',
         icon: 'success',

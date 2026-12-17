@@ -1,0 +1,32 @@
+@model ThePlatformCore.ViewModel.ModuleViewModel
+@{
+    var resultPage = (int)ViewBag.ResultPage;
+    var size = (int)ViewBag.ResultPageSize;
+    var count = Model.DataTable.Rows.Count;
+    var first = (resultPage - 1L) * size + 1;
+    var last = first + count - 1;
+    var hasNext = (bool)ViewBag.HasNextResultPage;
+}
+<div data-module-search-page="@resultPage" data-module-result-summary="@(count == 0 ? "No matching records." : $"Showing records {first:N0}–{last:N0}.")">
+    @if (count > 0)
+    {
+        <partial name="SearchResult" model="Model" />
+    }
+    else
+    {
+        <p class="module-search-empty mb-0">Try changing the search or refining the filters.</p>
+    }
+
+    @if (resultPage > 1 || hasNext)
+    {
+        <nav class="module-search-pages" aria-label="Result pages">
+            <button type="button" class="btn btn-light" data-module-result-page="@(resultPage - 1)" disabled="@(resultPage == 1)">
+                <i class="ph-arrow-left" aria-hidden="true"></i> Previous
+            </button>
+            <span>Page @resultPage.ToString("N0")</span>
+            <button type="button" class="btn btn-light" data-module-result-page="@(resultPage + 1)" disabled="@(!hasNext)">
+                Next <i class="ph-arrow-right" aria-hidden="true"></i>
+            </button>
+        </nav>
+    }
+</div>
