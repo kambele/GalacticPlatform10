@@ -23,7 +23,7 @@ using ThePlatformCore.ViewModel;
 namespace ThePlatformCore.Controllers
 {
     [Authorize]
-    public class ModuleController : Controller
+    public partial class ModuleController : Controller
     {
         private readonly ILogger<HomeController> _logger;
         private readonly IWebHostEnvironment _hostEnvironment;
@@ -1091,7 +1091,7 @@ namespace ThePlatformCore.Controllers
                         }
 
                         db = new BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
-                        var result = Helper.FilterSearch(Request, sessions, db);
+                        var result = ModuleTextFilter.BuildSearch(Request, sessions, db);
             foreach (var r in result)
             {
                 HttpContext.Session.SetString(r.Key, r.Value);

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Drawing.Imaging;
 using System.Text.Json;
+using ThePlatformCore.Services;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -26,7 +27,7 @@ namespace ThePlatformCore.Controllers
         }
 
         [HttpPost]
-        public ActionResult Post(IFormCollection collection)
+        public ActionResult Post([FromForm] IFormCollection collection)
         {
 
             var ApiReponse = new ResponseAPI();
@@ -51,7 +52,7 @@ namespace ThePlatformCore.Controllers
                 }
 
                 db = new BSABEntities(Helper.GetSessionConnectionString(sessions));
-                var result = Helper.FilterSearch(Request,sessions, db);
+                var result = ModuleTextFilter.BuildSearch(Request, sessions, db);
 				foreach (var r in result)
 				{
 					HttpContext.Session.SetString(r.Key, r.Value);

@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Update="Licensing\license.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    <Content Update="Licensing\license.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

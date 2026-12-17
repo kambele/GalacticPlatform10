@@ -11,7 +11,7 @@
 	ViewData["Title"] = Model.Module.name;
 	ViewData["SubTitle"] = "Search";
 
-	var html = "";
+	var html = ThePlatformCore.Services.ModuleTextFilter.Render(Model);
 }
 
 <div id="detail-container">
@@ -27,10 +27,9 @@
 			</div>
 
 			<div id="collapsible-card-indicator-left1" class="collapse show">
-				<div class="card-body" id="FilterContainer">
-					@{
-						Controls.FilterForm2Block(Model.Module, Model.Page, Model.Session, Model.Form, Model.Page.id.ToString(), ref html, Model.ReturnUrl, Model.DataTable);
-					}
+				<div class="card-body" id="FilterContainer"
+                     data-filter-suggestions-url="@Url.Action("FilterSuggestions", "Module", new { id = Model.Module.id, pageId = Model.Page.id })"
+                     data-filter-text-columns="@System.Text.Json.JsonSerializer.Serialize(ThePlatformCore.Services.ModuleTextFilter.Columns(Model.Module))">
 					@Html.Raw(html)
 				</div>
 			</div>

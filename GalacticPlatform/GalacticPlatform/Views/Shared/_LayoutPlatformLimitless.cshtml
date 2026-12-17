@@ -127,6 +127,8 @@
     <link href="https://cdn.datatables.net/2.0.1/css/dataTables.dataTables.css" rel="stylesheet">
     <script src="https://cdn.datatables.net/2.0.1/js/dataTables.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/xcash/bootstrap-autocomplete@v2.3.7/dist/latest/bootstrap-autocomplete.min.js"></script>
+    <script src="~/assets/js/module-filter-suggestions.js" asp-append-version="true" defer></script>
+    <link rel="stylesheet" href="~/assets/css/module-filter-suggestions.css" asp-append-version="true">
     <style>
         .bootstrap-autocomplete.dropdown-menu {
             display: none;
@@ -2350,7 +2352,7 @@
                     dropdownParent: $(this).parent().parent()
                 });
             });
-            $('.autoComplete').autoComplete({ minLength: 3 });
+            $('.autoComplete').not('[data-filter-suggestions-url] .autoComplete').autoComplete({ minLength: 3 });
             $(document)
                 .off('input.autocompleteMenu focus.autocompleteMenu', '.autoComplete')
                 .on('input.autocompleteMenu focus.autocompleteMenu', '.autoComplete', function () {

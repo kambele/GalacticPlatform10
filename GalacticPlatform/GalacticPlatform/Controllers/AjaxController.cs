@@ -489,35 +489,6 @@ namespace ThePlatformCore.Controllers
 			}
 
 		}
-		public async Task<JsonResult> AutoComplete(string table, string columnName, string q)
-        {
-
-            Dictionary<string, object> sessions = new Dictionary<string, object>();
-            foreach (var s in HttpContext.Session.Keys)
-            {
-                sessions.Add(s, HttpContext.Session.GetString(s));
-
-            }
-           
-            q = q.ToUpper();
-
-            var query = "SELECT " + columnName + " FROM " + table + " WHERE UPPER(" + columnName + ") LIKE '%" + q + "%' ";
-            query = query + " ORDER BY " + columnName + "  ";
-            var dt = Helper.GetQueryDataTable(query.Replace("[QUERY]", ""), Helper.GetDataSessionConnectionString(sessions));
-
-			var list = new List<string>();
-
-			foreach (var r in (from rr in dt.AsEnumerable() select rr[columnName]).Distinct())
-			{
-				list.Add(r.ToString());
-			}
-
-			return Json(list);
-
-
-
-
-		}
 
 
         public ActionResult BuilderPage(string id, string tab)
