@@ -11,6 +11,7 @@
     const filterModal = workspace.querySelector("[data-module-search-filter]");
     const filterBody = workspace.querySelector("[data-module-search-filter-body]");
     const createSlot = workspace.querySelector("[data-module-search-create-slot]");
+    const recordRows = new WeakMap();
     let rowsRequest;
     let filterRequest;
     let filtersLoaded = false;
@@ -58,8 +59,15 @@
             if (!template.content.querySelector("[data-module-search-page]")) throw new Error("Incomplete results.");
 
             const view = rows.querySelector(".galactic-dynamic-view")?.dataset.view;
+            for (const toggle of rows.querySelectorAll(".module-search-record-actions [data-bs-toggle='dropdown']")) {
+                bootstrap.Dropdown.getInstance(toggle)?.dispose();
+            }
+            for (const modal of rows.querySelectorAll(".module-search-record-modal")) {
+                bootstrap.Modal.getInstance(modal)?.dispose();
+            }
             // The existing record renderer includes scripts for table/grid and its row modals.
             window.jQuery(rows).html(html);
+            enhanceRecordTables();
             if (view === "grid") rows.querySelector("[data-galactic-view-mode='grid']")?.click();
             toolbar.hidden = false;
             applied = options;
@@ -72,6 +80,107 @@
         } finally {
             if (rowsRequest === controller) rows.removeAttribute("aria-busy");
         }
+    }
+
+    function enhanceRecordTables() {
+        for (const table of rows.querySelectorAll(".module-search-paged-table")) {
+            const scrollport = table.closest(".table-responsive");
+            if (scrollport) {
+                scrollport.classList.add("module-search-table-scroll");
+                scrollport.tabIndex = 0;
+                scrollport.setAttribute("role", "region");
+                scrollport.setAttribute("aria-label", "Scrollable results table");
+            }
+
+            const header = table.tHead?.rows[0]?.cells[0];
+            if (header?.dataset.filter === "false") {
+                header.classList.add("module-search-record-actions");
+                header.scope = "col";
+                header.textContent = "Record";
+            }
+
+            for (const body of table.tBodies) {
+                for (const row of body.rows) {
+                    row.removeAttribute("onclick");
+                    row.style.removeProperty("background-color");
+                    row.style.removeProperty("cursor");
+                    const actions = row.cells[0];
+                    const show = actions?.querySelector('[data-bs-toggle="modal"][data-bs-target^="#Show_"]');
+                    if (!show) continue;
+                    const modal = rows.querySelector("#" + CSS.escape(show.dataset.bsTarget.slice(1)));
+                    if (!modal) continue;
+
+                    row.classList.add("module-search-record-row");
+                    actions.classList.add("module-search-record-actions");
+
+                    const toggle = actions.querySelector('[data-bs-toggle="dropdown"]');
+                    if (toggle) {
+                        toggle.setAttribute("aria-label", "Record actions");
+                        toggle.title = "Record actions";
+                        bootstrap.Dropdown.getOrCreateInstance(toggle, {
+                            boundary: document.documentElement,
+                            popperConfig: config => ({ ...config, strategy: "fixed" })
+                        });
+                    }
+
+                    const title = modal.querySelector(".modal-title");
+                    const open = document.createElement("button");
+                    open.type = "button";
+                    open.className = "btn btn-light btn-icon btn-sm module-search-open-record";
+                    open.dataset.moduleOpenRecord = "";
+                    open.title = "Open record";
+                    open.setAttribute("aria-label", title ? "Open record — " + title.textContent.trim() : "Open record");
+                    open.setAttribute("aria-haspopup", "dialog");
+                    const icon = document.createElement("i");
+                    icon.className = "ph-arrow-up-right";
+                    icon.setAttribute("aria-hidden", "true");
+                    open.append(icon);
+                    actions.prepend(open);
+                    recordRows.set(row, { modal, open });
+                    configureRecordModal(modal, title, open, toggle);
+                }
+            }
+        }
+    }
+
+    function configureRecordModal(modal, title, open, dropdown) {
+        let originalPosition;
+        let focusTarget;
+        modal.classList.add("module-search-record-modal");
+        modal.tabIndex = -1;
+        if (title) {
+            title.id = modal.id + "-title";
+            modal.setAttribute("aria-labelledby", title.id);
+        }
+
+        modal.addEventListener("show.bs.modal", event => {
+            if (event.target !== modal) return;
+            const trigger = event.relatedTarget;
+            focusTarget = trigger?.closest(".dropdown-menu")?.parentElement.querySelector('[data-bs-toggle="dropdown"]') || open;
+            if (dropdown) bootstrap.Dropdown.getInstance(dropdown)?.hide();
+            if (focusTarget !== open) bootstrap.Dropdown.getInstance(focusTarget)?.hide();
+            modal.querySelector(".modal-dialog")?.classList.add("modal-fullscreen");
+            const fullscreenToggle = modal.querySelector("[data-modal-fullscreen-toggle]");
+            if (fullscreenToggle) {
+                fullscreenToggle.setAttribute("aria-label", "Restore modal");
+                fullscreenToggle.title = "Restore modal";
+                const icon = fullscreenToggle.querySelector("i");
+                icon?.classList.replace("ph-corners-out", "ph-corners-in");
+            }
+            originalPosition = document.createComment("record modal");
+            modal.before(originalPosition);
+            document.body.append(modal);
+        });
+
+        modal.addEventListener("hidden.bs.modal", event => {
+            if (event.target !== modal) return;
+            if (originalPosition?.isConnected) originalPosition.replaceWith(modal);
+            else {
+                bootstrap.Modal.getInstance(modal)?.dispose();
+                modal.remove();
+            }
+            (focusTarget?.isConnected ? focusTarget : status).focus({ preventScroll: true });
+        });
     }
 
     function initializeFields(container, modal) {
@@ -185,8 +294,22 @@
         if (event.target.matches("select")) loadRows(1, new URLSearchParams(new FormData(toolbar)));
     });
     rows.addEventListener("click", event => {
+        if (!(event.target instanceof Element)) return;
         const button = event.target.closest("[data-module-result-page]");
-        if (button && !button.disabled) loadRows(Number(button.dataset.moduleResultPage), applied, true);
+        if (button && !button.disabled) {
+            loadRows(Number(button.dataset.moduleResultPage), applied, true);
+            return;
+        }
+        if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+            rows.getAttribute("aria-busy") === "true") return;
+        const row = event.target.closest("tr");
+        const record = recordRows.get(row);
+        if (!record) return;
+        if (!event.target.closest("[data-module-open-record]") &&
+            event.target.closest("a, button, input, select, textarea, label, summary, [role='button'], [contenteditable], .dropdown-menu")) return;
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed && selection.containsNode(row, true)) return;
+        bootstrap.Modal.getOrCreateInstance(record.modal).show(record.open);
     });
     filterModal.addEventListener("show.bs.modal", loadFilters);
     filterModal.addEventListener("hidden.bs.modal", () => {

@@ -36,9 +36,11 @@
     <section class="card module-search-results" aria-labelledby="module-results-title" data-module-results>
         <header class="card-header module-search-results-header">
             <h2 class="h5 mb-0" id="module-results-title">Results</h2>
-            <button type="button" class="btn btn-light btn-icon" data-card-action="fullscreen" aria-label="Maximize results" title="Maximize results">
-                <i class="ph-corners-out" aria-hidden="true"></i>
-            </button>
+            <div class="d-inline-flex">
+                <button type="button" class="btn btn-light btn-icon" data-card-action="fullscreen" aria-label="Maximize results" title="Maximize results">
+                    <i class="ph-corners-out" aria-hidden="true"></i>
+                </button>
+            </div>
         </header>
         <div class="card-body">
             <form class="module-search-toolbar" data-module-search-toolbar hidden>
@@ -81,7 +83,7 @@
                 </div>
                 <button type="submit" class="btn btn-light">Search</button>
             </form>
-            <div class="module-search-status" data-module-search-status role="status" aria-live="polite"></div>
+            <div class="module-search-status" data-module-search-status role="status" aria-live="polite" tabindex="-1"></div>
             <div data-module-search-error role="alert" hidden></div>
             <div class="module-search-empty" data-module-search-start @(hasFilters ? "hidden" : "")>
                 <i class="ph-magnifying-glass" aria-hidden="true"></i>

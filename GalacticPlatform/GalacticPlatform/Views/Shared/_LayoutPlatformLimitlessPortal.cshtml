@@ -254,8 +254,9 @@
         document.getElementById('ct').innerHTML = x;
         display_c();
         }
-        function getModal(page, id, container, modalID, return_url, autoCols, hiddens, silentSave, silentAdd, slug) {
-        $.get("/Action?actionName=getModal&page=" + page + "&data=" + id + "&modalID=" + modalID + "&return_url=" + return_url + "&hiddens=" + hiddens + "&autoCols=" + autoCols + "&silentSave=" + silentSave + "&silentAdd=" + silentAdd + "&slug=" + slug, function (data, status) {
+        function getModal(page, id, container, modalID, return_url, autoCols, hiddens, silentSave, silentAdd, slug, colSize, isReadyOnly) {
+        $.get("/Action", { actionName: "getModal", page, data: id, modalID, return_url, hiddens, autoCols, silentSave, silentAdd, slug,
+            colSize: colSize ?? 1, isReadyOnly: /^true$/i.test(isReadyOnly) }, function (data, status) {
         $("#" + container).empty().append(data);
         $('.date').each(function () {
         new Datepicker(this, {
