@@ -13,6 +13,9 @@
         <div><h1>Module Developer</h1><p>Configure fields, design pages, and manage access.</p></div>
     </div>
     <div class="module-dev-heading-actions">
+        <a class="btn btn-light" asp-controller="Developer" asp-action="ImportExcel" data-mdev-drawer data-mdev-title="Excel configuration">
+            <i class="ph-file-xls me-1" aria-hidden="true"></i> Excel configuration
+        </a>
         <a class="btn btn-light" asp-controller="Module" asp-action="Developer" asp-route-id="@Model.ModuleId" asp-route-classic="true" data-mdev-classic>
             <i class="ph-wrench me-1" aria-hidden="true"></i> Classic tools
         </a>

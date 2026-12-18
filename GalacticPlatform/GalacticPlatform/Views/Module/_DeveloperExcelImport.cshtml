@@ -1,0 +1,31 @@
+@model ThePlatformCore.Services.ModuleImportSummary
+@{
+    var drawer = Context.Request.Headers["X-Module-Developer"] == "drawer";
+    Layout = drawer ? null : "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = "Excel configuration";
+    ViewData["AdminSection"] = "developer";
+}
+@if (!drawer)
+{
+    <h1 class="h3">Excel configuration</h1>
+    <a class="admin-back" asp-controller="Module" asp-action="Developer">Module Developer</a>
+}
+<div class="module-dev-import-intro">
+    <p>Edit module definitions, fields, pages, and layout in Excel. Import adds or updates the rows in the workbook. Deploy applies the SQL schema separately.</p>
+    <div class="module-dev-actions">
+        <a class="btn btn-light" asp-controller="Developer" asp-action="ExportWorkspaceExcel" asp-route-template="true"><i class="ph-download-simple me-1" aria-hidden="true"></i> Download template</a>
+        <a class="btn btn-light" asp-controller="Developer" asp-action="ExportWorkspaceExcel"><i class="ph-download-simple me-1" aria-hidden="true"></i> Export all modules</a>
+    </div>
+</div>
+<form asp-controller="Developer" asp-action="ImportExcel" method="post" enctype="multipart/form-data" class="module-dev-import-form">
+    <label for="module-excel-workbook" class="form-label">Configuration workbook</label>
+    <input id="module-excel-workbook" class="form-control" type="file" name="workbook" accept=".xlsx" required aria-describedby="module-excel-help">
+    <p id="module-excel-help" class="form-text">Use the exported .xlsx format. Maximum file size is 10 MB.</p>
+    <div class="module-dev-actions">
+        <button class="btn btn-light" name="operation" type="submit" value="validate">Validate</button>
+        <button class="btn btn-primary" name="operation" type="submit" value="import">Import configuration</button>
+    </div>
+    <div class="module-dev-import-result" data-mdev-import-result tabindex="-1">
+        <partial name="/Views/Module/_DeveloperExcelResult.cshtml" model="Model" />
+    </div>
+</form>

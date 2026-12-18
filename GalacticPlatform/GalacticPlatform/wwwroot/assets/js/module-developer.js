@@ -195,9 +195,18 @@
                     feedback(panel, result.message, "success");
                 }
                 if (panel.querySelector("[data-mdev-tab='overview']")) await loadCatalogue();
-            } else if (inDrawer && dialog.open) {
-                drawer.innerHTML = await response.text();
-                drawer.querySelector(".input-validation-error, .validation-summary-errors")?.scrollIntoView({ block: "nearest" });
+            } else if (inDrawer && dialog.open && form.isConnected) {
+                const result = form.querySelector("[data-mdev-import-result]");
+                if (result) {
+                    result.innerHTML = await response.text();
+                    result.focus({ preventScroll: true });
+                    if (result.querySelector("[data-mdev-import-applied='true']")) {
+                        await Promise.all([loadCatalogue(), currentPanel ? openPanel(currentPanel, location.href) : undefined]);
+                    }
+                } else {
+                    drawer.innerHTML = await response.text();
+                    drawer.querySelector(".input-validation-error, .validation-summary-errors")?.scrollIntoView({ block: "nearest" });
+                }
             }
         } catch (error) {
             feedback(inDrawer && dialog.open ? drawer : panel, error.message);

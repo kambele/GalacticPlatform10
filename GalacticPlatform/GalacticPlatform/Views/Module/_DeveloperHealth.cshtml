@@ -1,0 +1,47 @@
+@model ThePlatformCore.Services.ModuleHealthReport
+@{
+    var drawer = Context.Request.Headers["X-Module-Developer"] == "drawer";
+    var deployment = ViewData["Deployment"] is true;
+    Layout = drawer ? null : "/Views/Shared/_LayoutAdministration.cshtml";
+    ViewData["Title"] = deployment ? "Deploy module schema" : "Module health check";
+    ViewData["AdminSection"] = "developer";
+}
+@if (!drawer)
+{
+    <h1 class="h3">@ViewData["Title"]</h1>
+    <a class="admin-back" asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id">Module Developer</a>
+}
+<header class="module-dev-health-title">
+    <h3 class="h5">@Model.Name</h3>
+    @if (!string.IsNullOrWhiteSpace(Model.Table))
+    {
+        <code>dbo.@Model.Table</code>
+    }
+</header>
+@if (Model.Message is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+<ul class="module-dev-health-list">
+    @foreach (var check in Model.Checks)
+    {
+        var icon = check.Status == "pass" ? "ph-check-circle text-success" : check.Status == "error" ? "ph-x-circle text-danger" : "ph-warning text-warning";
+        <li>
+            <i class="@icon" aria-hidden="true"></i>
+            <div><strong><span class="visually-hidden">@(check.Status == "pass" ? "Passed" : check.Status == "error" ? "Error" : "Warning") </span>@check.Label</strong><span>@check.Detail</span></div>
+        </li>
+    }
+</ul>
+@if (Model.Additions.Count > 0)
+{
+    <section class="module-dev-health-plan">
+        <h4 class="h6">@(Model.TableExists ? "Columns to add" : "Columns for the new table")</h4>
+        <ul>@foreach (var column in Model.Additions) { <li><code>@column</code></li> }</ul>
+    </section>
+}
+@if (Model.CanDeploy)
+{
+    <form method="post" asp-controller="Developer" asp-action="DeploySchema" asp-route-id="@Model.Id">
+        <button class="btn btn-primary" type="submit"><i class="ph-database me-1" aria-hidden="true"></i> Deploy schema</button>
+    </form>
+}

@@ -40,6 +40,17 @@
                 <div><dt>System component</dt><dd>@(Model.Component ?? "Unassigned")</dd></div>
                 <div><dt>Description</dt><dd>@(Model.Description ?? "—")</dd></div>
             </dl>
+            <section class="module-dev-configuration" aria-labelledby="module-dev-config-title">
+                <div>
+                    <h4 id="module-dev-config-title">Configuration and deployment</h4>
+                    <p class="admin-muted mb-0">Export this module or review its workspace database schema.</p>
+                </div>
+                <div class="module-dev-actions">
+                    <a class="btn btn-light" asp-controller="Developer" asp-action="ExportModuleExcel" asp-route-id="@Model.Id"><i class="ph-download-simple me-1" aria-hidden="true"></i> Export Excel</a>
+                    <a class="btn btn-light" asp-controller="Developer" asp-action="ModuleHealth" asp-route-id="@Model.Id" data-mdev-drawer><i class="ph-heartbeat me-1" aria-hidden="true"></i> Health check</a>
+                    <a class="btn btn-primary" asp-controller="Developer" asp-action="ModuleHealth" asp-route-id="@Model.Id" asp-route-deployment="true" data-mdev-drawer><i class="ph-database me-1" aria-hidden="true"></i> Deploy</a>
+                </div>
+            </section>
             @if (Model.HasClassicTools)
             {
                 <a asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Id" asp-route-classic="true">Open classic builder tools</a>

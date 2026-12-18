@@ -1,0 +1,30 @@
+@model ThePlatformCore.Services.ModuleImportSummary
+@if (ViewData["ImportError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+else if (Model != null)
+{
+    var applied = ViewData["ImportApplied"] is true;
+    <div class="alert alert-success" role="status" data-mdev-import-applied="@(applied ? "true" : null)">
+        <strong>@(applied ? "Configuration imported." : "Workbook validation passed.")</strong>
+        <p class="mb-0">@Model.Modules modules, @Model.Fields fields, @Model.Pages pages, and @Model.Placements placements.</p>
+    </div>
+    @if (applied)
+    {
+        <p>Select a module to review its health and deploy the schema.</p>
+        <ul class="module-dev-record-list">
+            @foreach (var target in Model.Targets.Take(12))
+            {
+                <li>
+                    <a asp-controller="Module" asp-action="Developer" asp-route-id="@target.Id">@target.Name</a>
+                    <a asp-controller="Developer" asp-action="ModuleHealth" asp-route-id="@target.Id" data-mdev-drawer>Health check</a>
+                </li>
+            }
+        </ul>
+        @if (Model.Targets.Count > 12)
+        {
+            <p class="form-text">Find the remaining modules in the workspace catalogue.</p>
+        }
+    }
+}
