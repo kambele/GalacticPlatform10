@@ -96,6 +96,8 @@ namespace ThePlatformCore.Controllers
 
             var ApiReponse = new ResponseAPI();
             string return_url = "";
+            var workboardRequest = Request.Headers["X-Galactic-Workboard"] == "1";
+            var changed = false;
             Dictionary<string, object> sessions = new Dictionary<string, object>();
             foreach (var s in HttpContext.Session.Keys)
             {
@@ -353,6 +355,8 @@ namespace ThePlatformCore.Controllers
 							}
 
                             Helper.SystemLog("CreateModulePageDataAPI:id", id, "Info", sessions);
+                            changed = (long.TryParse(id, out var newId) && newId > 0) ||
+                                (Guid.TryParse(id, out var newGuid) && newGuid != Guid.Empty);
                             if (collection.ContainsKey("return_url") && collection["return_url"] != "")
                             {
                                 ApiReponse.message = collection["return_url"].ToString().Replace("[id]", Helper.Getbase64Url(page.module, id));
@@ -413,6 +417,7 @@ namespace ThePlatformCore.Controllers
                             }
                             
                             var id = Helper.UpdateModulePageDataAPI(page, dataId, prefix, values, sessions, Helper.GetSessionConnectionString(sessions));
+                            changed = id == "Okay";
                             if (setupProfile != null)
                             {
                                 if (id != "Okay") return UnprocessableEntity("The entity profile could not be saved.");
@@ -466,6 +471,12 @@ namespace ThePlatformCore.Controllers
             }
 
 
+            if (workboardRequest)
+            {
+                if (ApiReponse.status != "success" || !changed)
+                    return UnprocessableEntity("The work item change could not be saved.");
+                Response.Headers["X-Galactic-Workboard-Updated"] = "1";
+            }
             if(ApiReponse.status == "success")
             {
 

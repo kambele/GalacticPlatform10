@@ -17,6 +17,16 @@ internal static class WorkflowQueueData
         ["status"] = "Status"
     };
 
+    internal static string StateClass(string? name) => name?.ToLowerInvariant() switch
+    {
+        "open" => " work-state-open",
+        "cancelled" => " work-state-cancelled",
+        "completed" => " work-state-completed",
+        "on hold" => " work-state-hold",
+        "returned" => " work-state-returned",
+        _ => ""
+    };
+
     private static readonly IReadOnlyDictionary<string, string> Expressions = new Dictionary<string, string>
     {
         ["reference"] = "processes.reference",
@@ -51,6 +61,17 @@ internal static class WorkflowQueueData
             logger.LogWarning("Could not load workflow work items. SQL error {Number}.", exception.Number);
             return new(filter, [], [], 0, embedded, Unavailable: true);
         }
+    }
+
+    internal static module_pages? ProcessPage(BSABEntities database, Dictionary<string, object> session)
+    {
+        var pages = database.module_pages.Where(item => item.module.slug == "processes" && !item.module.is_deleted &&
+            (item.page_type_id == 4 || item.page_type_id == 3 || item.page_type_id == 2 && item.type != "MODAL-ACTION"))
+            .OrderByDescending(item => item.page_type_id).ToList();
+        var search = pages.FirstOrDefault(item => item.page_type_id == 4);
+        return search == null
+            ? pages.FirstOrDefault(item => Helper.IsInRole(session, item))
+            : Helper.IsInRole(session, search) ? search : null;
     }
 
     internal static WorkflowQueueFilter Filter(WorkflowQueueQuery query, bool mine)

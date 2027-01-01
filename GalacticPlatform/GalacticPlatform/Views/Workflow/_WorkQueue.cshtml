@@ -15,15 +15,6 @@
             workField = filter.Field.Length == 0 ? null : filter.Field, workSize = filter.Size,
             workSort = sort ?? filter.Sort, workOrder = (descending ?? filter.Descending) ? "desc" : "asc"
         });
-    string StateClass(string? name) => name?.ToLowerInvariant() switch
-    {
-        "open" => " work-state-open",
-        "cancelled" => " work-state-cancelled",
-        "completed" => " work-state-completed",
-        "on hold" => " work-state-hold",
-        "returned" => " work-state-returned",
-        _ => ""
-    };
 }
 <div class="work-queue">
     <header class="work-queue-heading">
@@ -55,7 +46,7 @@
             @foreach (var status in Model.Statuses)
             {
                 <a href="@Link(status.Id)" data-launch-filter aria-current="@(filter.Status == status.Id ? "page" : null)">
-                    @status.Name <span class="work-queue-count@(StateClass(status.Name))">@status.Count.ToString("N0")</span>
+                    @status.Name <span class="work-queue-count@(WorkflowQueueData.StateClass(status.Name))">@status.Count.ToString("N0")</span>
                 </a>
             }
         </nav>
@@ -157,7 +148,7 @@
                                         }
                                     </td>
                                     <td>@(string.IsNullOrWhiteSpace(item.AssignedTo) ? "Unassigned" : item.AssignedTo)</td>
-                                    <td><span class="work-queue-state@(StateClass(item.Status))">@(item.Status ?? "Unclassified")</span></td>
+                                    <td><span class="work-queue-state@(WorkflowQueueData.StateClass(item.Status))">@(item.Status ?? "Unclassified")</span></td>
                                 </tr>
                             }
                         </tbody>

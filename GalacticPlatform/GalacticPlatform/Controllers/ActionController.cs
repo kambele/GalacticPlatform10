@@ -14,6 +14,7 @@ using PdfSharpCore.Utils;
 using System;
 using System.Buffers.Text;
 using System.Security.Cryptography;
+using ThePlatformCore.Services;
 using ThePlatformCore.ViewModel;
 
 namespace ThePlatformCore.Controllers
@@ -128,6 +129,19 @@ namespace ThePlatformCore.Controllers
             model.Db = db;
             model.ReturnUrl = return_url;
             model.Session = sessions;
+
+            if (actionName == "get-workflow")
+            {
+                Response.Headers.CacheControl = "no-store";
+                if (!long.TryParse(data, out var workItemId) || workItemId <= 0) return BadRequest();
+                var processPage = WorkflowQueueData.ProcessPage(db, sessions);
+                if (processPage == null) return Forbid();
+                var process = await ModuleSearchRows.Find(new ModuleViewModel { Module = processPage.module, Page = processPage, Session = sessions },
+                    workItemId.ToString(System.Globalization.CultureInfo.InvariantCulture), null, cancellationToken);
+                if (process == null) return NotFound();
+                ViewBag.WorkflowProcess = process;
+                if (!Url.IsLocalUrl(return_url)) model.ReturnUrl = Url.Action("Workboard", "Workflow", new { id = workItemId });
+            }
             
 
             if (actionName == "deploy-module")

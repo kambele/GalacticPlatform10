@@ -44,6 +44,7 @@
             list.addEventListener("scroll", updateControls, { passive: true });
             resize?.observe(list);
         }
+        if (banner.hasAttribute("data-workboard-related-banner")) banner.hidden = !list;
         updateControls();
     }
 

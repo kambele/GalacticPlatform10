@@ -308,10 +308,13 @@
             if (!workboard.open || !boardFrame.isConnected) return;
             const page = boardFrame.contentDocument;
             if (page?.URL === "about:blank") return;
-            if (boardFrame.hidden && !page?.querySelector('[data-workboard-embedded="true"]')) {
+            const embeddedBoard = page?.querySelector('[data-workboard-embedded="true"]');
+            if (boardFrame.hidden && !embeddedBoard) {
                 workboardMessage.textContent = "The Workboard could not be opened here. Use Open full Workboard to continue.";
                 return;
             }
+            if (!boardFrame.hidden && embeddedBoard && !boardFrame.hasAttribute("data-workboard-updated")) refreshWorkQueue();
+            if (embeddedBoard) boardFrame.removeAttribute("data-workboard-updated");
             workboardMessage.hidden = true;
             boardFrame.hidden = false;
             page?.addEventListener("keydown", event => {
@@ -328,10 +331,31 @@
     }
 
     workboard.querySelector("[data-launch-workboard-close]").addEventListener("click", () => workboard.close());
+    function restoreWorkItem(link) {
+        if (!link) return;
+        const visible = link.isConnected ? link : [...catalogue.querySelectorAll(".work-queue-reference")]
+            .find(candidate => candidate.href === link.href);
+        (visible ?? catalogue.querySelector("#catalogue-heading"))?.focus({ preventScroll: true });
+    }
+
     workboard.addEventListener("close", () => {
         workboardContent.querySelector("iframe")?.remove();
-        workboardOpener?.focus({ preventScroll: true });
+        restoreWorkItem(workboardOpener);
         workboardOpener = null;
+    });
+
+    function refreshWorkQueue() {
+        const queueUrl = new URL(location.href);
+        if (queueUrl.searchParams.has("workItems")) updateCatalogue(queueUrl, false);
+    }
+
+    window.addEventListener("message", event => {
+        const boardFrame = workboardContent.querySelector("iframe");
+        if (!boardFrame || event.origin !== location.origin || event.source !== boardFrame.contentWindow ||
+            event.data?.type !== "galactic-workboard-updated") return;
+        boardFrame.setAttribute("data-workboard-updated", "");
+        if (event.data.deleted === true && workboard.open) workboard.close();
+        refreshWorkQueue();
     });
 
     async function updateCatalogue(url, pushHistory) {
@@ -363,9 +387,11 @@
 
             const previousSidebar = catalogue.querySelector(".launch-sidebar");
             const sidebarOffset = previousSidebar.scrollTop;
+            const focusedWorkItem = document.activeElement?.closest(".work-queue-reference");
             previousSidebar.replaceWith(sidebar);
             sidebar.scrollTop = sidebarOffset;
             catalogue.querySelector("[data-launch-results]").replaceWith(results);
+            if (focusedWorkItem && !workboard.open && !pushHistory) restoreWorkItem(focusedWorkItem);
             hero.hidden = results.dataset.workQueue === "true";
             loadCounts();
             form.elements.componentId.value = results.dataset.selectedArea;

@@ -1,685 +1,314 @@
-﻿@using BSAB_RegulatGen;
-@using ThePlatformCore.ViewModel;
-@using System.Data;
-@using BSAB_RegulatGen;
-@model WorkflowViewModel;
+@using BSAB_RegulatGen
+@using System.Data
+@using System.Text.Json
+@using ThePlatformCore.Services
+@model ThePlatformCore.ViewModel.WorkflowViewModel
 @{
-    //ViewData["Title"] = Model.Module.name;
-    //ViewData["SubTitle"] = Model.Page.name;
-    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
-
-    //var data = Model.DataRow;
-    ViewData["Title"] = "Workboard ";
-    ViewData["SubTitle"] = Model.DataRow["name"];
+    Layout = Helper.GetLayout(Model.Session);
+    var record = Model.DataRow;
+    var reference = Field("reference") ?? "#" + Model.Id;
+    var title = Field("name") ?? "Work item " + reference;
+    var status = ViewData["WorkflowStatus"] as string ?? "Unclassified";
+    var definition = ViewData["WorkflowDefinition"] as string;
     var embedded = ViewData["EmbeddedWorkboard"] is true;
-    if (embedded)
+    var linkedRecord = Field("child_data");
+    var linkedModule = Model.WorkflowModule;
+    var linkedId = linkedModule?.id;
+    var note = Field("note");
+    ViewData["Title"] = title;
+    ViewData["HidePlatformPageHeading"] = true;
+
+    var activity = Model.Db.module_audit_trails.Where(item =>
+        (item.module == Model.Module.id && item.data_id == Model.Id) ||
+        (linkedId.HasValue && item.module == linkedId && item.data_id == linkedRecord))
+        .OrderByDescending(item => item.audit_date).ThenByDescending(item => item.id).Take(10).ToList();
+    var actors = activity.Where(item => item.audit_user.HasValue).Select(item => item.audit_user!.Value).ToHashSet();
+    var assigned = long.TryParse(Field("assigned_to"), out var assignee);
+    if (assigned) actors.Add(assignee);
+    var people = actors.Count == 0 ? new Dictionary<long, user>() :
+        Model.Db.users.Where(item => actors.Contains(item.id)).ToDictionary(item => item.id);
+
+    var relations = linkedId == null || linkedRecord == null ? null :
+        Model.Db.module_items.Where(item => item.foreign_module_id == linkedId && !item.is_deleted &&
+            !item.module.is_deleted && item.module.database_table != "users" && item.database_column != null && item.database_column != "")
+        .OrderBy(item => item.module.name).ThenBy(item => item.name).ThenBy(item => item.id)
+        .Select(item => new { item.id, item.module_id, ModuleName = item.module.name, item.module.icon, FieldName = item.name, item.database_column })
+        .ToList();
+    var repeatedModules = relations?.GroupBy(item => item.module_id).Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+    var actions = Model.Module.module_pages.Where(page => page.type == "MODAL-ACTION").OrderBy(page => page.name).ToList()
+        .Where(page => Helper.IsInRole(Model.Session, page) && (string.IsNullOrWhiteSpace(page.condition) ||
+            Helper.ExecutePageCondition(page, record, Model.Session))).ToList();
+
+    string? Field(string name) => record.Table.Columns.Contains(name) && record[name] != DBNull.Value &&
+        !string.IsNullOrWhiteSpace(record[name].ToString()) ? record[name].ToString() : null;
+    string DisplayDate(string name) => record.Table.Columns.Contains(name) && record[name] is DateTime date
+        ? date.ToString("dd MMM yyyy HH:mm") : "—";
+    string PersonName(long id)
     {
-        ViewData["HidePlatformPageHeading"] = true;
+        if (!people.TryGetValue(id, out var person)) return "Unknown user";
+        var name = (person.first_name + " " + person.last_name).Trim();
+        return name.Length > 0 ? name : person.username ?? "Unknown user";
     }
-
-    var workflowDataID = Model.DataRow["child_data"].ToString();
-    var workflowModuleID = Model.DataRow["child_module"].ToString();
+    string ActivityLabel(string? action) => action switch
+    {
+        "Create" => "Created the record",
+        "Update" => "Updated the record",
+        "Delete" => "Deleted the record",
+        _ => "Changed the record"
+    };
+    Dictionary<string, string> Values(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new();
+        try { return JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new(); }
+        catch (JsonException) { return new(); }
+    }
 }
-@{
-    var html = UIHelper.ShowViewWorkflow(Model.DataRow, Model.Session, Model.Form, Model.ReturnUrl, Model.WorkflowModule, workflowDataID);
-}
-@if (embedded)
-{
-    <link rel="stylesheet" href="~/assets/css/workboard-embedded.css" asp-append-version="true">
-}
-<div id="detail-container" data-workboard-embedded="@embedded.ToString().ToLowerInvariant()" data-workboard-return-url="@Model.ReturnUrl">
-    <div class="card-body d-lg-flex align-items-lg-right " id="MenuSection" style="padding-bottom: 20px; text-align: right;">
-        @if (embedded)
-        {
-            <button type="button" class="btn btn-light btn-sm sidebar-mobile-end-toggle d-xl-none"
-                    aria-controls="workboard-sidebar">
-                <i class="ph-list me-1" aria-hidden="true"></i> Workboard navigation
-            </button>
-        }
-    </div>
-    @Html.Raw(html)
-    <div class="card-body" id="related-container">
-    </div>
-    
-    
-    @* <div class="card-group-vertical">
-        <div class="card border shadow-none">
-            <div class="card-header d-flex align-items-center">
-                <h6 class="mb-0">
-                    <a data-bs-toggle="collapse" class="d-flex align-items-center " href="#collapsible-card-indicator-left1">
-                        <i class="ph-caret-down collapsible-indicator me-2"></i>
-                        Edit Record: @data[Model.Module.alias]
-                    </a>
-                </h6>
-                <div>
+<link rel="stylesheet" href="~/assets/css/module-related-records.css" asp-append-version="true">
+<link rel="stylesheet" href="~/assets/css/module-search.css" asp-append-version="true">
+<link rel="stylesheet" href="~/assets/css/module-detail-sidebar.css" asp-append-version="true">
+<link rel="stylesheet" href="~/assets/css/workflow-queue.css" asp-append-version="true">
+<link rel="stylesheet" href="~/assets/css/workboard.css" asp-append-version="true">
 
-                    <a class='text-body' data-card-action='fullscreen'><i class='ph-corners-out'></i></a>
-                </div>
-
+<div id="detail-container" class="workboard" data-workboard-embedded="@embedded.ToString().ToLowerInvariant()"
+     data-workboard-id="@Model.Id" data-workboard-return-url="@Model.ReturnUrl" data-workboard-tab="@ViewData["WorkboardTab"]">
+    <header class="workboard-header">
+        <div class="workboard-heading">
+            <div>
+                @if (!embedded)
+                {
+                    <a class="workboard-back" asp-action="Index"><i class="ph-arrow-left" aria-hidden="true"></i> Work items</a>
+                }
+                <p class="workboard-reference">@(definition == null ? reference : $"{reference} · {definition}")</p>
+                <h1>@title</h1>
             </div>
-            
-            <br />
-            <div id="collapsible-card-indicator-left1" class="collapse show">
-                <div class="card-body">
-                    
-                </div>
+            <div class="workboard-header-tools">
+                <span class="work-queue-state@WorkflowQueueData.StateClass(status)" data-workboard-status>@status</span>
+                <button type="button" class="btn btn-light btn-sm sidebar-mobile-end-toggle d-xl-none"
+                        aria-controls="workboard-sidebar">
+                    <i class="ph-sidebar-simple me-1" aria-hidden="true"></i> Workboard navigation
+                </button>
             </div>
         </div>
-        <div id="more-records" class="card border shadow-none" style="display: none;">
-            <div class="card-header d-flex align-items-center">
-                <h6 class="mb-0">
-                    <a data-bs-toggle="collapse" class="d-flex align-items-center " href="#collapsible-card-indicator-left1">
-                        <i class="ph-caret-down collapsible-indicator me-2"></i>
-                        More Records: @data[Model.Module.alias]
-                    </a>
-                </h6>
-                <div>
-
-                    <a class='text-body' data-card-action='fullscreen'><i class='ph-corners-out'></i></a>
-                </div>
-
+        <dl class="workboard-facts">
+            <div><dt>Assigned to</dt><dd>@(assigned ? PersonName(assignee) : "Unassigned")</dd></div>
+            <div><dt>Created</dt><dd>@DisplayDate("created_on")</dd></div>
+            <div><dt>Due</dt><dd>@DisplayDate("due_date")</dd></div>
+            <div><dt>Completed</dt><dd>@DisplayDate("completion_date")</dd></div>
+        </dl>
+        @if (Field("description_of_activity") is { } description)
+        {
+            <p class="workboard-description">@description</p>
+        }
+    </header>
+    <p class="alert mb-0" data-workboard-feedback role="status" hidden></p>
+    <section class="module-related-banner" data-module-related-banner data-workboard-related-banner aria-labelledby="workboard-related-heading" hidden>
+        <header class="module-related-header">
+            <h2 id="workboard-related-heading" class="h6 mb-0">Related records</h2>
+            <div class="module-related-controls" data-module-related-controls hidden>
+                <button type="button" class="btn btn-light btn-icon btn-sm" data-module-related-scroll="-1"
+                        aria-label="Scroll to previous related records"><i class="ph-caret-left" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-light btn-icon btn-sm" data-module-related-scroll="1"
+                        aria-label="Scroll to more related records"><i class="ph-caret-right" aria-hidden="true"></i></button>
             </div>
-            <div id="collapsible-card-indicator-left1" class="collapse show">
-                
-            </div>
-        </div>
-        @*
-        @{
-        foreach (var s in Model.Db.module_items.Where(f => f.foreign_module_id == Model.Module.id))
+        </header>
+        <div id="MenuSection"></div>
+        <p data-module-related-error role="alert" class="alert alert-danger mt-2 mb-0" hidden></p>
+    </section>
+    <section class="workboard-workspace" aria-label="Tasks and workflow forms">
+        @if (linkedModule != null && long.TryParse(linkedRecord, out var recordId) && recordId > 0)
         {
-        s.module.data_source = Helper.GetDataSessionConnectionString(Model.Session);
-        Boolean subscribed = Helper.IsSubscribed(Model.Entity, Model.Db.modules.FirstOrDefault(f => f.id == s.module_id), Model.Db);
-        if (subscribed || Model.AppUser.is_admin == true)
-        {
-        var datatable = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(s.module, s.database_column + " = '" + data["id"].ToString() + "'");
-        var datacount = 0;
-        try
-        {
-        datacount = datatable.Rows.Count;
-        }
-        catch (Exception ex)
-        {
-
-        }
-
-        <div class="card border shadow-none">
-        <div class="card-header  text-white d-flex justify-content-between">
-        <h6 class="mb-0">
-        <a class="collapsed d-flex align-items-center " data-bs-toggle="collapse" href="#collapsible-card-indicator-left-@s.id">
-        <i class="ph-caret-down collapsible-indicator me-2"></i>
-        @s.module.name (@datacount)
-        </a>
-        </h6>
-        </div>
-
-        <div id="collapsible-card-indicator-left-@s.id" class="collapse ">
-        <div class="card-body">
-        @{
-        List<BSAB_RegulatGen.FormValue> hiddens = new List<FormValue>();
-        hiddens.Add(new FormValue(s.database_column, data["id"].ToString()));
-        module_pages p;
-        var htmlF = "";
-        if (s.module.module_type_id == 2)
-        {
-        htmlF = BSAB_RegulatGen.BuilderHelper.ShowTableRecordhtml(s.module.module_pages.First(f => f.page_type_id == 4), s.id.ToString(), Model.ReturnUrl, datatable, datatable, Model.Session, Model.Form, hiddens, true, true, null, false, false, 0, false, null, "/PostAjax/", false);
-        }
-        if (s.module.module_type_id == 3)
-        {
-        var sl = s.module.module_items.Where(f => f.foreign_module_id != Guid.Empty && f.foreign_module_id != Model.Module.id && f.module1.module_type_id == 7);
-        if (sl.ToList().Count > 0)
-        {
-        htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtmlMeta(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null);
-
+            @Html.Raw(UIHelper.ShowViewWorkflow(record, Model.Session, Model.Form, Model.ReturnUrl, linkedModule, linkedRecord))
         }
         else
         {
-        htmlF = BSAB_RegulatGen.BuilderHelper.EditTableHtml(s.module.module_pages.First(f => f.page_type_id == 5), s.id.ToString(), Model.ReturnUrl, Model.Session, Model.Form, datatable, hiddens, null, true);
-
+            <div id="workflow-container"></div>
         }
-
-        }
-
-        }
-
-
-        @Html.Raw(htmlF)
-        </div>
-        </div>
-        </div>
-
-        }
-        }
-        }
-
-
-    </div>
- *@
-
-
+    </section>
+    <div id="related-container"></div>
 </div>
 
-@{
-    var list = Model.Db.module_audit_trails.Where(f => f.module == Model.WorkflowModule.id && f.data_id == workflowDataID);
-    foreach (var a in list.OrderByDescending(f => f.audit_date))
-    {
-        try
-        {
-            user auditUser = Model.Db.users.Single(f => f.id == a.audit_user);
-            DateTime dt = DateTime.Parse(a.audit_date.ToString());
-            <div id="auditTrail-@a.id.ToString()" class="modal fade" tabindex="-1">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-
-                            <div class="d-flex mb-3">
-                                <div class="me-3">
-                                    <div class="bg-opacity-10 text-primary lh-1 rounded-pill p-2">
-                                        <img src="/Action/Download?id=@auditUser.photo" class="rounded-circle" width="40" jeight="40" alt="">
-                                    </div>
-                                </div>
-                                <div class="flex-fill">
-                                    @{
-                                        if (a.audit_action == "Create")
-                                        {
-                                            <p>@auditUser.first_name @auditUser.last_name created this record.</p>
-                                        }
-                                        if (a.audit_action == "Update")
-                                        {
-                                            <p>@auditUser.first_name @auditUser.last_name updated this record.</p>
-                                        }
-                                    }
-                                    <div class="fs-sm opacity-50">
-                                        @BSAB_RegulatGen.Helper.GetTimeAgo(dt) &nbsp;
-
-                                    </div>
-                                </div>
-                            </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="col-lg-6">
-                                    <div class="card">
-                                        <div class="card-header bg-danger text-white border-bottom-0">
-                                            <h6 class="mb-0">Old Values</h6>
-                                        </div>
-
-                                        <div class="card-body">
-                                            @{
-                                                if (a.old_value != null)
-                                                {
-                                                    @Html.Raw(Helper.DictionaryToTable(Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(a.old_value)))
-
-                                                }
-                                            }
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-lg-6">
-                                    <div class="card">
-                                        <div class="card-header bg-success text-white border-bottom-0">
-                                            <h6 class="mb-0">New Values</h6>
-                                        </div>
-
-                                        <div class="card-body">
-                                            @Html.Raw(Helper.DictionaryToTable(Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(a.new_value)))
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-link" data-bs-dismiss="modal">Close</button>
-                        </div>
-                    </div>
-                </div>
+@if (note != null)
+{
+    <div id="workboard-notes" class="modal fade" tabindex="-1" aria-labelledby="workboard-notes-title">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2 class="modal-title h5" id="workboard-notes-title">Work item notes</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close notes"></button>
+                </header>
+                <div class="modal-body workboard-description">@note</div>
             </div>
-        }
-        catch (Exception ex)
-        {
-            
-        }
-    }
-}
-
-
-
-
-@section SideBarRight {
-    <div class="sidebar sidebar-end sidebar-expand-xl" id="workboard-sidebar">
-
-        <!-- Expand button -->
-        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
-            <i class="ph-caret-left"></i>
-        </button>
-        <!-- /expand button -->
-        <!-- Sidebar content -->
-        <div class="sidebar-content">
-
-
-            <div class="sidebar-section">
-                <div class="sidebar-section-header border-bottom">
-                    <span class="fw-semibold">Navigation</span>
-                    <div class="ms-auto">
-                        @if (embedded)
-                        {
-                            <button type="button" class="btn btn-light btn-icon btn-sm sidebar-mobile-end-toggle d-xl-none"
-                                    aria-label="Close Workboard navigation">
-                                <i class="ph-x" aria-hidden="true"></i>
-                            </button>
-                        }
-                        <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
-                            <i class="ph-caret-down collapsible-indicator"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="collapse show" id="sidebar-navigation">
-                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
-                        <li class="nav-item-header opacity-50">Maintain Record</li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link  text-success">
-                                <i class="icon-clippy  me-3"></i>
-                                Notes
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a onclick="deleteAjax('@Model.Module.id.ToString()','@Model.Id','@Model.ReturnUrl');" href="#" class="nav-link btn-danger text-danger">
-                                <i class="icon-trash me-3"></i>
-                                Delete
-                            </a>
-                        </li>
-                        <li class="nav-item-header opacity-50">Actions</li>
-                        @{
-                            foreach (var p in Model.WorkflowModule.module_pages.Where(f => f.type == "MODAL-ACTION"))
-                            {
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="@p.icon me-3"></i>
-                                        @p.name
-                                    </a>
-                                </li>
-                            }
-                        }
-                        <li class="nav-item-header opacity-50">Related Records</li>
-                        @{
-                            foreach (var p in Model.WorkflowModule.module_items1)
-                            {
-                                var datatable = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(p.module, p.database_column + " = '" + workflowDataID + "'", Model.Session);
-                                var datacount = 0;
-                                try
-                                {
-                                    datacount = datatable.Rows.Count;
-                                }
-                                catch (Exception ex)
-                                {
-
-                                }
-                                var m = Model.Db.modules.Single(f => f.id == p.module_id);
-                                <li class="nav-item">
-                                    <a onclick="return loadViewAjax('/Ajax/ModuleRelated?id=@m.id&data=@workflowDataID&column=@p.database_column&return_url=@Uri.EscapeDataString(Model.ReturnUrl)','related-container');" href="#" class="nav-link">
-                                        <i class="@m.icon me-3"></i>
-                                        @m.name (@datacount)
-                                    </a>
-                                </li>
-                            }
-                        }
-                        @{
-                            if (Model.AppUser.is_admin == true)
-                            {
-                                <li class="nav-item-header opacity-50">Developer Option</li>
-                                <li class="nav-item">
-                                    <a target="_blank" href="/Module/Developer/?id=@Model.WorkflowModule.id" class="nav-link">
-                                        <i class="ph-robot me-3"></i>
-                                        Build @Model.Module.name
-                                    </a>
-                                </li>
-                            }
-                        }
-
-
-                    </ul>
-                </div>
-            </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-section-header border-bottom">
-                    <span class="fw-semibold">History</span>
-                    <div class="ms-auto">
-                        <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
-                            <i class="ph-caret-down collapsible-indicator"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="collapse show" id="sidebar-updates">
-                    <div class="sidebar-section-body">
-
-                        @{
-                            var list = Model.Db.module_audit_trails.Where(f => f.module == Model.WorkflowModule.id && f.data_id == workflowDataID);
-                            foreach (var a in list.OrderByDescending(f => f.audit_date).Take(10))
-                            {
-
-                                try
-                                {
-
-                                    user auditUser = Model.Db.users.Single(f => f.id == a.audit_user);
-                                    DateTime dt = DateTime.Parse(a.audit_date.ToString());
-                                    <div class="d-flex mb-3">
-                                        <div class="me-3">
-                                            <div class="bg-opacity-10 text-primary lh-1 rounded-pill p-2">
-                                                <img src="/Action/Download?id=@auditUser.photo" class="rounded-circle" width="40" jeight="40" alt="">
-                                            </div>
-                                        </div>
-                                        <div class="flex-fill">
-                                            @{
-                                                if (a.audit_action == "Create")
-                                                {
-                                                    <p>@auditUser.first_name @auditUser.last_name created this record.</p>
-                                                }
-                                                if (a.audit_action == "Update")
-                                                {
-                                                    <p>@auditUser.first_name @auditUser.last_name updated this record.</p>
-                                                }
-                                            }
-                                            <div class="fs-sm opacity-50">
-                                                @BSAB_RegulatGen.Helper.GetTimeAgo(dt) &nbsp; &#8226; &nbsp; <a data-bs-toggle="modal" data-bs-target="#auditTrail-@a.id.ToString()" class="btn-success btn-sm"><i class="ph-git-diff "></i></a>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                }
-                                catch (Exception ex)
-                                {
-                                    
-                                }
-                            }
-                        }
-
-
-
-                    </div>
-                </div>
-            </div>
-            <!-- /latest updates -->
-
         </div>
-        <!-- /sidebar content -->
-
     </div>
 }
-
-
-<script>
-
-
-    // A $( document ).ready() block.
-    $( document ).ready(function() {
-        getWorkflow('@Model.DataRow["id"].ToString()', document.getElementById('detail-container').dataset.workboardReturnUrl);
-    });
-</script>
-
-
-
-@* @{
-    string html = "";
-    if (Model.Id != null)
-    {
-        <div id="detail-container">
-
-            <div class="page-header page-header-light shadow">
-                <div class="page-header-content d-lg-flex card-footer d-flex justify-content-between">
-                    <div class="d-flex">
-                        <h4 class="page-title mb-0">
-                            @data["name"].ToString()
-                        </h4>
-
-                        <a href="#page_header" class="btn btn-light align-self-center collapsed d-lg-none border-transparent rounded-pill p-0 ms-auto" data-bs-toggle="collapse">
-                            <i class="ph-caret-down collapsible-indicator ph-sm m-1"></i>
-                        </a>
-                    </div>
-
-                    <div class="page-header-content header-elements-md-inline">
-                        <div class="header-elements d-none">
-                            <div class="breadcrumb justify-content-center">
-                                <a href="#" class="breadcrumb-elements-item">
-                                    <i class="icon-comment-discussion mr-2"></i>
-                                    @data["name"].ToString()
-                                </a>
-
-
-                                <div class="breadcrumb-elements-item dropdown p-0">
-                                    STATUS: <a href="#" class="breadcrumb-elements-item dropdown-toggle" data-toggle="dropdown">
-                                        <i class="icon-gear mr-2"></i>
-                                        Open
-
-                                    </a>
-
-
-                                </div>
-                                <div class="breadcrumb-elements-item dropdown p-0">
-                                    External Status: <a href="#" class="breadcrumb-elements-item dropdown-toggle" data-toggle="dropdown">
-                                        <i class="icon-gear mr-2"></i>
-                                        Pending Approval
-                                    </a>
-
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="page-header-content d-lg-flex border-top">
-                    <div class="d-flex">
-                        <div class="breadcrumb py-2">
-                            <a href="/Workflow/Builder" class="breadcrumb-item"><i class="ph-house"></i></a>
-                            <a href="#" class="">Module: </a>
-                            @{
-                                if (Model.WorkflowModule != null)
-                                {
-                                    <span class="breadcrumb-item active"><i class="@Model.WorkflowModule.icon"></i> @Model.WorkflowModule.name</span>
-                                }
+@foreach (var entry in activity)
+{
+    <div id="workboard-audit-@entry.id" class="modal fade" tabindex="-1" aria-labelledby="workboard-audit-title-@entry.id">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2 class="modal-title h5" id="workboard-audit-title-@entry.id">Change details</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close change details"></button>
+                </header>
+                <div class="modal-body workboard-audit-values">
+                    @foreach (var (label, values) in new[] { ("Previous values", Values(entry.old_value)), ("New values", Values(entry.new_value)) })
+                    {
+                        <section>
+                            <h3 class="h6">@label</h3>
+                            @if (values.Count == 0)
+                            {
+                                <p class="text-muted">No values recorded.</p>
                             }
-
-                        </div>
-
-                        <a href="#breadcrumb_elements" class="btn btn-light align-self-center collapsed d-lg-none border-transparent rounded-pill p-0 ms-auto" data-bs-toggle="collapse">
-                            <i class="ph-caret-down collapsible-indicator ph-sm m-1"></i>
-                        </a>
-                    </div>
-
-                    <div class="collapse d-lg-block ms-lg-auto" id="breadcrumb_elements">
-                        <div class="d-lg-flex mb-2 mb-lg-0">
-
-                            <div class="dropdown ms-lg-3">
-                                <a href="#" class="d-flex align-items-center text-body dropdown-toggle py-2" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="ph-gear me-2"></i>
-                                    <span class="flex-1">Settings</span>
-                                </a>
-
-                                <div class="dropdown-menu dropdown-menu-end w-100 w-lg-auto" style="">
-                                    <a href="#" class="dropdown-item">
-                                        <i class="ph-shield-warning me-2"></i>
-                                        Account security
-                                    </a>
-                                    <a href="#" class="dropdown-item">
-                                        <i class="ph-chart-bar me-2"></i>
-                                        Analytics
-                                    </a>
-                                    <a href="#" class="dropdown-item">
-                                        <i class="ph-lock-key me-2"></i>
-                                        Privacy
-                                    </a>
-                                    <div class="dropdown-divider"></div>
-                                    <a href="#" class="dropdown-item">
-                                        <i class="ph-gear me-2"></i>
-                                        All settings
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row page-header-content d-lg-flex" >
-                    <div class="col-md-6">
-                        <div class="card card border-left-3 border-left-primary-400 rounded-left-0">
-                            
-                            @Html.Raw(ViewBag.EditProcessDef)
-                            <div class="card-footer d-flex justify-content-between">
-                                <span class="text-muted">Last updated yesterday</span>
-                                <span class="hstack gap-1">
-                                    <i class="ph-star fs-base text-warning"></i>
-                                    <i class="ph-star fs-base text-warning"></i>
-                                    <i class="ph-star fs-base text-warning"></i>
-                                    <i class="ph-star fs-base text-warning"></i>
-                                    <i class="ph-star fs-base text-warning"></i>
-                                    <span class="text-muted ms-1">(79)</span>
-                                </span>
-                            </div>
-                    </div>
-                        
-
-
-                    </div>
-                    <div class="col-md-6">
-
-                        <div class="card-group-vertical">
-                            @{
-                                module taskDef = Model.Db.modules.Single(f => f.slug == "tasks");
-                                module roleM = Model.Db.modules.Single(f => f.slug == "roles");
-                                taskDef.data_source = Helper.GetDataSessionConnectionString(Model.Session);
-                                DataTable tasks = DatabaseHelp.GetModuleDataWhereHtml(taskDef, "process = '" + Model.DataRow["id"].ToString() + "'", "sort_order");
-
-
-                                foreach (DataRow r in tasks.Rows)
-                                {
-                                    string role = "";
-                                    if (r["owner_role"] != null)
+                            else
+                            {
+                                <dl>
+                                    @foreach (var (key, value) in values)
                                     {
-                                        DataTable roles = DatabaseHelp.GetModuleData(roleM, r["owner_role"].ToString());
-                                        foreach (DataRow rr in roles.Rows)
-                                        {
-                                            role = rr["name"].ToString();
-                                        }
+                                        <dt>@key</dt>
+                                        <dd>@value</dd>
                                     }
-
-                                    List<FormValue> hiddens = new List<FormValue>();
-                                    hiddens.Add(new FormValue("process", r["process"].ToString()));
-                                    string editTaskDef = BuilderHelper.Form2html(taskDef.module_pages.First(f => f.page_type_id == 2), "EditTaskDef-" + r["id"].ToString(), Model.ReturnUrl, null, Model.Session, r, hiddens, null, false, null, null, false, false, "/PostAjax/", "EditTaskDef-" + r["id"].ToString(), true, false);
-                                    <div class="card border shadow-none">
-                                        <div class="card-header">
-                                            <h6 class="mb-0">
-                                                <a data-bs-toggle="collapse" class="d-flex align-items-center text-body" href="#collapsible-card-indicator-right-@r["id"].ToString()">
-                                                    @Html.Raw(r["name"].ToString())
-                                                    <i class="ph-caret-down collapsible-indicator ms-auto"></i>
-                                                </a>
-                                            </h6>
-                                            <p>
-                                                <span class="text-muted">Perfomed by</span> @role
-                                            </p>
-                                        </div>
-
-                                        <div id="collapsible-card-indicator-right-@r["id"].ToString()" class="collapse ">
-                                            <div class="card-body">
-                                                @Html.Raw(editTaskDef)
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                }
-
+                                </dl>
                             }
-
-                        </div>
-                    </div>
-                </div>
-
-
-            </div>
-
-
-
-        </div>
-    }
-    else
-    {
-       
-    }
-
-
-
-}
-@Html.Raw(html)
-
-
-@section SideBarRight {
-    <div class="sidebar sidebar-end sidebar-expand-xl">
-
-        <!-- Expand button -->
-        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
-            <i class="ph-caret-left"></i>
-        </button>
-        <!-- /expand button -->
-        <!-- Sidebar content -->
-        <div class="sidebar-content">
-
-
-            <div class="sidebar-section">
-                <div class="sidebar-section-header border-bottom">
-                    <span class="fw-semibold">Navigation</span>
-                    <div class="ms-auto">
-                        <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
-                            <i class="ph-caret-down collapsible-indicator"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="collapse show" id="sidebar-navigation">
-                    <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
-                        <li class="nav-item-header opacity-50">Maintain Record</li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link  text-success">
-                                <i class="icon-clippy  me-3"></i>
-                                Notes
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a onclick="deleteAjax('@Model.Module.id.ToString()','@Model.Id','@Model.ReturnUrl');" href="#" class="nav-link btn-danger text-danger">
-                                <i class="icon-trash me-3"></i>
-                                Delete
-                            </a>
-                        </li>
-                        <li class="nav-item-header opacity-50">Actions</li>
-                        @{
-                            foreach (var p in Model.Module.module_pages.Where(f => f.type == "MODAL-ACTION"))
-                            {
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="@p.icon me-3"></i>
-                                        @p.name
-                                    </a>
-                                </li>
-                            }
-                        }
-
-                    </ul>
+                        </section>
+                    }
                 </div>
             </div>
-
-
         </div>
-        <!-- /sidebar content -->
-
     </div>
 }
+<script src="~/assets/js/module-search.js" asp-append-version="true" defer></script>
+<script src="~/assets/js/module-related-records.js" asp-append-version="true" defer></script>
+<script src="~/assets/js/workboard.js" asp-append-version="true" defer></script>
 
-
- *@
+@section SideBarRight {
+    <aside id="workboard-sidebar" class="sidebar sidebar-end sidebar-expand-xl module-detail-sidebar"
+           data-module-detail-sidebar aria-labelledby="workboard-sidebar-title">
+        <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100" aria-label="Toggle Workboard navigation">
+            <i class="ph-caret-left" aria-hidden="true"></i>
+        </button>
+        <div class="sidebar-content">
+            <header class="module-detail-sidebar-header">
+                <div class="module-detail-sidebar-topline">
+                    <h2 class="h6 mb-0" id="workboard-sidebar-title">Workboard navigation</h2>
+                    <button type="button" class="btn btn-light btn-icon btn-sm sidebar-mobile-end-toggle d-xl-none" aria-label="Close Workboard navigation">
+                        <i class="ph-x" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="module-detail-record">
+                    <span class="module-detail-icon"><i class="ph-kanban" aria-hidden="true"></i></span>
+                    <div><strong>@reference</strong><small>@status</small></div>
+                </div>
+            </header>
+            <section class="module-detail-sidebar-section" aria-labelledby="workboard-tools">
+                <h3 id="workboard-tools" class="module-detail-sidebar-heading">Work item tools</h3>
+                <div class="module-detail-tool-list">
+                    <button type="button" class="module-detail-tool" data-workboard-show-tasks>
+                        <i class="ph-list-checks" aria-hidden="true"></i> Tasks
+                    </button>
+                    @if (note != null)
+                    {
+                        <button type="button" class="module-detail-tool" data-bs-toggle="modal" data-bs-target="#workboard-notes">
+                            <i class="ph-note" aria-hidden="true"></i> Notes
+                        </button>
+                    }
+                    @if (Model.Page != null)
+                    {
+                        @Html.Raw(BuilderHelper.ModalFormHtml(Model.Page, "Edit work item", "EditWorkItem_" + Model.Id, Model.Form,
+                            Model.Session, "EditWorkItem_" + Model.Id, Model.ReturnUrl, "Edit work item", "ph-pencil-simple",
+                            "module-detail-tool", record, null, null, true, false, true, true, "/PostAjax/", false))
+                    }
+                    @if (Model.AppUser.is_admin == true && linkedModule != null)
+                    {
+                        <a class="module-detail-tool" asp-controller="Module" asp-action="Developer" asp-route-id="@linkedModule.id" target="_blank" rel="noopener">
+                            <i class="ph-wrench" aria-hidden="true"></i> Module designer
+                        </a>
+                    }
+                    @if (Model.Page != null)
+                    {
+                        <form asp-action="DeleteWorkItem" asp-route-id="@Model.Id" method="post" data-workboard-delete>
+                            <button type="submit" class="module-detail-tool text-danger">
+                                <i class="ph-trash" aria-hidden="true"></i> Delete work item
+                            </button>
+                        </form>
+                    }
+                </div>
+            </section>
+            @if (actions.Count > 0)
+            {
+                <section class="module-detail-sidebar-section" aria-labelledby="workboard-actions">
+                    <h3 id="workboard-actions" class="module-detail-sidebar-heading">Workflow actions</h3>
+                    <div class="module-detail-tool-list">
+                        @foreach (var action in actions)
+                        {
+                            var modalId = $"WorkItemAction_{action.id}_{Model.Id}";
+                            @Html.Raw(BuilderHelper.ModalFormHtml(action, action.name, modalId, Model.Form, Model.Session, modalId,
+                                Model.ReturnUrl, action.label ?? action.name, action.icon ?? "ph-lightning",
+                                "module-detail-tool", record, null, null, true, false, true, true, "/PostAjax/", false))
+                        }
+                    </div>
+                </section>
+            }
+            <section class="module-detail-sidebar-section" aria-labelledby="workboard-related">
+                <h3 id="workboard-related" class="module-detail-sidebar-heading">Related records</h3>
+                <p class="alert alert-danger px-2 py-1" data-module-related-error role="alert" hidden></p>
+                @if (relations?.Count > 0)
+                {
+                    <div class="module-detail-related-search" data-module-detail-related-search hidden>
+                        <label for="workboard-related-query" class="visually-hidden">Find related modules</label>
+                        <i class="ph-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" class="form-control form-control-sm" id="workboard-related-query" placeholder="Find related modules">
+                    </div>
+                    <ul class="module-detail-related-list">
+                        @foreach (var relation in relations)
+                        {
+                            var field = repeatedModules!.Contains(relation.module_id) ? relation.FieldName ?? relation.database_column : null;
+                            var countUrl = Url.Action("SearchCount", "Module", new { moduleId = relation.module_id, relation = relation.id, data = linkedRecord });
+                            <li data-module-detail-relation data-module-related-count-url="@countUrl" data-module-related-label="@relation.ModuleName @field">
+                                <button type="button" class="module-detail-related-link" aria-haspopup="dialog"
+                                        data-module-related-url="@Url.RouteUrl("ModuleRelated", new { id = relation.module_id, relation = relation.id, data = linkedRecord, workspace = true })">
+                                    <span class="module-detail-icon"><i class="@(relation.icon ?? "ph-folder-simple")" aria-hidden="true"></i></span>
+                                    <span class="module-detail-related-label"><strong>@relation.ModuleName</strong>@if (field != null) { <small>@field</small> }</span>
+                                    <span class="module-detail-count" data-module-related-count aria-hidden="true" title="Loading record count">…</span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                    <p class="module-detail-sidebar-empty" data-module-detail-related-empty role="status" hidden></p>
+                }
+                else
+                {
+                    <p class="module-detail-sidebar-empty">No related modules.</p>
+                }
+            </section>
+            <details class="module-detail-sidebar-section module-detail-activity" open>
+                <summary class="module-detail-sidebar-heading">Recent activity</summary>
+                @if (activity.Count == 0)
+                {
+                    <p class="module-detail-sidebar-empty">No activity recorded.</p>
+                }
+                else
+                {
+                    <ul class="module-detail-activity-list">
+                        @foreach (var entry in activity)
+                        {
+                            <li>
+                                <div>
+                                    <strong>@(entry.audit_user is long actor ? PersonName(actor) : "Unknown user")</strong>
+                                    <small>@ActivityLabel(entry.audit_action)</small>
+                                    @if (entry.audit_date is DateTime date)
+                                    {
+                                        <time datetime="@date.ToString("O")">@date.ToString("dd MMM yyyy HH:mm")</time>
+                                    }
+                                </div>
+                                <button type="button" class="btn btn-light btn-icon btn-sm" data-bs-toggle="modal"
+                                        data-bs-target="#workboard-audit-@entry.id" aria-label="View change details">
+                                    <i class="ph-git-diff" aria-hidden="true"></i>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </details>
+        </div>
+    </aside>
+}
