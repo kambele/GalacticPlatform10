@@ -1,34 +1,36 @@
-﻿@using BSAB_RegulatGen;
-@using ThePlatformCore.ViewModel;
-@using System.Data;
 @using BSAB_RegulatGen;
+@using ThePlatformCore.ViewModel;
 @model ModuleViewModel;
 @{
-    //ViewData["Title"] = Model.Module.name;
-    //ViewData["SubTitle"] = Model.Page.name;
     Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
     var data = UIHelper.GetModuleData(Model.Id, Model.Session);
     string dataID = data["id"].ToString();
-    try
-    {
-        ViewData["Title"] = data[Model.Module.alias];
-    }
-    catch (Exception ex)
-    {
-        ViewData["Title"] = "";
-    }
-
+    var showSidebar = !string.Equals(Model.Module.database_table, "users", StringComparison.OrdinalIgnoreCase);
+    var recordLabel = !string.IsNullOrWhiteSpace(Model.Module.alias) && data.Table.Columns.Contains(Model.Module.alias)
+        ? data[Model.Module.alias].ToString() : "";
+    if (string.IsNullOrWhiteSpace(recordLabel)) recordLabel = "Record #" + dataID;
+    ViewData["Title"] = recordLabel;
     ViewData["SubTitle"] = Model.Page.name;
-    DataRow creator = null;
-    try
+    ViewData["ModuleDetailsSidebar"] = showSidebar;
+    var note = data.Table.Columns.Contains("note") ? data["note"].ToString() : null;
+    var recentActivity = Model.Db.module_audit_trails.Where(item => item.module == Model.Module.id && item.data_id == dataID)
+        .OrderByDescending(item => item.audit_date).ThenByDescending(item => item.id).Take(10).ToList();
+    var actorIds = recentActivity.Where(item => item.audit_user.HasValue).Select(item => item.audit_user!.Value).Distinct().ToList();
+    var actors = actorIds.Count == 0 ? new Dictionary<long, user>() :
+        Model.Db.users.Where(item => actorIds.Contains(item.id)).ToDictionary(item => item.id);
+    string ActorName(user? actor)
     {
-        creator = Helper.GetUser(data["created_by"].ToString());
+        if (actor == null) return "Unknown user";
+        var name = (actor.first_name + " " + actor.last_name).Trim();
+        return name.Length > 0 ? name : actor.username ?? "Unknown user";
     }
-    catch (Exception ex)
+    string ActivityLabel(string? action) => action switch
     {
-
-    }
-
+        "Create" => "Created this record",
+        "Update" => "Updated this record",
+        "Delete" => "Deleted this record",
+        _ => "Changed this record"
+    };
 }
 @{
     var html = UIHelper.ShowViewPortal(Model.Module, Model.Id.ToString(), Model.Session, Model.Form, Model.ReturnUrl,"",Model.Db);
@@ -36,7 +38,16 @@
 
 <link rel="stylesheet" href="~/assets/css/module-related-records.css" asp-append-version="true">
 <link rel="stylesheet" href="~/assets/css/module-search.css" asp-append-version="true">
+<link rel="stylesheet" href="~/assets/css/module-detail-sidebar.css" asp-append-version="true">
 <div id="detail-container">
+    @if (showSidebar)
+    {
+        <div class="d-xl-none mb-3">
+            <button type="button" class="btn btn-light sidebar-mobile-end-toggle" aria-controls="module-detail-sidebar">
+                <i class="ph-sidebar-simple me-1" aria-hidden="true"></i> Record navigation
+            </button>
+        </div>
+    }
     <section class="module-related-banner" data-module-related-banner aria-labelledby="module-related-heading">
         <header class="module-related-header">
             <h2 id="module-related-heading" class="h6 mb-0">Related records</h2>
@@ -56,9 +67,6 @@
     </section>
     @Html.Raw(html)
     <br/>
-    <div class="card-body" id="related-container">
-
-    </div>
 
 
     @* <div class="card-group-vertical">
@@ -326,13 +334,11 @@
 </style>
 
 @{
-    var list = Model.Db.module_audit_trails.Where(f => f.module == Model.Module.id && f.data_id == dataID);
-    foreach (var a in list.OrderByDescending(f => f.audit_date).Take(10))
+    foreach (var a in recentActivity)
     {
         try
         {
-            user auditUser = Model.Db.users.Single(f => f.id == a.audit_user);
-            DateTime dt = DateTime.Parse(a.audit_date.ToString());
+            var auditUser = a.audit_user.HasValue ? actors.GetValueOrDefault(a.audit_user.Value) : null;
             var oldValues = string.IsNullOrWhiteSpace(a.old_value)
                 ? new Dictionary<string, string>()
                 : Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(a.old_value) ?? new Dictionary<string, string>();
@@ -349,25 +355,28 @@
                     <div class="modal-content">
                         <div class="modal-header audit-diff-header">
                             <div class="d-flex align-items-center gap-3">
-                                @if (auditUser.photo != null && auditUser.photo != 0)
+                                @if (auditUser?.photo is > 0)
                                 {
                                     <img src="/Action/Download?id=@auditUser.photo" class="audit-diff-avatar" alt="">
                                 }
-                                else
+                                else if (auditUser != null)
                                 {
                                     <span class="audit-diff-avatar d-inline-flex align-items-center justify-content-center fw-bold">@Helper.GetUserLetters(auditUser)</span>
                                 }
                                 <div>
                                     <h5 class="mb-1 text-white">
-                                        @auditUser.first_name @auditUser.last_name
-                                        @(a.audit_action == "Create" ? "created this record" : "updated this record")
+                                        @ActorName(auditUser)
                                     </h5>
                                     <div class="fs-sm text-white-50">
-                                        @BSAB_RegulatGen.Helper.GetTimeAgo(dt) &nbsp; | &nbsp; @dt.ToString("dd MMM yyyy HH:mm")
+                                        @ActivityLabel(a.audit_action)
+                                        @if (a.audit_date is DateTime date)
+                                        {
+                                            <time class="ms-2" datetime="@date.ToString("O")">@date.ToString("dd MMM yyyy HH:mm")</time>
+                                        }
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
 
                         <div class="modal-body bg-light">
@@ -489,181 +498,166 @@
     })();
 </script>
 
-
-
-
-@section SideBarRight {
-    @{
-        if (Model.Module.database_table != "users")
-        {
-            <div class="sidebar sidebar-end sidebar-expand-xl">
-
-                <!-- Expand button -->
-                <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100">
-                    <i class="ph-caret-left"></i>
-                </button>
-                <!-- /expand button -->
-                <!-- Sidebar content -->
-                <div class="sidebar-content">
-
-
-                    <div class="sidebar-section">
-                        <div class="sidebar-section-header border-bottom">
-                            <span class="fw-semibold">Navigation</span>
-                            <div class="ms-auto">
-                                <a href="#sidebar-navigation" class="text-reset" data-bs-toggle="collapse">
-                                    <i class="ph-caret-down collapsible-indicator"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="collapse show" id="sidebar-navigation">
-                            <ul class="nav nav-sidebar my-2" data-nav-type="accordion">
-                                <li class="nav-item-header opacity-50">Maintain Record</li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link  text-success">
-                                        <i class="icon-clippy  me-3"></i>
-                                        Notes
-                                    </a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a onclick="deleteAjax('@Model.Module.id.ToString()','@Model.Id','@Model.ReturnUrl');" href="#" class="nav-link btn-danger text-danger">
-                                        <i class="icon-trash me-3"></i>
-                                        Delete
-                                    </a>
-                                </li>
-                                <li class="nav-item-header opacity-50">Actions</li>
-                                @{
-                                    foreach (var p in Model.Module.module_pages.Where(f => f.type == "MODAL-ACTION"))
-                                    {
-                                        <li class="nav-item">
-                                            <a href="#" class="nav-link">
-                                                <i class="@p.icon me-3"></i>
-                                                @p.name
-                                            </a>
-                                        </li>
-                                    }
-                                }
-                                <li class="nav-item-header opacity-50">Related Records</li>
-                                @{
-                                    foreach (var p in Model.Module.module_items1.Where(f => f.module.database_table != "users"))
-                                    {
-                                        var datatable = BSAB_RegulatGen.DatabaseHelp.GetModuleDataWhereHtml(p.module, p.database_column + " = '" + data["id"].ToString() + "'", Model.Session);
-                                        var datacount = 0;
-                                        try
-                                        {
-                                            datacount = datatable.Rows.Count;
-                                        }
-                                        catch (Exception ex)
-                                        {
-
-                                        }
-                                        var m = Model.Db.modules.Single(f => f.id == p.module_id);
-                                        <li class="nav-item">
-                                            <a onclick="return loadViewAjax('/Ajax/ModuleRelated?id=@m.id&data=@data["id"].ToString()&column=@p.database_column&return_url=@Model.ReturnUrl','related-container');" href="#" class="nav-link">
-                                                <i class="@m.icon me-3"></i>
-                                                @m.name (@datacount)
-                                            </a>
-                                        </li>
-                                    }
-                                }
-                                @{
-                                    if (Model.AppUser.is_admin == true)
-                                    {
-                                        <li class="nav-item-header opacity-50">Developer Option</li>
-                                        <li class="nav-item">
-                                            <a target="_blank" href="/Module/Developer/?id=@Model.Module.id" class="nav-link">
-                                                <i class="ph-robot me-3"></i>
-                                                Build @Model.Module.name
-                                            </a>
-                                        </li>
-                                    }
-                                }
-
-
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="sidebar-section">
-                        <div class="sidebar-section-header border-bottom">
-                            <span class="fw-semibold">History</span>
-                            <div class="ms-auto">
-                                <a href="#sidebar-updates" class="text-reset" data-bs-toggle="collapse">
-                                    <i class="ph-caret-down collapsible-indicator"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="collapse show" id="sidebar-updates">
-                            <div class="sidebar-section-body">
-
-                                @{
-                                    var list = Model.Db.module_audit_trails.Where(f => f.module == Model.Module.id && f.data_id == dataID);
-                                    foreach (var a in list.OrderByDescending(f => f.audit_date))
-                                    {
-
-                                        try
-                                        {
-
-                                            user auditUser = Model.Db.users.Single(f => f.id == a.audit_user);
-                                            DateTime dt = DateTime.Parse(a.audit_date.ToString());
-                                            <div class="d-flex mb-3">
-                                                @{
-                                                    if (auditUser.photo != null && auditUser.photo != 0)
-                                                    {
-                                                        <div class="status-indicator-container me-3">
-                                                            <img src="/Action/Download/?id=@auditUser.photo" class="rounded-circle" width="40" jeight="40" alt="">
-                                                            <span class="status-indicator bg-success"></span>
-                                                        </div>
-                                                    }
-                                                    else
-                                                    {
-                                                        <a href="#" class="d-inline-flex align-items-center justify-content-center bg-teal text-white lh-1 rounded-pill w-40px h-40px me-3">
-                                                            <span class="letter-icon">@Helper.GetUserLetters(auditUser)</span>
-                                                        </a>
-                                                    }
-                                                }
-                                                <div class="flex-fill">
-                                                    @{
-                                                        if (a.audit_action == "Create")
-                                                        {
-                                                            <p>@auditUser.first_name @auditUser.last_name created this record.</p>
-                                                        }
-                                                        if (a.audit_action == "Update")
-                                                        {
-                                                            <p>@auditUser.first_name @auditUser.last_name updated this record.</p>
-                                                        }
-                                                    }
-                                                    <div class="fs-sm opacity-50">
-                                                        @BSAB_RegulatGen.Helper.GetTimeAgo(dt) &nbsp; &#8226; &nbsp; <a data-bs-toggle="modal" data-bs-target="#auditTrail-@a.id.ToString()" class="btn-success btn-sm"><i class="ph-git-diff "></i></a>
-
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        }
-                                        catch (Exception ex)
-                                        {
-
-                                        }
-                                    }
-                                }
-
-
-
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /latest updates -->
-
-                </div>
-                <!-- /sidebar content -->
-
+@if (showSidebar && note != null)
+{
+    <div class="modal fade" id="module-detail-notes" tabindex="-1" aria-labelledby="module-detail-notes-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2 id="module-detail-notes-title" class="modal-title h5 mb-0">Record notes</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </header>
+                <div class="modal-body module-detail-note">@((string.IsNullOrWhiteSpace(note) ? "No notes have been added." : note))</div>
             </div>
-
-        }
-    }
-
+        </div>
+    </div>
 }
 
+@section SideBarRight {
+    @if (showSidebar)
+    {
+        var links = Model.Db.module_items.Where(item => item.foreign_module_id == Model.Module.id && !item.is_deleted &&
+                !item.module.is_deleted && item.module.database_table != "users" && item.database_column != null && item.database_column != "")
+            .OrderBy(item => item.module.name).ThenBy(item => item.name).ThenBy(item => item.id)
+            .Select(item => new { item.id, item.module_id, ModuleName = item.module.name, item.module.icon, FieldName = item.name, item.database_column })
+            .ToList();
+        var repeatedModules = links.GroupBy(item => item.module_id).Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+        var repeatedFields = links.GroupBy(item => (item.module_id, item.FieldName))
+            .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+        var actions = Model.Module.module_pages.Where(page => page.type == "MODAL-ACTION").OrderBy(page => page.name).ToList();
+        <aside id="module-detail-sidebar" class="sidebar sidebar-end sidebar-expand-xl module-detail-sidebar"
+               data-module-detail-sidebar aria-labelledby="module-detail-sidebar-title">
+            <button type="button" class="btn btn-sidebar-expand sidebar-control sidebar-end-toggle h-100" aria-label="Toggle record navigation">
+                <i class="ph-caret-left" aria-hidden="true"></i>
+            </button>
+            <div class="sidebar-content">
+                <header class="module-detail-sidebar-header">
+                    <div class="module-detail-sidebar-topline">
+                        <h2 class="h6 mb-0" id="module-detail-sidebar-title">Record navigation</h2>
+                        <button type="button" class="btn btn-light btn-icon btn-sm sidebar-mobile-end-toggle d-xl-none" aria-label="Close record navigation">
+                            <i class="ph-x" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="module-detail-record">
+                        <span class="module-detail-icon"><i class="@(Model.Module.icon ?? "ph-file-text")" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>@recordLabel</strong>
+                            <small>@Model.Module.name · #@dataID</small>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="module-detail-sidebar-section" aria-labelledby="module-detail-tools">
+                    <h3 id="module-detail-tools" class="module-detail-sidebar-heading">Record tools</h3>
+                    <div class="module-detail-tool-list">
+                        <button type="button" class="module-detail-tool" data-module-detail-tab="vertical-left-tab-@Model.Page.id">
+                            <i class="ph-pencil-simple" aria-hidden="true"></i> Record form
+                        </button>
+                        @if (note != null)
+                        {
+                            <button type="button" class="module-detail-tool" data-bs-toggle="modal" data-bs-target="#module-detail-notes">
+                                <i class="ph-note" aria-hidden="true"></i> Notes
+                            </button>
+                        }
+                        @if (Model.AppUser.is_admin == true)
+                        {
+                            <a class="module-detail-tool" target="_blank" rel="noopener" asp-controller="Module" asp-action="Developer" asp-route-id="@Model.Module.id">
+                                <i class="ph-wrench" aria-hidden="true"></i> Module designer
+                            </a>
+                        }
+                        <button type="button" class="module-detail-tool text-danger" onclick="deleteAjax('@Model.Module.id','@Model.Id','@Model.ReturnUrl');">
+                            <i class="ph-trash" aria-hidden="true"></i> Delete
+                        </button>
+                    </div>
+                </section>
+
+                @if (actions.Count > 0)
+                {
+                    <section class="module-detail-sidebar-section" aria-labelledby="module-detail-actions" data-module-detail-actions hidden>
+                        <h3 id="module-detail-actions" class="module-detail-sidebar-heading">Actions</h3>
+                        <div class="module-detail-tool-list">
+                            @foreach (var action in actions)
+                            {
+                                <button type="button" class="module-detail-tool" data-module-detail-tab="vertical-left-tab-@action.id" hidden>
+                                    <i class="@(action.icon ?? "ph-lightning")" aria-hidden="true"></i> @action.name
+                                </button>
+                            }
+                        </div>
+                    </section>
+                }
+
+                <section class="module-detail-sidebar-section" aria-labelledby="module-detail-related">
+                    <h3 id="module-detail-related" class="module-detail-sidebar-heading">Related records</h3>
+                    <p class="alert alert-danger px-2 py-1" data-module-related-error role="alert" hidden></p>
+                    @if (links.Count > 0)
+                    {
+                        <div class="module-detail-related-search" data-module-detail-related-search hidden>
+                            <label for="module-detail-related-query" class="visually-hidden">Find related modules</label>
+                            <i class="ph-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="module-detail-related-query" class="form-control form-control-sm" placeholder="Find related modules" autocomplete="off">
+                        </div>
+                        <ul class="module-detail-related-list">
+                            @foreach (var item in links)
+                            {
+                                var fieldLabel = !repeatedModules.Contains(item.module_id) ? null :
+                                    string.IsNullOrWhiteSpace(item.FieldName) || repeatedFields.Contains((item.module_id, item.FieldName))
+                                        ? item.database_column : item.FieldName;
+                                var countUrl = Url.Action("SearchCount", "Module", new { moduleId = item.module_id, relation = item.id, data = dataID });
+                                <li data-module-detail-relation data-module-related-count-url="@countUrl" data-module-related-label="@item.ModuleName @fieldLabel">
+                                    <button type="button" class="module-detail-related-link" aria-haspopup="dialog"
+                                            data-module-related-url="@Url.RouteUrl("ModuleRelated", new { id = item.module_id, relation = item.id, data = dataID, workspace = true })">
+                                        <span class="module-detail-icon"><i class="@(item.icon ?? "ph-folder-simple")" aria-hidden="true"></i></span>
+                                        <span class="module-detail-related-label">
+                                            <strong>@item.ModuleName</strong>
+                                            @if (fieldLabel != null)
+                                            {
+                                                <small>@fieldLabel</small>
+                                            }
+                                        </span>
+                                        <span class="module-detail-count" data-module-related-count aria-hidden="true" title="Loading record count">…</span>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                        <p class="module-detail-sidebar-empty" data-module-detail-related-empty role="status" hidden></p>
+                    }
+                    else
+                    {
+                        <p class="module-detail-sidebar-empty">No related modules.</p>
+                    }
+                </section>
+
+                <details class="module-detail-sidebar-section module-detail-activity" open>
+                    <summary class="module-detail-sidebar-heading">Recent activity</summary>
+                    @if (recentActivity.Count == 0)
+                    {
+                        <p class="module-detail-sidebar-empty">No activity recorded.</p>
+                    }
+                    else
+                    {
+                        <ul class="module-detail-activity-list">
+                            @foreach (var item in recentActivity)
+                            {
+                                var actor = item.audit_user.HasValue ? actors.GetValueOrDefault(item.audit_user.Value) : null;
+                                <li>
+                                    <div>
+                                        <strong>@ActorName(actor)</strong>
+                                        <small>@ActivityLabel(item.audit_action)</small>
+                                        @if (item.audit_date is DateTime date)
+                                        {
+                                            <time datetime="@date.ToString("O")">@date.ToString("dd MMM yyyy HH:mm")</time>
+                                        }
+                                    </div>
+                                    <button type="button" class="btn btn-light btn-icon btn-sm" data-bs-toggle="modal" data-bs-target="#auditTrail-@item.id"
+                                            aria-label="View change details" title="View change details">
+                                        <i class="ph-git-diff" aria-hidden="true"></i>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </details>
+            </div>
+        </aside>
+    }
+}

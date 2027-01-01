@@ -18,14 +18,21 @@ public partial class ModuleController
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> SearchCount(string name, CancellationToken cancellationToken)
+    public async Task<IActionResult> SearchCount(string? name, CancellationToken cancellationToken,
+        Guid? moduleId = null, Guid? relation = null, string? data = null)
     {
-        var (model, error) = ModuleSearchAccess.Open(this, name, null, refreshProfile: false);
+        var related = moduleId.HasValue || relation.HasValue || data != null;
+        if (related && (moduleId == null || moduleId == Guid.Empty || relation == null || data == null))
+            return BadRequest();
+
+        var (model, error) = ModuleSearchAccess.Open(this, name, null, refreshProfile: false, id: moduleId);
         if (error != null) return error;
+        var scope = related ? RelatedModuleScope.Find(model!.Db, model.Module.id, relation, data) : null;
+        if (related && scope == null) return NotFound();
 
         try
         {
-            return Json(new { count = await ModuleSearchRows.Count(model!, cancellationToken) });
+            return Json(new { count = await ModuleSearchRows.Count(model!, cancellationToken, scope) });
         }
         catch (SqlException exception)
         {

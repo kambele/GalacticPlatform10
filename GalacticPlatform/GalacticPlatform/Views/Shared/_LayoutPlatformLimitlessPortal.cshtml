@@ -1029,6 +1029,15 @@
         </div>
         <!-- /main content -->
 
+        @if (ViewData["ModuleDetailsSidebar"] is true)
+        {
+            @await RenderSectionAsync("SideBarRight", required: false)
+        }
+        else
+        {
+            IgnoreSection("SideBarRight");
+        }
+
     </div>
     <!-- /page content -->
     <!-- Demo config -->
@@ -2529,6 +2538,3 @@
 
 </body>
 </html>
-@{
-    IgnoreSection("SideBarRight");
-}

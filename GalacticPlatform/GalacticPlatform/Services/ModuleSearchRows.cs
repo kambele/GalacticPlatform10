@@ -71,13 +71,14 @@ internal static class ModuleSearchRows
         return (rows, hasNext);
     }
 
-    internal static async Task<long> Count(ModuleViewModel model, CancellationToken cancellationToken)
+    internal static async Task<long> Count(ModuleViewModel model, CancellationToken cancellationToken, RelatedModuleScope? relation = null)
     {
         var table = ModuleTextFilter.QuoteTable(model.Module.database_table)!;
         var conditions = VisibleRows(model, table);
         using var connection = new SqlConnection(Helper.GetDataSessionConnectionString(model.Session));
         using var command = connection.CreateCommand();
         command.CommandTimeout = 8;
+        if (relation != null) conditions.Add(relation.Predicate(command, table));
         command.CommandText = $"SELECT COUNT_BIG(*) FROM {table} WHERE {string.Join(" AND ", conditions)}";
         await connection.OpenAsync(cancellationToken);
         return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
