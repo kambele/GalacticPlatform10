@@ -307,11 +307,14 @@
             template.innerHTML = await response.text();
             if (request.signal.aborted) return;
             const results = template.content.querySelector("[data-launch-results]");
-            if (!results) throw new Error("The catalogue response was incomplete.");
+            const sidebar = template.content.querySelector(".launch-sidebar");
+            if (!results || !sidebar) throw new Error("The catalogue response was incomplete.");
 
-            const sidebarOffset = catalogue.querySelector(".launch-sidebar")?.scrollTop ?? 0;
-            catalogue.replaceChildren(results);
-            results.querySelector(".launch-sidebar").scrollTop = sidebarOffset;
+            const previousSidebar = catalogue.querySelector(".launch-sidebar");
+            const sidebarOffset = previousSidebar.scrollTop;
+            previousSidebar.replaceWith(sidebar);
+            sidebar.scrollTop = sidebarOffset;
+            catalogue.querySelector("[data-launch-results]").replaceWith(results);
             loadCounts();
             form.elements.componentId.value = results.dataset.selectedArea;
             const stillSubmitted = searchInput.value === submittedInput;
@@ -326,7 +329,7 @@
             feedback.dataset.launchError = "";
             feedback.setAttribute("role", "alert");
             feedback.textContent = "The catalogue could not be loaded. Try again.";
-            catalogue.prepend(feedback);
+            catalogue.querySelector("[data-launch-results]").prepend(feedback);
         } finally {
             if (pending === request) catalogue.removeAttribute("aria-busy");
         }
