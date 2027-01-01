@@ -1,0 +1,183 @@
+@using BSAB_RegulatGen
+@model ThePlatformCore.ViewModel.WorkflowBuilderWorkspace
+@{
+    Layout = Helper.GetLayout(Model.Session);
+    ViewData["Title"] = Model.Name;
+    ViewData["SubTitle"] = "Workflow builder";
+    ViewData["HidePlatformPageHeading"] = true;
+
+    var selected = Model.SelectedStep;
+    var editorTab = selected?.Id.ToString() ?? "settings";
+    var returnUrl = Url.Action("Builder", "Workflow", new { id = Model.Id, tab = editorTab });
+    var catalogueUrl = Url.Action("Builder", "Workflow");
+    var addTaskReturnUrl = Url.Action("Builder", "Workflow", new { id = Model.Id });
+    var postUrl = Url.Content("~/PostAjax/");
+    var taskOrder = (long)Model.Steps.Where(step => step.SortOrder.HasValue)
+        .Select(step => step.SortOrder!.Value).DefaultIfEmpty(0).Max() + 1;
+    var taskDefaults = taskOrder <= int.MaxValue ? new List<FormValue> { new("sort_order", taskOrder.ToString()) } : null;
+    var taskScope = new List<FormValue> { new("process_definition", Model.Id.ToString()) };
+    var form = new Dictionary<string, string>();
+}
+<link rel="stylesheet" href="~/assets/css/workflow-builder.css" asp-append-version="true">
+<script src="~/assets/js/workflow-builder.js" asp-append-version="true" defer></script>
+
+<section class="workflow-builder" aria-labelledby="workflow-builder-title" data-workflow-builder>
+    <header class="workflow-builder-header card">
+        <div class="workflow-builder-intro">
+            <a class="workflow-builder-back" href="@catalogueUrl" data-workflow-nav>
+                <i class="ph-arrow-left" aria-hidden="true"></i> Workflow definitions
+            </a>
+            <div class="workflow-builder-title-row">
+                <span class="workflow-builder-symbol"><i class="ph-flow-arrow" aria-hidden="true"></i></span>
+                <h1 id="workflow-builder-title">@Model.Name</h1>
+                <span class="workflow-state @(Model.IsActive ? "workflow-state-active" : "")">@(Model.IsActive ? "Active" : "Inactive")</span>
+            </div>
+            @if (Model.Description != null)
+            {
+                <p class="workflow-builder-description">@Model.Description</p>
+            }
+            @if (Model.LinkedModule != null || Model.Trigger != null)
+            {
+                <dl class="workflow-builder-facts">
+                    @if (Model.LinkedModule != null)
+                    {
+                        <div><dt>Module</dt><dd>@Model.LinkedModule</dd></div>
+                    }
+                    @if (Model.Trigger != null)
+                    {
+                        <div><dt>Trigger</dt><dd>@Model.Trigger</dd></div>
+                    }
+                </dl>
+            }
+        </div>
+        <div class="workflow-builder-actions">
+            <a class="btn btn-light @(selected == null ? "active" : "")" asp-action="Builder" asp-route-id="@Model.Id"
+               asp-route-tab="settings" aria-current="@(selected == null ? "page" : null)" data-workflow-nav>
+                <i class="ph-gear me-1" aria-hidden="true"></i> Workflow settings
+            </a>
+            @if (Model.AddTaskPage != null)
+            {
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#workflow-add-task">
+                    <i class="ph-plus me-1" aria-hidden="true"></i> Add task
+                </button>
+            }
+        </div>
+    </header>
+
+    <div class="workflow-builder-grid">
+        <nav class="workflow-builder-steps card" aria-labelledby="workflow-steps-title">
+            <div class="workflow-panel-header">
+                <h2 id="workflow-steps-title" class="h6 mb-0">Task sequence</h2>
+                <span class="workflow-step-count" data-workflow-count aria-live="polite">@Model.Steps.Count @(Model.Steps.Count == 1 ? "task" : "tasks")</span>
+            </div>
+            @if (Model.Steps.Count > 0)
+            {
+                <div class="workflow-step-search" data-workflow-filter hidden>
+                    <label class="visually-hidden" for="workflow-task-filter">Find a task by name or role</label>
+                    <i class="ph-magnifying-glass" aria-hidden="true"></i>
+                    <input class="form-control" id="workflow-task-filter" type="search" placeholder="Find a task" autocomplete="off">
+                </div>
+                <ol class="workflow-step-list" aria-label="Tasks in sort order">
+                    @for (var index = 0; index < Model.Steps.Count; index++)
+                    {
+                        var step = Model.Steps[index];
+                        var state = step.IsActive ? "Active" : "Inactive";
+                        <li data-workflow-step="@($"{step.Name} {step.Role} {state}")">
+                            <a class="workflow-step" asp-action="Builder" asp-route-id="@Model.Id" asp-route-tab="@step.Id"
+                               aria-current="@(selected?.Id == step.Id ? "step" : null)" data-workflow-nav>
+                                <span class="workflow-step-index" aria-hidden="true">@(index + 1)</span>
+                                <span class="workflow-step-label">
+                                    <strong>@step.Name</strong>
+                                    <small>@step.Role</small>
+                                </span>
+                                <span class="workflow-step-state">
+                                    <i class="@(step.IsActive ? "ph-check-circle text-success" : "ph-pause-circle text-muted")" aria-hidden="true" title="@state"></i>
+                                    <span class="visually-hidden">@state</span>
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ol>
+                <p class="workflow-step-empty text-muted" data-workflow-no-matches hidden>No tasks match your search.</p>
+            }
+            else
+            {
+                <div class="workflow-step-empty text-muted">
+                    <p>No tasks have been added.</p>
+                    @if (Model.AddTaskPage != null)
+                    {
+                        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#workflow-add-task">
+                            <i class="ph-plus me-1" aria-hidden="true"></i> Add first task
+                        </button>
+                    }
+                </div>
+            }
+        </nav>
+
+        <section class="workflow-builder-editor card" aria-labelledby="workflow-editor-title" data-workflow-editor>
+            <header class="workflow-panel-header workflow-editor-header">
+                <div>
+                    <h2 id="workflow-editor-title" class="h5 mb-0">@(selected?.Name ?? "Workflow settings")</h2>
+                    @if (selected != null)
+                    {
+                        <p class="workflow-editor-meta">
+                            <span><i class="ph-users" aria-hidden="true"></i> @selected.Role</span>
+                            @if (selected.SortOrder is int sortOrder)
+                            {
+                                <span>Sort order @sortOrder</span>
+                            }
+                            <span class="workflow-state @(selected.IsActive ? "workflow-state-active" : "")">@(selected.IsActive ? "Active" : "Inactive")</span>
+                        </p>
+                    }
+                </div>
+                @if (selected == null && Model.CanEdit)
+                {
+                    <button type="button" class="btn btn-light btn-sm text-danger" data-workflow-delete
+                            data-module-id="@Model.DefinitionModuleId" data-workflow-id="@Model.Id" data-return-url="@catalogueUrl">
+                        <i class="ph-trash me-1" aria-hidden="true"></i> Delete workflow
+                    </button>
+                }
+                else if (Model.EditorPage != null && !Model.CanEdit)
+                {
+                    <span class="workflow-state">Read only</span>
+                }
+            </header>
+
+            @if (Model.EditorPage != null)
+            {
+                <div class="workflow-builder-form">
+                    @Html.Raw(BuilderHelper.Form2html(Model.EditorPage, "WorkflowEditor", returnUrl, form,
+                        Model.Session, Model.EditorRow, selected == null ? null : taskScope,
+                        IsReadOnly: !Model.CanEdit, showSubModule: false, showTitle: false, action: postUrl,
+                        silentSave: false, silentAdd: false, autoCols: true, showCard: false))
+                </div>
+            }
+            else
+            {
+                <p class="workflow-step-empty text-muted">No form is available for this selection.</p>
+            }
+        </section>
+    </div>
+
+    @if (Model.AddTaskPage != null)
+    {
+        <div id="workflow-add-task" class="modal fade" tabindex="-1" aria-labelledby="workflow-add-task-title" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <header class="modal-header">
+                        <h2 id="workflow-add-task-title" class="h5 modal-title">Add task</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </header>
+                    <div class="modal-body workflow-builder-form">
+                        @Html.Raw(BuilderHelper.Form2html(Model.AddTaskPage, "WorkflowNewTask", addTaskReturnUrl, form,
+                            Model.Session, null, taskScope, taskDefaults, showSubModule: false, showTitle: false,
+                            action: postUrl, modalID: "workflow-add-task", silentSave: false, silentAdd: false,
+                            autoCols: true, showCard: false))
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+@section SideBarRight { }

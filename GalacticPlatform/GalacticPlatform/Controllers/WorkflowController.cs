@@ -21,7 +21,7 @@ using ThePlatformCore.ViewModel;
 namespace ThePlatformCore.Controllers
 {
     [Authorize]
-    public class WorkflowController : Controller
+    public partial class WorkflowController : Controller
     {
         private readonly ILogger<HomeController> _logger;
         private readonly IWebHostEnvironment _hostEnvironment;
@@ -146,10 +146,12 @@ namespace ThePlatformCore.Controllers
             return View(model);
         }
 
-        public ActionResult Builder(string id, string tab)
+        public async Task<IActionResult> Builder(string? id, string? tab, CancellationToken cancellationToken)
         {
+            if (!string.IsNullOrWhiteSpace(id))
+                return await OpenBuilderWorkspace(id, tab, cancellationToken);
+
             WorkflowViewModel model = new WorkflowViewModel();
-            model.Id = id;
             Dictionary<string, object> sessions = new Dictionary<string, object>();
             foreach (var s in HttpContext.Session.Keys)
             {
@@ -158,15 +160,7 @@ namespace ThePlatformCore.Controllers
             }
             if (!sessions.ContainsKey("ConnectionString"))
             {
-                if (id != null)
-                {
-                    return Redirect("/identity/Account/Login?ReturnUrl=/Workflow/Builder/?id=" + id);
-                }
-                else
-                {
-                    return Redirect("/identity/Account/Login?ReturnUrl=/Workflow/Builder");
-                }
-
+                return Redirect("/identity/Account/Login?ReturnUrl=/Workflow/Builder");
             }
             db = new BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
             AppUser = db.users.Single(f => f.username == User.Identity.Name);
@@ -195,37 +189,8 @@ namespace ThePlatformCore.Controllers
             model.AppUser = AppUser;
             model.Db = db;
             //model.Title = "Module Developer - " + model.Module.name;
-            model.ReturnUrl = Url.Action("Builder", "Workflow", new { id = id, tab = tab });
-            if (id == null)
-            {
-                model.DataTable = DatabaseHelp.GetModuleDataWhereHtml(model.Module, "", sessions);
-            }
-            else
-            {
-                var index = Guid.Parse(id);
-                var rows = DatabaseHelp.GetModuleDataWhereHtml(model.Module, " id = '" + id + "'", sessions).Rows;
-                var r = rows[0];
-                model.DataRow = r;
-                ViewBag.EditProcessDef = BuilderHelper.Form3html(model.Module.module_pages.First(f => f.page_type_id == 2), "Edit-" + r["id"].ToString(), model.ReturnUrl, null, model.Session, r, null, null, false, null, null, false, false, "/PostAjax/", "Edit-" + r["id"].ToString, true, false, false,true,2);
-                //ViewBag.AddTaskDef = BuilderHelper.Form2html(model.Db.modules.Single(f => f.slug == "task_definitions").module_pages.First(f => f.page_type_id == 1), "Add-" + r["id"].ToString(), model.ReturnUrl, null, model.Session, r, null, null, false, null, null, false, true, "/PostAjax/", "Add-" + r["id"].ToString, true, false, false);
-                List<FormValue> hiddens = new List<FormValue>();
-                hiddens.Add(new FormValue("process_definition", r["id"].ToString()));
-                ViewBag.AddTaskDef = BSAB_RegulatGen.BuilderHelper.ModalFormHtml(model.Db.modules.Single(f => f.slug == "task_definitions").module_pages.First(f => f.page_type_id == 1), "Create New Task Definition", "AddProcessDef", model.Form, model.Session, "AddTaskDef", model.ReturnUrl, "Create New Task Definition", "icon-add", "d-flex align-items-center text-body", null, hiddens, null, true, false, true, true,"/PostAjax/",true, true, 1,"lg",false);
-                ViewBag.EditWorkflowDef = BSAB_RegulatGen.BuilderHelper.ModalFormHtml(model.Module.module_pages.First(f => f.page_type_id == 2), "Edit Workflow: " + model.DataRow[m.alias].ToString(), "EditProcessDef", model.Form, model.Session, "EditProcessDef", model.ReturnUrl, "Edit", "icon-pencil", "d-flex align-items-center text-body", model.DataRow, hiddens, null, false, false, true, true,"/PostAjax/",true, true, 1,"lg",false);
-
-
-                if (r != null)
-                {
-                    if (r["module"] != null)
-                    {
-                        var wmid = Guid.Parse(r["module"].ToString());
-                        model.WorkflowModule = db.modules.Single(f => f.id == wmid);
-                    }
-                }
-            
-            
-            }
-
+            model.ReturnUrl = Url.Action("Builder", "Workflow");
+            model.DataTable = DatabaseHelp.GetModuleDataWhereHtml(model.Module, "", sessions);
 
             model.platformSystems = BSAB_RegulatGen.Helper.GetPlatformSystem();
             var createWorkflow = model.Module.module_pages.First(f => f.page_type_id == 1);
