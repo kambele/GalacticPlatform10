@@ -19,7 +19,7 @@ using ThePlatformCore.ViewModel;
 namespace ThePlatformCore.Controllers
 {
 	[Authorize]
-	public class ActionController : Controller
+	public partial class ActionController : Controller
     {
         private readonly ILogger<HomeController> _logger;
         private readonly IWebHostEnvironment _hostEnvironment;
@@ -46,8 +46,10 @@ namespace ThePlatformCore.Controllers
 
         }
         // GET: ActionController
-        public ActionResult Index(string name,string actionName, string page, string data, string modalID, string return_url, string prefix, string formID, string module,string param, string autoCols, string hiddens, string silentSave, string silentAdd, string slug, string colSize, string isReadyOnly)
+        public async Task<IActionResult> Index(string name,string actionName, string page, string data, string modalID, string return_url, string prefix, string formID, string module,string param, string autoCols, string hiddens, string silentSave, string silentAdd, string slug, string colSize, string isReadyOnly, CancellationToken cancellationToken)
         {
+            if (string.Equals(actionName, "load-module-files", StringComparison.OrdinalIgnoreCase))
+                return await ModuleFiles(page, data, param, cancellationToken);
 
             ViewBag.ActionName = actionName;
             ViewBag.Page = page;
@@ -362,40 +364,13 @@ namespace ThePlatformCore.Controllers
         }
 
         [AllowAnonymous]
-        public IActionResult Download([FromQuery] int id)
-        {
-            Dictionary<string, object> sessions = new Dictionary<string, object>();
-            foreach (var s in HttpContext.Session.Keys)
-            {
-                sessions.Add(s, HttpContext.Session.GetString(s));
+        public Task<IActionResult> Download([FromQuery] long id, CancellationToken cancellationToken) =>
+            LegacyAttachment(id, download: true, cancellationToken);
 
-            }
-            db = new BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
-            //AppUser = db.users.Single(f => f.username == User.Identity.Name);
-            var file = db.files.Single(f => f.id == id);
-            var content = new System.IO.MemoryStream(file.content);
-            var contentType = file.content_type;
-            var fileName = file.filename;
-            return File(content, contentType, fileName);
-        }
-		[AllowAnonymous]
-		public IActionResult Image([FromQuery] int id)
-		{
-			Dictionary<string, object> sessions = new Dictionary<string, object>();
-			foreach (var s in HttpContext.Session.Keys)
-			{
-				sessions.Add(s, HttpContext.Session.GetString(s));
-			}
+        [AllowAnonymous]
+        public Task<IActionResult> Image([FromQuery] long id, CancellationToken cancellationToken) =>
+            LegacyAttachment(id, download: false, cancellationToken);
 
-			db = new BSABEntities(BSAB_RegulatGen.Helper.GetSessionConnectionString(sessions));
-
-			var file = db.files.Single(f => f.id == id);
-
-			return File(
-				file.content,          // byte[]
-				file.content_type      // e.g. "image/png", "image/jpeg"
-			);
-		}
 		[AllowAnonymous]
         public IActionResult Document([FromQuery] Guid module, Guid field, int data, Guid pfield)
         {

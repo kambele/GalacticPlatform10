@@ -1,0 +1,115 @@
+@model ThePlatformCore.ViewModel.ModuleAttachmentPanel
+@using ThePlatformCore.Services
+@{
+    var formId = "record-files-" + Guid.NewGuid().ToString("N");
+    var route = new { page = Model.PageId, data = Model.RecordId };
+    var groups = new[] { (Key: "ALL", Label: "All files"), (Key: "IMAGE", Label: "Images"), (Key: "DOCUMENT", Label: "Documents"), (Key: "AUDIO", Label: "Audio"), (Key: "VIDEO", Label: "Video") };
+    var counts = Model.Files.GroupBy(file => file.Format.Category).ToDictionary(group => group.Key, group => group.Count());
+
+    static string FileSize(long? bytes) => bytes switch
+    {
+        null => "",
+        < 1024 => $"{bytes:N0} B",
+        < 1024 * 1024 => $"{bytes.Value / 1024d:N1} KB",
+        _ => $"{bytes.Value / (1024d * 1024d):N1} MB"
+    };
+}
+<div class="module-attachments" data-module-attachments
+     data-attachments-url="@Url.Action("Index", "Action", new { actionName = "load-module-files", page = Model.PageId, data = Model.RecordId, param = Model.Category })"
+     data-attachments-category="@Model.Category">
+    <header class="module-attachments-heading">
+        <h2 class="h5 mb-0">Record attachments</h2>
+        <span class="text-muted" data-attachments-result-count>@Model.Files.Count.ToString("N0") files</span>
+    </header>
+
+    @if (Model.CanUpload)
+    {
+        <form class="module-attachment-upload" method="post" enctype="multipart/form-data"
+              action="@Url.Action("UploadModuleFile", "Action", route)" data-attachment-upload>
+            @Html.AntiForgeryToken()
+            <div class="module-attachment-drop" data-attachment-drop>
+                <label for="@(formId + "-file")" class="form-label fw-semibold">
+                    <i class="ph-cloud-arrow-up me-1" aria-hidden="true"></i> Choose or drop a file
+                </label>
+                <input id="@(formId + "-file")" type="file" name="upload" class="form-control"
+                       accept="@ModuleAttachmentTypes.AcceptedExtensions" aria-describedby="@(formId + "-limit")" required>
+                <small id="@(formId + "-limit")" class="text-muted">Images, PDFs, Office documents, audio and video up to 25 MB.</small>
+            </div>
+            <div>
+                <label for="@(formId + "-title")" class="form-label">Title <span class="text-muted">(optional)</span></label>
+                <input id="@(formId + "-title")" class="form-control" type="text" name="title" maxlength="240">
+            </div>
+            <button class="btn btn-primary" type="submit">
+                <i class="ph-upload-simple me-1" aria-hidden="true"></i> Upload
+            </button>
+        </form>
+    }
+    <div data-attachment-feedback role="status" aria-live="polite" hidden></div>
+
+    <div class="module-attachment-categories" role="group" aria-label="File categories">
+        @foreach (var group in groups)
+        {
+            var selected = Model.Category == group.Key;
+            var count = group.Key == "ALL" ? Model.Files.Count : counts.GetValueOrDefault(group.Key);
+            <button type="button" class="btn btn-sm @(selected ? "btn-primary" : "btn-light")" data-attachment-category="@group.Key"
+                    aria-pressed="@selected.ToString().ToLowerInvariant()">@group.Label <span class="badge">@count.ToString("N0")</span></button>
+        }
+    </div>
+
+    <section class="module-attachment-viewer" data-attachment-viewer aria-labelledby="@(formId + "-preview")" hidden>
+        <div class="module-attachment-viewer-header">
+            <h3 id="@(formId + "-preview")" class="h6 mb-0" data-attachment-viewer-title tabindex="-1"></h3>
+            <div class="d-flex gap-2">
+                <a class="btn btn-light btn-sm" data-attachment-viewer-download>Download</a>
+                <button class="btn btn-light btn-sm btn-icon" type="button" data-attachment-close aria-label="Close preview">
+                    <i class="ph-x" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <div data-attachment-preview-status role="status" class="text-muted"></div>
+        <div data-attachment-media></div>
+    </section>
+
+    <p data-attachment-empty class="module-attachment-empty text-muted"
+       hidden="@(Model.Files.Any(file => Model.Category == "ALL" || file.Format.Category == Model.Category))">No files in this category.</p>
+    <ul class="module-attachment-list" aria-label="Record attachments">
+        @foreach (var file in Model.Files)
+        {
+            var relatedRoute = new { page = Model.PageId, data = Model.RecordId, id = file.Id };
+            var downloadUrl = Url.Action("ViewModuleFile", "Action", new { page = Model.PageId, data = Model.RecordId, id = file.Id, download = true });
+            var icon = file.Format.Category switch
+            {
+                "IMAGE" => "ph-image",
+                "AUDIO" => "ph-headphones",
+                "VIDEO" => "ph-film-strip",
+                _ => "ph-file-text"
+            };
+            <li class="module-attachment-item" data-attachment-item="@file.Format.Category" hidden="@(Model.Category != "ALL" && file.Format.Category != Model.Category)">
+                <span class="module-attachment-icon"><i class="@icon" aria-hidden="true"></i></span>
+                <div class="module-attachment-name">
+                    <strong>@file.Title</strong>
+                    <small>
+                        @if (file.Title != file.Filename) { <span>@file.Filename</span> }
+                        @if (file.Bytes.HasValue) { <span>@FileSize(file.Bytes)</span> }
+                        @if (file.Uploaded is DateTime date) { <time datetime="@date.ToString("O")">@date.ToString("dd MMM yyyy")</time> }
+                    </small>
+                </div>
+                <div class="module-attachment-actions">
+                    <button type="button" class="btn btn-light btn-sm" data-attachment-preview="@file.Format.Preview"
+                            data-file-title="@file.Title" data-file-url="@Url.Action("ViewModuleFile", "Action", relatedRoute)" data-download-url="@downloadUrl"
+                            aria-label="Preview @file.Title">Preview</button>
+                    <a class="btn btn-light btn-sm btn-icon" href="@downloadUrl" title="Download" aria-label="Download @file.Title">
+                        <i class="ph-download-simple" aria-hidden="true"></i>
+                    </a>
+                    @if (Model.CanUpload)
+                    {
+                        <button type="button" class="btn btn-light btn-sm btn-icon text-danger" data-attachment-remove="@Url.Action("RemoveModuleFile", "Action", relatedRoute)"
+                                data-file-title="@file.Title" title="Remove" aria-label="Remove @file.Title">
+                            <i class="ph-trash" aria-hidden="true"></i>
+                        </button>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+</div>

@@ -123,6 +123,8 @@
     <script src="https://cdn.datatables.net/2.0.1/js/dataTables.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/xcash/bootstrap-autocomplete@v2.3.7/dist/latest/bootstrap-autocomplete.min.js"></script>
     <script src="~/assets/js/module-filter-suggestions.js" asp-append-version="true" defer></script>
+    <script src="~/assets/js/module-attachments.js" asp-append-version="true" defer></script>
+    <link rel="stylesheet" href="~/assets/css/module-attachments.css" asp-append-version="true">
     <link rel="stylesheet" href="~/assets/css/module-filter-suggestions.css" asp-append-version="true">
     <style>
         .bootstrap-autocomplete.dropdown-menu {
@@ -463,6 +465,7 @@
         });
         }
         function loadViewAjax(url, container) {
+        if (window.GalacticModuleFiles?.load(url, container)) return;
 
         var view = document.getElementById("more-records");
         if (view != null) {
