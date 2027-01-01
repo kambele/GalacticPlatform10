@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using System.Data;
 @using ThePlatformCore.ViewModel;
 @using ThePlatformCore.Services
@@ -362,11 +362,11 @@
         });
         });
         }
-        function getWorkflow(id,return_url) {
-        $("#workflow-container").empty().append("<h3 style='text-align:center;'>Loading, Please wait...</h3>");
-        return $.get("/Action", { actionName: "get-workflow", data: id, return_url }, function (data, status) {
-        $("#workflow-container").empty().append(data);
-        $('.date').each(function () {
+        function getWorkflow(id, return_url, task, panel) {
+        const target = panel || document.getElementById("workflow-container");
+        return $.get("/Action", { actionName: "get-workflow", data: id, return_url, task, detail: Boolean(panel) }, function (data) {
+        $(target).empty().append(data);
+        $(target).find('.date').each(function () {
         new Datepicker(this, {
         format: 'dd/mm/yyyy',
         container: '.content-inner',
@@ -375,7 +375,7 @@
         nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
         });
         });
-        $('.datetime').each(function () {
+        $(target).find('.datetime').each(function () {
         new Datepicker(this, {
         format: 'dd/mm/yyyy HH:mm',
         container: '.content-inner',
@@ -384,13 +384,13 @@
         nextArrow: document.dir == 'rtl' ? '&larr;' : '&rarr;'
         });
         });
-        $('.select2').each(function () {
+        $(target).find('.select2').each(function () {
         $(this).select2({
         dropdownParent: $(this).parent().parent()
         });
         });
-        $(".summernote").summernote();
-        $('.colorpicker').spectrum({
+        $(target).find(".summernote").summernote();
+        $(target).find('.colorpicker').spectrum({
         flat: false,
         showInitial: true
         });
@@ -434,7 +434,7 @@
         // Basic example
         //
 
-        $('.file-input').fileinput({
+        $(target).find('.file-input').fileinput({
         browseLabel: 'Browse',
         uploadUrl: "http://localhost", // server upload action
         uploadAsync: true,

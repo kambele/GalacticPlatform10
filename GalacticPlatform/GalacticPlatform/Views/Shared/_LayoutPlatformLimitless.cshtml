@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using System.Data;
 @using ThePlatformCore.ViewModel;
 @using ThePlatformCore.Services
@@ -519,16 +519,16 @@
         });
         });
         }
-        function getWorkflow(id,return_url) {
-        $("#workflow-container").empty().append("<h3 style='text-align:center;'>Loading, Please wait...</h3>");
-        return $.get("/Action", { actionName: "get-workflow", data: id, return_url }, function (data, status) {
-        $("#workflow-container").empty().append(data);
-        flatpickr('.date', {
+        function getWorkflow(id, return_url, task, panel) {
+        const target = panel || document.getElementById("workflow-container");
+        return $.get("/Action", { actionName: "get-workflow", data: id, return_url, task, detail: Boolean(panel) }, function (data) {
+        $(target).empty().append(data);
+        flatpickr(target.querySelectorAll('.date'), {
             enableTime: true,
             dateFormat: 'Y-m-d',
             time_24hr: true
         });
-                               document.querySelectorAll('.datetime').forEach(input => {
+                               target.querySelectorAll('.datetime').forEach(input => {
             flatpickr(input, {
                 enableTime: true,
                 dateFormat: 'Y-m-d H:i',
@@ -553,13 +553,13 @@
         });
 
 
-        $('.select2').each(function () {
+        $(target).find('.select2').each(function () {
         $(this).select2({
         dropdownParent: $(this).parent().parent()
         });
         });
-        $(".summernote").summernote();
-        $('.colorpicker').spectrum({
+        $(target).find(".summernote").summernote();
+        $(target).find('.colorpicker').spectrum({
         flat: false,
         showInitial: true
         });
@@ -603,7 +603,7 @@
         // Basic example
         //
 
-        $('.file-input').fileinput({
+        $(target).find('.file-input').fileinput({
         browseLabel: 'Browse',
         uploadUrl: "http://localhost", // server upload action
         uploadAsync: true,

@@ -8,6 +8,7 @@
     const sidebar = document.querySelector("#workboard-sidebar");
     const embedded = board.dataset.workboardEmbedded === "true" && window.parent !== window;
     const returnUrl = new URL(board.dataset.workboardReturnUrl, location.href);
+    let selectionRequest;
     if (!tasks.id) {
         tasks.id = "workflow-container";
         board.querySelector(".workboard-workspace").prepend(tasks);
@@ -33,9 +34,28 @@
     }
 
     function loadTasks() {
+        const requested = new URL(location.href).searchParams.get("task");
         tasks.setAttribute("aria-busy", "true");
-        getWorkflow(board.dataset.workboardId, returnUrl.pathname + returnUrl.search)
-            .done(() => enhanceModalButtons(tasks))
+        const loading = document.createElement("p");
+        loading.className = "text-muted mb-0";
+        loading.setAttribute("role", "status");
+        loading.textContent = "Loading workflow tasks…";
+        tasks.replaceChildren(loading);
+        getWorkflow(board.dataset.workboardId, returnUrl.pathname + returnUrl.search, requested)
+            .done(() => {
+                enhanceModalButtons(tasks);
+                const selected = tasks.querySelector('[data-workboard-select-task][aria-current="step"]');
+                const current = new URL(location.href);
+                if (requested && current.searchParams.get("task") === requested && selected?.dataset.workboardSelectTask !== requested) {
+                    current.searchParams.delete("task");
+                    history.replaceState(history.state, "", current);
+                }
+                const list = selected?.closest(".workflow-step-list");
+                if (list) {
+                    const offset = selected.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+                    if (offset > 0) list.scrollTop += offset + 8;
+                }
+            })
             .fail(() => {
                 const message = document.createElement("p");
                 message.className = "alert alert-warning";
@@ -51,6 +71,75 @@
             })
             .always(() => tasks.removeAttribute("aria-busy"));
     }
+
+    function selectTask(button) {
+        selectionRequest?.abort();
+        if (button.getAttribute("aria-current") === "step") return;
+
+        const panel = tasks.querySelector("#workboard-task-detail");
+        const feedback = tasks.querySelector("[data-workboard-task-error]");
+        const status = tasks.querySelector("[data-workboard-task-status]");
+        const id = button.dataset.workboardSelectTask;
+        const label = button.querySelector("strong").textContent.trim();
+        const next = new URL(returnUrl);
+        next.searchParams.set("task", id);
+        feedback.replaceChildren();
+        panel.setAttribute("aria-busy", "true");
+        status.className = "text-muted mb-2";
+        status.textContent = "Loading " + label + "…";
+        const request = getWorkflow(board.dataset.workboardId, next.pathname + next.search, id, panel);
+        selectionRequest = request;
+        request.done(() => {
+            enhanceModalButtons(panel);
+            tasks.querySelector('[data-workboard-select-task][aria-current="step"]')?.removeAttribute("aria-current");
+            button.setAttribute("aria-current", "step");
+            const current = new URL(location.href);
+            current.searchParams.set("task", id);
+            history.replaceState(history.state, "", current);
+            status.className = "visually-hidden";
+            status.textContent = label + " loaded.";
+            if (matchMedia("(max-width: 767.98px)").matches) {
+                panel.scrollIntoView({ block: "start" });
+                panel.querySelector("[data-workboard-task-title]")?.focus({ preventScroll: true });
+            }
+        }).fail((_, reason) => {
+            if (reason === "abort") {
+                status.textContent = "";
+                return;
+            }
+            status.textContent = "";
+            const error = document.createElement("p");
+            error.className = "alert alert-warning";
+            error.setAttribute("role", "alert");
+            error.textContent = "This task could not be loaded. ";
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "btn btn-light btn-sm";
+            retry.textContent = "Try again";
+            retry.addEventListener("click", () => selectTask(button), { once: true });
+            error.append(retry);
+            feedback.replaceChildren(error);
+        }).always(() => {
+            if (selectionRequest !== request) return;
+            selectionRequest = null;
+            panel.removeAttribute("aria-busy");
+            status.className = "visually-hidden";
+        });
+    }
+
+    tasks.addEventListener("input", event => {
+        if (!event.target.matches("[data-workboard-task-filter]")) return;
+        const query = event.target.value.trim().toLocaleLowerCase();
+        const items = [...tasks.querySelectorAll("[data-workboard-task-filter-text]")];
+        let count = 0;
+        for (const item of items) {
+            item.hidden = !item.dataset.workboardTaskFilterText.toLocaleLowerCase().includes(query);
+            if (!item.hidden) count++;
+        }
+        tasks.querySelector("[data-workboard-task-count]").textContent = query
+            ? count + " of " + items.length + " tasks" : items.length + (items.length === 1 ? " task" : " tasks");
+        tasks.querySelector("[data-workboard-task-no-matches]").hidden = count > 0;
+    });
 
     function enhanceModalButtons(root) {
         for (const trigger of root.querySelectorAll('a[data-bs-toggle="modal"]:not([href])')) {
@@ -74,14 +163,28 @@
         closeMobileSidebar();
         taskTab?.click();
         (taskTab ?? tasks).scrollIntoView({ block: "nearest" });
-        if (taskTab) taskTab.focus({ preventScroll: true });
+        const selected = tasks.querySelector('[data-workboard-select-task][aria-current="step"]');
+        (selected?.getClientRects().length ? selected : taskTab)?.focus({ preventScroll: true });
     });
 
     document.addEventListener("show.bs.modal", event => {
         const modal = event.target;
         const withinBoard = ".modal, #workboard-sidebar, [data-workboard-id]";
-        if (modal.parentElement.closest(withinBoard) || event.relatedTarget?.closest(withinBoard)) {
-            if (modal.parentElement !== document.body) document.body.append(modal);
+        if (modal.parentElement?.closest(withinBoard) || event.relatedTarget?.closest(withinBoard)) {
+            if (modal.parentElement !== document.body) {
+                const position = document.createComment("Workboard modal");
+                modal.before(position);
+                document.body.append(modal);
+                modal.addEventListener("hidden.bs.modal", function restore(event) {
+                    if (event.target !== modal) return;
+                    modal.removeEventListener("hidden.bs.modal", restore);
+                    if (position.isConnected) position.replaceWith(modal);
+                    else {
+                        window.bootstrap.Modal.getInstance(modal)?.dispose();
+                        modal.remove();
+                    }
+                });
+            }
             closeMobileSidebar();
         }
     }, true);
@@ -102,8 +205,10 @@
         if (!value) return value;
         const destination = new URL(value, location.href);
         if (destination.origin !== returnUrl.origin || destination.pathname !== returnUrl.pathname) return value;
-        const tab = new URL(location.href).searchParams.get("tab");
-        if (tab) destination.searchParams.set("tab", tab);
+        const current = new URL(location.href).searchParams;
+        for (const name of ["tab", "task"]) {
+            if (current.has(name)) destination.searchParams.set(name, current.get(name));
+        }
         return destination.pathname + destination.search;
     }
 
@@ -117,12 +222,15 @@
         const expanded = card.classList.toggle("card-fullscreen");
         button.setAttribute("aria-pressed", String(expanded));
         button.setAttribute("aria-label", expanded ? "Exit task fullscreen" : "Expand task");
-        const details = card.querySelector(":scope > .collapse");
-        if (expanded) window.bootstrap.Collapse.getOrCreateInstance(details, { toggle: false }).show();
         board.closest(".content-inner")?.classList.toggle("overflow-hidden", expanded);
     }
 
     tasks.addEventListener("click", event => {
+        const selection = event.target.closest("[data-workboard-select-task]");
+        if (selection) {
+            selectTask(selection);
+            return;
+        }
         const button = event.target.closest("[data-workboard-expand]");
         if (button) toggleTask(button);
     });

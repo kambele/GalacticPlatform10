@@ -1,12 +1,12 @@
-.workflow-builder {
+.workflow-builder, .workboard-task-workspace {
     --workflow-border: var(--border-color, #dbe3ee);
     --workflow-muted: var(--secondary-color, #52657b);
     --workflow-accent: var(--primary, #245db6);
     --workflow-surface: var(--card-bg, #fff);
     --workflow-tint: color-mix(in srgb, var(--workflow-accent) 8%, var(--workflow-surface));
-    margin-block: .35rem 1.5rem;
     min-width: 0;
 }
+.workflow-builder { margin-block: .35rem 1.5rem; }
 .workflow-builder [hidden] { display: none !important; }
 .workflow-builder-header {
     display: flex;

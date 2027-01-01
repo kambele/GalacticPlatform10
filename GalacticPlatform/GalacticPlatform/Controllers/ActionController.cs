@@ -51,6 +51,8 @@ namespace ThePlatformCore.Controllers
         {
             if (string.Equals(actionName, "load-module-files", StringComparison.OrdinalIgnoreCase))
                 return await ModuleFiles(page, data, param, cancellationToken);
+            if (string.Equals(actionName, "get-workflow", StringComparison.OrdinalIgnoreCase))
+                return await GetWorkboardTasks(data, return_url, cancellationToken);
 
             ViewBag.ActionName = actionName;
             ViewBag.Page = page;
@@ -130,18 +132,6 @@ namespace ThePlatformCore.Controllers
             model.ReturnUrl = return_url;
             model.Session = sessions;
 
-            if (actionName == "get-workflow")
-            {
-                Response.Headers.CacheControl = "no-store";
-                if (!long.TryParse(data, out var workItemId) || workItemId <= 0) return BadRequest();
-                var processPage = WorkflowQueueData.ProcessPage(db, sessions);
-                if (processPage == null) return Forbid();
-                var process = await ModuleSearchRows.Find(new ModuleViewModel { Module = processPage.module, Page = processPage, Session = sessions },
-                    workItemId.ToString(System.Globalization.CultureInfo.InvariantCulture), null, cancellationToken);
-                if (process == null) return NotFound();
-                ViewBag.WorkflowProcess = process;
-                if (!Url.IsLocalUrl(return_url)) model.ReturnUrl = Url.Action("Workboard", "Workflow", new { id = workItemId });
-            }
             
 
             if (actionName == "deploy-module")

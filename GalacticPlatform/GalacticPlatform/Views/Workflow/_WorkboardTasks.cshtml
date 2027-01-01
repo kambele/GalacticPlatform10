@@ -1,0 +1,66 @@
+@model ThePlatformCore.ViewModel.WorkboardTaskSequence
+
+<div class="workboard-task-workspace">
+    <nav class="workflow-builder-steps card" aria-labelledby="workboard-sequence-heading">
+        <header class="workflow-panel-header">
+            <h2 id="workboard-sequence-heading" class="h6 mb-0">Task sequence</h2>
+            <span class="workflow-step-count" data-workboard-task-count aria-live="polite">
+                @Model.Steps.Count @(Model.Steps.Count == 1 ? "task" : "tasks")
+            </span>
+        </header>
+        @if (Model.Steps.Count > 0)
+        {
+            <div class="workflow-step-search">
+                <label class="visually-hidden" for="workboard-task-filter">Find a task</label>
+                <i class="ph-magnifying-glass" aria-hidden="true"></i>
+                <input id="workboard-task-filter" class="form-control" type="search" placeholder="Find a task"
+                       data-workboard-task-filter aria-controls="workboard-task-sequence" autocomplete="off">
+            </div>
+            <ol class="workflow-step-list" id="workboard-task-sequence">
+                @for (var index = 0; index < Model.Steps.Count; index++)
+                {
+                    var step = Model.Steps[index];
+                    var current = step.Id == Model.CurrentTaskId;
+                    var stateIcon = step.StatusId switch
+                    {
+                        2 => "ph-play-circle text-primary",
+                        3 => "ph-x-circle text-danger",
+                        4 => "ph-check-circle text-success",
+                        5 => "ph-pause-circle text-warning",
+                        6 => "ph-arrow-u-up-left text-info",
+                        _ => "ph-clock text-muted"
+                    };
+                    <li data-workboard-task-filter-text="@($"{step.Name} {step.Role} {step.Assignee} {step.Status}")">
+                        <button class="workflow-step" type="button" data-workboard-select-task="@step.Id"
+                                aria-controls="workboard-task-detail" aria-current="@(Model.Selected?.Step.Id == step.Id ? "step" : null)">
+                            <span class="workflow-step-index" aria-hidden="true">@(index + 1)</span>
+                            <span class="workflow-step-label">
+                                <strong>@step.Name</strong>
+                                <small>@(step.Role ?? step.Assignee ?? "Unassigned")</small>
+                            </span>
+                            <span class="workflow-step-state" title="@(current ? $"{step.Status} · Current task" : step.Status)">
+                                <i class="@stateIcon" aria-hidden="true"></i>
+                                <span class="visually-hidden">@step.Status@(current ? ", current task" : "")</span>
+                            </span>
+                        </button>
+                    </li>
+                }
+            </ol>
+            <p class="workflow-step-empty text-muted" data-workboard-task-no-matches hidden>No tasks match your search.</p>
+        }
+        else
+        {
+            <p class="workflow-step-empty text-muted">No tasks have been created for this work item.</p>
+        }
+    </nav>
+    @if (Model.Selected != null)
+    {
+        <div class="workboard-task-main">
+            <p class="visually-hidden" role="status" data-workboard-task-status></p>
+            <div data-workboard-task-error></div>
+            <section id="workboard-task-detail" aria-label="Selected task">
+                <partial name="~/Views/Workflow/_WorkboardTask.cshtml" model="Model.Selected" />
+            </section>
+        </div>
+    }
+</div>
