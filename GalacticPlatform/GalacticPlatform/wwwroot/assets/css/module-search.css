@@ -10,6 +10,9 @@
 .module-search-heading { margin-bottom: 1.15rem; }
 .module-search-heading h1 { font-size: clamp(1.25rem, 2.2vw, 1.7rem); margin-bottom: .2rem; overflow-wrap: anywhere; }
 .module-search-results-header { background: var(--light, #f5f7fb); }
+.module-search-results-modal .modal-title { overflow-wrap: anywhere; }
+.module-search-results-modal .module-search-results { margin: 0; border: 0; box-shadow: none; }
+.module-search-results-modal .module-search-results > .card-header { display: none; }
 .module-search-toolbar {
     display: grid;
     grid-template-columns: minmax(10rem, 2fr) repeat(2, minmax(7rem, 1fr)) minmax(7rem, .8fr) auto auto;

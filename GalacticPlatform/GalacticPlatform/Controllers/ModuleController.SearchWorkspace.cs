@@ -11,9 +11,10 @@ public partial class ModuleController
 {
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public IActionResult Search(string name, string? menu)
+    public IActionResult Search(string name, string? menu, bool launch = false)
     {
         var (model, error) = OpenSearchModule(name, menu);
+        ViewData["LaunchSearch"] = launch;
         return error ?? View(model);
     }
 

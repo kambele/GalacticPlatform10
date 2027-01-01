@@ -73,7 +73,7 @@
                     @foreach (var module in area.Matches)
                     {
                         <li>
-                            <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug">
+                            <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug" asp-route-launch="true">
                                 <span class="launch-module-icon"><i class="@module.Icon" aria-hidden="true"></i></span>
                                 <span>@module.Name</span>
                                 <i class="ph-arrow-up-right" aria-hidden="true"></i>

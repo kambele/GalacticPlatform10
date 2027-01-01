@@ -8,14 +8,19 @@
     const status = workspace.querySelector("[data-module-search-status]");
     const errorBox = workspace.querySelector("[data-module-search-error]");
     const start = workspace.querySelector("[data-module-search-start]");
+    const filtersButton = workspace.querySelector("[data-module-search-open-filters]");
     const filterModal = workspace.querySelector("[data-module-search-filter]");
     const filterBody = workspace.querySelector("[data-module-search-filter-body]");
+    const resultsModal = workspace.querySelector("[data-module-search-results-modal]");
+    const resultsButton = workspace.querySelector("[data-module-search-open-results]");
     const createSlot = workspace.querySelector("[data-module-search-create-slot]");
     const recordRows = new WeakMap();
     let rowsRequest;
     let filterRequest;
     let filtersLoaded = false;
+    let filtersApplied = false;
     let applied = new URLSearchParams();
+    const showFullscreenResults = resultsModal ? initializeResultsModal() : null;
 
     async function request(url, options = {}) {
         const response = await fetch(url, { cache: "no-store", ...options });
@@ -38,7 +43,7 @@
         container.hidden = false;
     }
 
-    async function loadRows(page, options = applied, focus = false) {
+    async function loadRows(page, options = applied, focus = false, fullscreen = false) {
         rowsRequest?.abort();
         const controller = new AbortController();
         rowsRequest = controller;
@@ -72,14 +77,74 @@
             toolbar.hidden = false;
             applied = options;
             status.textContent = rows.querySelector("[data-module-search-page]").dataset.moduleResultSummary;
-            if (focus) status.focus();
+            if (resultsButton) resultsButton.hidden = false;
+            if (fullscreen) showFullscreenResults();
+            else if (focus) status.focus();
         } catch {
             if (controller.signal.aborted) return;
             status.textContent = "";
-            showError(errorBox, "The records could not be loaded.", () => loadRows(page, options, focus));
+            showError(errorBox, "The records could not be loaded.", () => loadRows(page, options, focus, fullscreen));
         } finally {
             if (rowsRequest === controller) rows.removeAttribute("aria-busy");
         }
+    }
+
+    function initializeResultsModal() {
+        const home = document.createComment("module results");
+        results.before(home);
+        const modalBody = resultsModal.querySelector("[data-module-search-results-body]");
+        const dialog = bootstrap.Modal.getOrCreateInstance(resultsModal);
+        let child = null;
+
+        function show(focusTarget = status) {
+            if (document.querySelector(".modal.show")) return;
+            modalBody.append(results);
+            dialog.show();
+            (focusTarget.getClientRects().length ? focusTarget : status).focus({ preventScroll: true });
+        }
+
+        resultsButton.addEventListener("click", () => show());
+        resultsModal.addEventListener("hidden.bs.modal", event => {
+            if (event.target !== resultsModal) return;
+            // Bootstrap's dialog links hide the results before opening the next dialog.
+            queueMicrotask(() => {
+                if (child || resultsModal.classList.contains("show")) return;
+                home.after(results);
+                resultsButton.focus({ preventScroll: true });
+            });
+        });
+
+        document.addEventListener("show.bs.modal", event => {
+            const next = event.target;
+            const trigger = event.relatedTarget;
+            if (next === resultsModal || !(trigger instanceof Element) || !resultsModal.contains(trigger)) return;
+
+            child = next;
+            const dropdown = trigger.closest(".dropdown-menu")?.parentElement.querySelector('[data-bs-toggle="dropdown"]');
+            if (dropdown) bootstrap.Dropdown.getInstance(dropdown)?.hide();
+            dialog.hide();
+
+            // The record dialog already moves to the body in configureRecordModal.
+            const position = resultsModal.contains(next) && !next.classList.contains("module-search-record-modal")
+                ? document.createComment("result action dialog") : null;
+            if (position) {
+                next.before(position);
+                document.body.append(next);
+            }
+
+            next.addEventListener("hidden.bs.modal", function resume(event) {
+                if (event.target !== next) return;
+                next.removeEventListener("hidden.bs.modal", resume);
+                queueMicrotask(() => {
+                    if (position) position.replaceWith(next);
+                    child = null;
+                    if (next === filterModal && filtersApplied) home.after(results);
+                    else show(dropdown || trigger);
+                });
+            });
+        }, true);
+
+        return show;
     }
 
     function enhanceRecordTables() {
@@ -242,12 +307,13 @@
             const response = await request(form.action, { method: "POST", body: new FormData(form) });
             const data = await response.json();
             if (data.status !== "success") throw new Error("Filters could not be applied.");
+            filtersApplied = true;
             bootstrap.Modal.getInstance(filterModal)?.hide();
             const clear = form.querySelector("a[id^='filter-clear-']");
             if (clear) clear.style.display = "";
             toolbar.elements.q.value = "";
             toolbar.elements.field.value = "";
-            loadRows(1, new URLSearchParams(new FormData(toolbar)));
+            loadRows(1, new URLSearchParams(new FormData(toolbar)), false, Boolean(resultsModal));
         } catch {
             const message = document.createElement("p");
             message.className = "alert alert-danger";
@@ -311,7 +377,10 @@
         if (selection && !selection.isCollapsed && selection.containsNode(row, true)) return;
         bootstrap.Modal.getOrCreateInstance(record.modal).show(record.open);
     });
-    filterModal.addEventListener("show.bs.modal", loadFilters);
+    filterModal.addEventListener("show.bs.modal", () => {
+        filtersApplied = false;
+        loadFilters();
+    });
     filterModal.addEventListener("hidden.bs.modal", () => {
         const pending = filterRequest;
         filterRequest = null;
@@ -320,10 +389,11 @@
         filterBody.removeAttribute("aria-busy");
     });
     workspace.querySelector("[data-module-search-create]")?.addEventListener("click", openCreate);
-    workspace.querySelector("[data-module-search-browse]").addEventListener("click", () => loadRows(1));
+    workspace.querySelector("[data-module-search-browse]").addEventListener("click", () => loadRows(1, applied, false, Boolean(resultsModal)));
     status.tabIndex = -1;
 
-    if (workspace.dataset.hasFilters === "true") {
+    if (resultsModal) filtersButton.click();
+    else if (workspace.dataset.hasFilters === "true") {
         if (!window.IntersectionObserver) loadRows(1);
         else {
             const observer = new IntersectionObserver(entries => {

@@ -10,6 +10,7 @@
     var columns = ThePlatformCore.Services.ModuleSearchRows.Columns(Model.Page);
     var canAdd = Model.Module.module_pages.Any(item => item.page_type_id == 1);
     var hasFilters = Model.Session.ContainsKey(Model.Module.id + "SearchWhere");
+    var launch = ViewData["LaunchSearch"] is true;
 }
 <link rel="stylesheet" href="~/assets/css/module-search.css" asp-append-version="true">
 <div class="module-search" data-module-search data-has-filters="@hasFilters.ToString().ToLowerInvariant()"
@@ -21,7 +22,7 @@
             <p class="mb-0 text-muted">Browse records or narrow the results with filters.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#@filterId">
+            <button type="button" class="btn btn-primary" data-module-search-open-filters data-bs-toggle="modal" data-bs-target="#@filterId">
                 <i class="ph-funnel me-1" aria-hidden="true"></i> Search filters
             </button>
             @if (canAdd)
@@ -37,9 +38,18 @@
         <header class="card-header module-search-results-header">
             <h2 class="h5 mb-0" id="module-results-title">Results</h2>
             <div class="d-inline-flex">
-                <button type="button" class="btn btn-light btn-icon" data-card-action="fullscreen" aria-label="Maximize results" title="Maximize results">
-                    <i class="ph-corners-out" aria-hidden="true"></i>
-                </button>
+                @if (launch)
+                {
+                    <button type="button" class="btn btn-light btn-icon" data-module-search-open-results hidden aria-label="Open fullscreen results" title="Open fullscreen results">
+                        <i class="ph-corners-out" aria-hidden="true"></i>
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-light btn-icon" data-card-action="fullscreen" aria-label="Maximize results" title="Maximize results">
+                        <i class="ph-corners-out" aria-hidden="true"></i>
+                    </button>
+                }
             </div>
         </header>
         <div class="card-body">
@@ -85,7 +95,7 @@
             </form>
             <div class="module-search-status" data-module-search-status role="status" aria-live="polite" tabindex="-1"></div>
             <div data-module-search-error role="alert" hidden></div>
-            <div class="module-search-empty" data-module-search-start @(hasFilters ? "hidden" : "")>
+            <div class="module-search-empty" data-module-search-start @(hasFilters && !launch ? "hidden" : "")>
                 <i class="ph-magnifying-glass" aria-hidden="true"></i>
                 <p>Open the filters to narrow your search, or browse all records.</p>
                 <button type="button" class="btn btn-light" data-module-search-browse>Browse records</button>
@@ -94,7 +104,7 @@
         </div>
     </section>
 
-    <div id="@filterId" class="modal modal-blur fade" tabindex="-1" aria-labelledby="@(filterId + "-label")" aria-hidden="true" data-module-search-filter>
+    <div id="@filterId" class="modal modal-blur @(launch ? "" : "fade")" tabindex="-1" aria-labelledby="@(filterId + "-label")" aria-hidden="true" data-module-search-filter>
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header bg-primary text-white">
@@ -105,6 +115,28 @@
             </div>
         </div>
     </div>
+    @if (launch)
+    {
+        <div class="modal module-search-results-modal" data-module-search-results-modal tabindex="-1"
+             aria-labelledby="module-search-results-modal-title" aria-hidden="true">
+            <div class="modal-dialog modal-fullscreen">
+                <div class="modal-content">
+                    <header class="modal-header module-search-results-header">
+                        <h2 id="module-search-results-modal-title" class="modal-title h5">@Model.Module.name results</h2>
+                        <div class="d-flex gap-2 align-items-center">
+                            <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#@filterId">
+                                <i class="ph-funnel me-1" aria-hidden="true"></i> Search filters
+                            </button>
+                            <button type="button" class="btn btn-light btn-icon" data-bs-dismiss="modal" aria-label="Close results" title="Close results">
+                                <i class="ph-x" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </header>
+                    <div class="modal-body p-0" data-module-search-results-body></div>
+                </div>
+            </div>
+        </div>
+    }
     <div data-module-search-create-slot></div>
 </div>
 <script src="~/assets/js/module-search.js" asp-append-version="true" defer></script>
