@@ -725,7 +725,7 @@ namespace ThePlatformCore.Controllers
             return View(model);
         }
         // GET: ModuleController/Details/5
-        public ActionResult Details(string id, string tab)
+        public async Task<IActionResult> Details(string id, string tab, CancellationToken cancellationToken)
         {
 
 
@@ -759,11 +759,12 @@ namespace ThePlatformCore.Controllers
             model.Module.data_source = Helper.GetDataSessionConnectionString(sessions);
 
             model.Id = id;
-            var data = UIHelper.GetModuleData(model.Id, sessions);
-
             var pageName = "Edit " + model.Module.name;
+            model.Page = model.Module.module_pages.FirstOrDefault(f => f.page_type_id == 2 && f.name == pageName);
+            if (model.Page == null)
+                return await DetailsPreview(mid, Helper.GetDataIDFromBase(id), cancellationToken);
 
-            model.Page = model.Module.module_pages.Where(f => f.page_type_id == 2 && f.name == pageName).First();
+            var data = UIHelper.GetModuleData(model.Id, sessions);
             if (sessions.ContainsKey("CURRENT_USER_ID"))
             {
                 sessions["CURRENT_USER_ID"] = AppUser.id.ToString();

@@ -6,6 +6,19 @@ namespace ThePlatformCore.Services;
 
 internal static class ModuleSearchAccess
 {
+    internal static async Task<LandingRecordPreview?> Preview(ModuleViewModel model, string recordId, CancellationToken cancellationToken)
+    {
+        var row = await ModuleSearchRows.Find(model, recordId, null, cancellationToken);
+        if (row == null) return null;
+
+        var display = model.Module.module_pages.Where(page => page.page_type_id == 3)
+            .OrderBy(page => page.id).FirstOrDefault(page => Helper.IsInRole(model.Session, page));
+        if (!string.IsNullOrWhiteSpace(display?.where_query) && display.where_query != model.Page.where_query &&
+            await ModuleSearchRows.Find(model, recordId, display.where_query, cancellationToken) == null)
+            display = null;
+        return new LandingRecordPreview(model, display, row, recordId);
+    }
+
     internal static (ModuleViewModel? Model, IActionResult? Error) Open(Controller controller, string? name, string? menu, bool refreshProfile = true, Guid? id = null)
     {
         var session = controller.HttpContext.Session;

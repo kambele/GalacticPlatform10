@@ -1,4 +1,5 @@
 using BSAB_RegulatGen;
+using System.Data.SqlClient;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ThePlatformCore.Services;
@@ -7,13 +8,14 @@ using ThePlatformCore.ViewModel;
 namespace ThePlatformCore.Controllers;
 
 [Authorize]
-public class LandingPageController : Controller
+public class LandingPageController(ILogger<LandingPageController> logger) : Controller
 {
     private const string ComponentSessionKey = "CURRENT_USER_MODULE_ID";
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public IActionResult Index(string? q, long? componentId)
+    public async Task<IActionResult> Index(string? q, long? componentId, Guid? afterModule, string? afterRecord,
+        CancellationToken cancellationToken)
     {
         var session = HttpContext.Session;
         var destination = Request.PathBase + Request.Path + Request.QueryString;
@@ -30,8 +32,27 @@ public class LandingPageController : Controller
 
         var search = q?.Trim() ?? string.Empty;
         if (search.Length > 100) search = search[..100];
-        var catalogue = LoadCatalogue(database, search, componentId ??
-            (long.TryParse(session.GetString(ComponentSessionKey), out var component) ? component : 0));
+        LandingRecordResults? results = null;
+        if (search.Length > 0)
+        {
+            if (afterModule.HasValue != (afterRecord != null) || afterRecord != null && !LandingRecordSearch.IsRecordId(afterRecord))
+                return BadRequest();
+            try
+            {
+                results = await LandingRecordSearch.Find(database, EntityProfileSession.Read(session), search, afterModule,
+                    afterRecord, logger, cancellationToken);
+            }
+            catch (SqlException exception)
+            {
+                logger.LogWarning("Landing record search could not connect. SQL error {Number}.", exception.Number);
+                results = new([], false, true);
+            }
+        }
+
+        var selectedArea = results != null ? 0 : componentId ??
+            (long.TryParse(session.GetString(ComponentSessionKey), out var component) ? component : 0);
+        var catalogue = LoadCatalogue(database, search, selectedArea, results);
+        ViewData["LandingContinuation"] = afterModule.HasValue;
         if (Request.Headers["X-Landing-Workspace"] == "catalogue")
             return PartialView("_Catalogue", catalogue);
 
@@ -46,13 +67,36 @@ public class LandingPageController : Controller
             profile.User.is_admin == true, catalogue));
     }
 
-    private static LandingCatalogue LoadCatalogue(BSABEntities database, string search, long selectedArea)
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Record(Guid moduleId, string? data, CancellationToken cancellationToken)
+    {
+        if (!LandingRecordSearch.IsRecordId(data) || moduleId == Guid.Empty) return BadRequest();
+        var (model, error) = ModuleSearchAccess.Open(this, null, null, refreshProfile: false, id: moduleId);
+        if (error != null) return error;
+        if (!LandingRecordSearch.Modules(model!.Db).Any(module => module.id == moduleId)) return NotFound();
+
+        try
+        {
+            var preview = await ModuleSearchAccess.Preview(model, data!, cancellationToken);
+            if (preview == null) return NotFound();
+            ViewData["Title"] = model.Module.name;
+            ViewData["HidePlatformPageHeading"] = true;
+            return View(preview);
+        }
+        catch (SqlException exception)
+        {
+            logger.LogWarning("Landing preview for module {ModuleId} could not load. SQL error {Number}.", moduleId, exception.Number);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+    }
+
+    private static LandingCatalogue LoadCatalogue(BSABEntities database, string search, long selectedArea, LandingRecordResults? results)
     {
         var components = database.system_components.Where(item => !item.is_deleted)
             .OrderBy(item => item.sort_order).ThenBy(item => item.name).ThenBy(item => item.id)
             .Select(item => new { item.id, item.name, item.icon }).ToList();
-        var modules = database.modules.Where(module => !module.is_deleted && module.system_component.HasValue &&
-                module.module_types.module_type_name == "Functional Module" && module.slug != null && module.slug != "")
+        var modules = LandingRecordSearch.Modules(database)
             .OrderBy(module => module.sort_order).ThenBy(module => module.name).ThenBy(module => module.id)
             .Select(module => new { module.system_component, module.name, module.slug, module.icon })
             .ToList()
@@ -68,14 +112,10 @@ public class LandingPageController : Controller
                 .ToList();
             if (launches.Count == 0 && component.id != selectedArea) continue;
 
-            var matches = search.Length == 0 || label.Contains(search, StringComparison.OrdinalIgnoreCase)
-                ? launches
-                : launches.Where(module => module.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                    module.Slug.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
-            areas.Add(new LandingArea(component.id, label, IconClass(component.icon, "ph-squares-four"), launches.Count, matches));
+            areas.Add(new LandingArea(component.id, label, IconClass(component.icon, "ph-squares-four"), launches));
         }
         if (!areas.Any(item => item.Id == selectedArea)) selectedArea = 0;
-        return new LandingCatalogue(search, selectedArea, areas);
+        return new LandingCatalogue(search, selectedArea, areas, results);
     }
 
     private static string IconClass(string? value, string fallback)

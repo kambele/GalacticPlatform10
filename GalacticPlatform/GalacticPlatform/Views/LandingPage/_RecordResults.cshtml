@@ -1,0 +1,71 @@
+@model ThePlatformCore.ViewModel.LandingCatalogue
+@using BSAB_RegulatGen
+@{
+    var results = Model.Records!;
+}
+@if (results.Incomplete)
+{
+    <p class="alert alert-warning" role="status">Some modules could not be searched. Try the search again.</p>
+}
+@if (results.Matches.Count == 0)
+{
+    <div class="launch-card launch-empty">
+        <span class="launch-module-icon"><i class="ph-magnifying-glass" aria-hidden="true"></i></span>
+        <h3>@(results.Incomplete ? "Search results are unavailable" : "No matching records")</h3>
+        <p>Try a different search term.</p>
+    </div>
+}
+else
+{
+    <ul class="launch-record-list" aria-label="Matching records">
+        @foreach (var record in results.Matches)
+        {
+            var details = Url.Action("Details", "Module") + QueryString.Create("id", Helper.Getbase64Url(record.ModuleId.ToString(), record.RecordId));
+            var preview = Url.Action("Record", "LandingPage", new { moduleId = record.ModuleId, data = record.RecordId });
+            <li class="launch-card launch-record-hit">
+                <a href="@details" class="launch-record-link" data-launch-preview="@preview" data-record-title="@record.Label" aria-haspopup="dialog">
+                    <span class="launch-module-icon"><i class="ph-file-text" aria-hidden="true"></i></span>
+                    <span class="launch-hit-content">
+                        <span class="launch-hit-module">@record.Module</span>
+                        <strong class="launch-hit-title">@record.Label</strong>
+                        @foreach (var field in record.Fields)
+                        {
+                            var at = field.Text.IndexOf(Model.Search, StringComparison.OrdinalIgnoreCase);
+                            <span class="launch-hit-field">
+                                <strong>@field.Field</strong>
+                                <span>
+                                @if (at >= 0)
+                                {
+                                    @field.Text[..at]<mark>@field.Text.Substring(at, Model.Search.Length)</mark>@field.Text[(at + Model.Search.Length)..]
+                                }
+                                else
+                                {
+                                    @field.Text
+                                }
+                                </span>
+                            </span>
+                        }
+                    </span>
+                </a>
+                <a href="@details" class="btn btn-light btn-sm launch-record-details">
+                    Open details <i class="ph-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> for @record.Label</span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+@if (results.HasNext || ViewData["LandingContinuation"] is true)
+{
+    <nav class="launch-record-pages" aria-label="Record result pages">
+        @if (ViewData["LandingContinuation"] is true)
+        {
+            <a class="btn btn-light" asp-action="Index" asp-route-q="@Model.Search" data-launch-filter>First results</a>
+        }
+        @if (results.HasNext)
+        {
+            var last = results.Matches[^1];
+            <a class="btn btn-light" asp-action="Index" asp-route-q="@Model.Search" asp-route-afterModule="@last.ModuleId"
+               asp-route-afterRecord="@last.RecordId" data-launch-filter>Next results <i class="ph-arrow-right" aria-hidden="true"></i></a>
+        }
+    </nav>
+}

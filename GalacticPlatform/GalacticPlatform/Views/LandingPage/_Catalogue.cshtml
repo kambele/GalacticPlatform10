@@ -2,24 +2,27 @@
 @{
     var selected = Model.Areas.FirstOrDefault(area => area.Id == Model.SelectedArea);
     var groups = selected == null ? Model.Areas : new[] { selected };
-    var matchCount = groups.Sum(area => area.Matches.Count);
-    var allCount = Model.Areas.Sum(area => area.Total);
+    var records = Model.Records;
+    var matchCount = records?.Matches.Count ?? groups.Sum(area => area.Modules.Count);
+    var allCount = Model.Areas.Sum(area => area.Modules.Count);
     var heading = selected?.Name ?? "All modules";
-    var resultLabel = matchCount == 1 ? "1 module" : $"{matchCount:N0} modules";
+    var resultLabel = records != null
+        ? matchCount == 1 ? "1 matching record" : $"{matchCount:N0} matching records"
+        : matchCount == 1 ? "1 module" : $"{matchCount:N0} modules";
 }
 <div class="launch-catalogue" data-launch-results data-selected-area="@Model.SelectedArea" data-result-label="@resultLabel" data-search="@Model.Search">
     <aside class="launch-sidebar">
         <nav class="launch-card launch-areas" aria-labelledby="areas-heading">
             <h2 id="areas-heading">Browse by area</h2>
-            <a asp-action="Index" asp-route-componentId="0" asp-route-q="@(Model.Search.Length == 0 ? null : Model.Search)" data-launch-filter
+            <a asp-action="Index" asp-route-componentId="0" data-launch-filter
                aria-current="@(selected == null ? "true" : null)">
                 <i class="ph-squares-four" aria-hidden="true"></i><span>All modules</span><small>@allCount.ToString("N0")</small>
             </a>
             @foreach (var area in Model.Areas)
             {
-                <a asp-action="Index" asp-route-componentId="@area.Id" asp-route-q="@(Model.Search.Length == 0 ? null : Model.Search)" data-launch-filter
+                <a asp-action="Index" asp-route-componentId="@area.Id" data-launch-filter
                    aria-current="@(area.Id == Model.SelectedArea ? "true" : null)">
-                    <i class="@area.Icon" aria-hidden="true"></i><span>@area.Name</span><small>@area.Total.ToString("N0")</small>
+                    <i class="@area.Icon" aria-hidden="true"></i><span>@area.Name</span><small>@area.Modules.Count.ToString("N0")</small>
                 </a>
             }
         </nav>
@@ -47,44 +50,47 @@
                 <a asp-action="Index" asp-route-componentId="@Model.SelectedArea" data-launch-filter class="launch-clear"><i class="ph-x" aria-hidden="true"></i> Clear search</a>
             }
         </div>
-        @if (matchCount == 0)
+        @if (records != null)
+        {
+            <partial name="_RecordResults" model="Model" />
+        }
+        else if (matchCount == 0)
         {
             <div class="launch-card launch-empty">
                 <span class="launch-module-icon"><i class="ph-magnifying-glass" aria-hidden="true"></i></span>
-                <h3>@(Model.Search.Length > 0 ? "No matching modules" : "No modules available")</h3>
-                @if (Model.Search.Length > 0)
-                {
-                    <p>Try a different module or area name.</p>
-                }
-                else if (selected != null)
+                <h3>No modules available</h3>
+                @if (selected != null)
                 {
                     <a class="btn btn-light" asp-action="Index" asp-route-componentId="0" data-launch-filter>View all modules</a>
                 }
             </div>
         }
-        @foreach (var area in groups.Where(area => area.Matches.Count > 0))
+        else
         {
-            <section class="launch-group" aria-label="@area.Name">
-                @if (selected == null)
-                {
-                    <h3><i class="@area.Icon" aria-hidden="true"></i>@area.Name</h3>
-                }
-                <ul class="launch-module-list">
-                    @foreach (var module in area.Matches)
+            @foreach (var area in groups.Where(area => area.Modules.Count > 0))
+            {
+                <section class="launch-group" aria-label="@area.Name">
+                    @if (selected == null)
                     {
-                        <li>
-                            <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug" asp-route-launch="true"
-                               data-launch-module aria-haspopup="dialog">
-                                <span class="launch-module-icon"><i class="@module.Icon" aria-hidden="true"></i></span>
-                                <span class="launch-module-name">@module.Name
-                                    <small class="launch-module-count" data-launch-count="@Url.Action("SearchCount", "Module", new { name = module.Slug })" hidden></small>
-                                </span>
-                                <i class="ph-arrow-up-right" aria-hidden="true"></i>
-                            </a>
-                        </li>
+                        <h3><i class="@area.Icon" aria-hidden="true"></i>@area.Name</h3>
                     }
-                </ul>
-            </section>
+                    <ul class="launch-module-list">
+                        @foreach (var module in area.Modules)
+                        {
+                            <li>
+                                <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug" asp-route-launch="true"
+                                   data-launch-module aria-haspopup="dialog">
+                                    <span class="launch-module-icon"><i class="@module.Icon" aria-hidden="true"></i></span>
+                                    <span class="launch-module-name">@module.Name
+                                        <small class="launch-module-count" data-launch-count="@Url.Action("SearchCount", "Module", new { name = module.Slug })" hidden></small>
+                                    </span>
+                                    <i class="ph-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
         }
     </section>
 </div>

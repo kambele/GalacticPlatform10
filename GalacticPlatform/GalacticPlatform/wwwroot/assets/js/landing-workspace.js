@@ -59,30 +59,32 @@
         cards.forEach(card => countObserver.observe(card));
     }
 
-    function openModule(link) {
+    function openPreview(link) {
         if (dialog.open || frame) return;
         opener = link;
-        const url = new URL(link.href);
-        url.searchParams.set("embedded", "true");
+        const record = link.dataset.launchPreview;
+        const url = new URL(record || link.href, location.href);
+        if (!record) url.searchParams.set("embedded", "true");
+        const title = record ? link.dataset.recordTitle
+            : "Search " + link.querySelector(".launch-module-name").firstChild.textContent.trim();
+        dialog.setAttribute("aria-label", title);
         fallback.href = link.href;
+        fallback.textContent = record ? "Open details" : "Open module search";
         fallback.hidden = true;
         feedback.hidden = false;
-        message.textContent = "Opening search filters…";
+        message.textContent = record ? "Opening record…" : "Opening search filters…";
 
         const searchFrame = document.createElement("iframe");
-        searchFrame.title = "Search " + link.querySelector(".launch-module-name").firstChild.textContent.trim();
+        searchFrame.title = title;
         searchFrame.hidden = true;
         frame = searchFrame;
-        searchFrame.src = url.href;
-        dialog.append(searchFrame);
-        dialog.showModal();
 
         function showError() {
             if (!dialog.open || frame !== searchFrame) return;
             searchFrame.hidden = true;
             feedback.hidden = false;
             fallback.hidden = false;
-            message.textContent = "The search filters could not be opened.";
+            message.textContent = record ? "The record preview could not be opened." : "The search filters could not be opened.";
         }
 
         searchFrame.addEventListener("load", () => {
@@ -90,8 +92,26 @@
             try {
                 const loaded = new URL(searchFrame.contentWindow.location.href);
                 if (loaded.protocol === "about:") return;
-                const workspace = searchFrame.contentDocument.querySelector('[data-module-search-embedded="true"]');
-                if (workspace && searchFrame.contentDocument.documentElement.hasAttribute("data-module-search-embedded")) return;
+                const content = searchFrame.contentDocument;
+                if (record) {
+                    const modal = content.querySelector("[data-launch-record-preview]");
+                    const bootstrap = searchFrame.contentWindow.bootstrap;
+                    if (modal && bootstrap?.Modal) {
+                        content.documentElement.setAttribute("data-module-search-embedded", "");
+                        content.body.append(modal);
+                        modal.addEventListener("hidden.bs.modal", event => {
+                            if (event.target === modal && frame === searchFrame && dialog.open) dialog.close();
+                        });
+                        feedback.hidden = true;
+                        searchFrame.hidden = false;
+                        searchFrame.contentWindow.focus();
+                        bootstrap.Modal.getOrCreateInstance(modal).show();
+                        return;
+                    }
+                } else {
+                    const workspace = content.querySelector('[data-module-search-embedded="true"]');
+                    if (workspace && content.documentElement.hasAttribute("data-module-search-embedded")) return;
+                }
                 if (loaded.origin === location.origin && loaded.pathname !== url.pathname) {
                     location.assign(loaded.href);
                     return;
@@ -101,6 +121,9 @@
                 showError();
             }
         });
+        searchFrame.src = url.href;
+        dialog.append(searchFrame);
+        dialog.showModal();
     }
 
     async function updateCatalogue(url, pushHistory) {
@@ -109,6 +132,7 @@
         pending = request;
         catalogue.querySelector("[data-launch-error]")?.remove();
         catalogue.setAttribute("aria-busy", "true");
+        status.textContent = url.searchParams.has("q") ? "Searching records across all modules…" : "Loading modules…";
         try {
             const response = await fetch(url, {
                 headers: { "X-Landing-Workspace": "catalogue" },
@@ -149,17 +173,17 @@
         event.preventDefault();
         const url = new URL(form.action);
         const search = form.elements.q.value.trim();
-        url.searchParams.set("componentId", form.elements.componentId.value);
         if (search) url.searchParams.set("q", search);
+        else url.searchParams.set("componentId", form.elements.componentId.value);
         updateCatalogue(url, true);
     });
 
     catalogue.addEventListener("click", event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const moduleLink = event.target.closest("[data-launch-module]");
-        if (moduleLink && typeof dialog.showModal === "function") {
+        const previewLink = event.target.closest("[data-launch-module], [data-launch-preview]");
+        if (previewLink && typeof dialog.showModal === "function") {
             event.preventDefault();
-            openModule(moduleLink);
+            openPreview(previewLink);
             return;
         }
         const link = event.target.closest("[data-launch-filter]");

@@ -7,8 +7,9 @@ namespace ThePlatformCore.Services;
 
 internal static class ModuleSearchRows
 {
-    internal static IReadOnlyList<module_items> Columns(module_pages page) =>
-        page.module_page_items.Where(item => item.is_show && item.control_types?.name is not (null or "LONG-TEXT"))
+    internal static IReadOnlyList<module_items> Columns(module_pages page, bool includeLongText = false) =>
+        page.module_page_items.Where(item => item.is_show && item.control_types?.name is not null &&
+                (includeLongText ? !item.is_deleted : item.control_types.name != "LONG-TEXT"))
             .OrderBy(item => item.row).Select(item => item.module_items)
             .Where(item => item != null && !item.is_deleted && IsIdentifier(item.database_column))
             .DistinctBy(item => item.database_column, StringComparer.OrdinalIgnoreCase).ToList();
@@ -84,10 +85,35 @@ internal static class ModuleSearchRows
         return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
-    private static List<string> VisibleRows(ModuleViewModel model, string table)
+    internal static async Task<DataRow?> Find(ModuleViewModel model, string recordId, string? viewPredicate,
+        CancellationToken cancellationToken)
+    {
+        var table = ModuleTextFilter.QuoteTable(model.Module.database_table)!;
+        var scopeValues = SqlScopeValues(model.Session);
+        var conditions = VisibleRows(model.Page, scopeValues, table);
+        AddScope(conditions, viewPredicate, scopeValues);
+        conditions.Add($"{table}.[id] = @id");
+
+        using var connection = new SqlConnection(Helper.GetDataSessionConnectionString(model.Session));
+        using var command = connection.CreateCommand();
+        command.CommandText = $"SELECT TOP (1) {table}.* FROM {table} WHERE {string.Join(" AND ", conditions)}";
+        command.Parameters.Add("@id", SqlDbType.VarChar, 64).Value = recordId;
+        await connection.OpenAsync(cancellationToken);
+        using var reader = await command.ExecuteReaderAsync(CommandBehavior.SingleRow, cancellationToken);
+        var rows = new DataTable();
+        rows.Load(reader);
+        return rows.Rows.Count == 0 ? null : rows.Rows[0];
+    }
+
+    private static List<string> VisibleRows(ModuleViewModel model, string table) => VisibleRows(model.Page, model.Session, table);
+
+    internal static Dictionary<string, object> SqlScopeValues(Dictionary<string, object> session) =>
+        session.ToDictionary(item => item.Key, item => (object)(item.Value.ToString() ?? "").Replace("'", "''"));
+
+    internal static List<string> VisibleRows(module_pages page, Dictionary<string, object> session, string table)
     {
         var conditions = new List<string> { $"{table}.[is_deleted] = 0" };
-        AddScope(conditions, model.Page.where_query, model.Session);
+        AddScope(conditions, page.where_query, session);
         return conditions;
     }
 
@@ -97,10 +123,11 @@ internal static class ModuleSearchRows
             conditions.Add("(" + Helper.ParseQueryHtml(predicate, session, null) + ")");
     }
 
-    private static string DisplayExpression(string table, module_items column)
+    internal static string DisplayExpression(string table, module_items column, bool fullText = false)
     {
         var source = $"{table}.{ModuleTextFilter.Quote(column.database_column)}";
-        var text = $"TRY_CONVERT(nvarchar(4000), {source})";
+        var type = fullText ? "nvarchar(max)" : "nvarchar(4000)";
+        var text = $"TRY_CONVERT({type}, {source})";
         var related = column.module1;
         if (column.control_types?.name != "MODULE" || related == null || !IsIdentifier(related.alias))
             return text;
@@ -108,7 +135,7 @@ internal static class ModuleSearchRows
         if (lookupTable == null) return text;
 
         var label = ModuleTextFilter.Quote(related.alias);
-        return $"COALESCE((SELECT TOP (1) TRY_CONVERT(nvarchar(4000), lookup.{label}) FROM {lookupTable} AS lookup WHERE lookup.[id] = {source}), {text})";
+        return $"COALESCE((SELECT TOP (1) TRY_CONVERT({type}, lookup.{label}) FROM {lookupTable} AS lookup WHERE lookup.[id] = {source}), {text})";
     }
 
     private static bool IsIdentifier(string? value) => !string.IsNullOrWhiteSpace(value) && value.Length <= 128;

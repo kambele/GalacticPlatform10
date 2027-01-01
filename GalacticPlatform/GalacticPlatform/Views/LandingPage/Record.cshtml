@@ -1,0 +1,54 @@
+@model ThePlatformCore.ViewModel.LandingRecordPreview
+@using BSAB_RegulatGen
+@{
+    var module = Model.Module;
+    var standalone = ViewData["StandaloneRecordPreview"] is true;
+    Layout = Helper.GetLayout(module.Session);
+    var details = Url.Action("Details", "Module") + QueryString.Create("id", Helper.Getbase64Url(module.Module.id.ToString(), Model.RecordId));
+    var alias = module.Module.alias;
+    var label = !string.IsNullOrWhiteSpace(alias) && Model.Row.Table.Columns.Contains(alias)
+        ? Convert.ToString(Model.Row[alias]) : null;
+    if (string.IsNullOrWhiteSpace(label)) label = "Record #" + Model.RecordId;
+}
+<link rel="stylesheet" href="~/assets/css/module-search.css" asp-append-version="true">
+<div class="@(standalone ? "card" : "modal fade module-search-record-modal")"
+     tabindex="@(standalone ? null : "-1")" aria-labelledby="launch-record-title"
+     aria-hidden="@(standalone ? null : "true")" data-launch-record-preview="@(standalone ? null : "true")">
+    <div class="@(standalone ? null : "modal-dialog modal-fullscreen")">
+        <div class="@(standalone ? null : "modal-content")">
+            <div class="@(standalone ? "card-header" : "modal-header")">
+                <h1 class="h5 modal-title" id="launch-record-title">@module.Module.name · @label</h1>
+                @if (!standalone)
+                {
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                }
+            </div>
+            <div class="@(standalone ? "card-body" : "modal-body")">
+                @if (Model.DisplayPage != null)
+                {
+                    @Html.Raw(BuilderHelper.Form2html(Model.DisplayPage, "LandingRecord", details, module.Form,
+                        module.Session, Model.Row, null, null, true, null, null, false, false))
+                }
+                else
+                {
+                    <dl class="row">
+                        @foreach (var field in ThePlatformCore.Services.LandingRecordSearch.Fields(module.Page))
+                        {
+                            if (!Model.Row.Table.Columns.Contains(field.database_column)) continue;
+                            <dt class="col-sm-4">@field.name</dt>
+                            <dd class="col-sm-8 text-break">@Model.Row[field.database_column]</dd>
+                        }
+                    </dl>
+                }
+            </div>
+            @if (!standalone)
+            {
+                <div class="modal-footer">
+                    <a class="btn btn-primary" href="@details" target="_top">Open details <i class="ph-arrow-up-right" aria-hidden="true"></i></a>
+                    <button class="btn btn-light" type="button" data-bs-dismiss="modal">Close</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section SideBarRight { }

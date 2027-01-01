@@ -6,6 +6,27 @@ namespace ThePlatformCore.Controllers;
 
 public partial class ModuleController
 {
+    private async Task<IActionResult> DetailsPreview(Guid moduleId, string recordId, CancellationToken cancellationToken)
+    {
+        if (!LandingRecordSearch.IsRecordId(recordId)) return BadRequest();
+        var (model, error) = ModuleSearchAccess.Open(this, null, null, id: moduleId);
+        if (error != null) return error;
+
+        try
+        {
+            var preview = await ModuleSearchAccess.Preview(model!, recordId, cancellationToken);
+            if (preview == null) return NotFound();
+            ViewData["Title"] = model!.Module.name;
+            ViewData["StandaloneRecordPreview"] = true;
+            return View("~/Views/LandingPage/Record.cshtml", preview);
+        }
+        catch (SqlException exception)
+        {
+            _logger.LogWarning("Record details for module {ModuleId} could not load. SQL error {Number}.", moduleId, exception.Number);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+    }
+
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Search(string name, string? menu, bool launch = false, bool embedded = false)
