@@ -15,7 +15,9 @@
 <div class="module-search" data-module-search data-module-search-embedded="@embedded.ToString().ToLowerInvariant()"
      data-module-search-related="@(related != null ? "true" : "false")" data-has-filters="@hasFilters.ToString().ToLowerInvariant()"
      data-rows-url="@rowsUrl" data-filters-url="@Url.Action("SearchFilters", "Module", route)"
-     data-create-url="@Url.Action("SearchCreate", route)" data-create-id="@createId">
+     data-create-url="@Url.Action("SearchCreate", route)" data-create-id="@createId"
+     data-excel-url="@Url.Action("ExportSearchExcel", "Module")" data-excel-filename="@(Model.Module.slug)-results.xlsx">
+    @Html.AntiForgeryToken()
     <header class="module-search-heading">
         <div>
             <h1>@Model.Module.name</h1>

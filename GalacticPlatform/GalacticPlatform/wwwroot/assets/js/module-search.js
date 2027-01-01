@@ -216,6 +216,8 @@ window.GalacticModuleSearch = function mountModuleSearch(workspace, onClose) {
                 header.textContent = "Record";
             }
 
+            addExcelButton(table, table.closest(".galactic-dynamic-view") || scrollport || table);
+
             for (const body of table.tBodies) {
                 for (const row of body.rows) {
                     row.removeAttribute("onclick");
@@ -257,6 +259,60 @@ window.GalacticModuleSearch = function mountModuleSearch(workspace, onClose) {
                     configureRecordModal(modal, title, open, toggle);
                 }
             }
+        }
+    }
+
+    function addExcelButton(table, view) {
+        const heading = table.tHead?.rows[0];
+        if (!heading || !table.tBodies.length || !workspace.dataset.excelUrl) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-sm btn-outline-light ms-1";
+        button.title = "Export the displayed rows to Excel";
+        const icon = document.createElement("i");
+        icon.className = "ph-file-xls me-1";
+        icon.setAttribute("aria-hidden", "true");
+        button.append(icon, "Excel");
+        button.addEventListener("click", () => exportTable(table, heading, button));
+        view.before(button);
+    }
+
+    async function exportTable(table, heading, button) {
+        if (button.disabled) return;
+        const displayed = element => !element.hidden && getComputedStyle(element).display !== "none";
+        const columns = Array.from(heading.cells).filter(cell => cell.dataset.filter !== "false" && displayed(cell));
+        const workbook = {
+            columns: columns.map(cell => cell.innerText.trim()),
+            rows: Array.from(table.tBodies).flatMap(body => Array.from(body.rows))
+                .filter(row => row.cells.length === heading.cells.length && displayed(row))
+                .map(row => columns.map(cell => row.cells[cell.cellIndex].innerText.trim()))
+        };
+        if (!workbook.columns.length || !workbook.rows.length) return;
+
+        button.disabled = true;
+        errorBox.hidden = true;
+        try {
+            const token = workspace.querySelector('input[name="__RequestVerificationToken"]').value;
+            const response = await request(workspace.dataset.excelUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", RequestVerificationToken: token },
+                body: JSON.stringify(workbook),
+                signal: lifetime.signal
+            });
+            const url = URL.createObjectURL(await response.blob());
+            const download = document.createElement("a");
+            download.href = url;
+            download.download = workspace.dataset.excelFilename;
+            document.body.append(download);
+            download.click();
+            download.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch {
+            if (!lifetime.signal.aborted)
+                showError(errorBox, "The Excel file could not be downloaded.", () => button.click());
+        } finally {
+            button.disabled = false;
         }
     }
 

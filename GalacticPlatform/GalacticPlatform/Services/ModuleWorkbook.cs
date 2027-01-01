@@ -30,12 +30,7 @@ internal static class ModuleWorkbook
     internal static byte[] Write(IReadOnlyDictionary<string, List<object?[]>> rows, List<object?[]> reference)
     {
         var workbook = new XSSFWorkbook();
-        var header = workbook.CreateCellStyle();
-        var font = workbook.CreateFont();
-        font.IsBold = true;
-        header.SetFont(font);
-        header.FillForegroundColor = IndexedColors.PaleBlue.Index;
-        header.FillPattern = FillPattern.SolidForeground;
+        var header = HeaderStyle(workbook);
 
         WriteSheet(workbook, "Read Me", ["GalacticPlatform module configuration", "Version 1"],
         [
@@ -57,7 +52,36 @@ internal static class ModuleWorkbook
         return stream.ToArray();
     }
 
-    private static void WriteSheet(XSSFWorkbook workbook, string name, string[] columns, List<object?[]> values, ICellStyle header, int[]? widths = null)
+    internal static byte[] WriteResults(string[] columns, string?[][] rows)
+    {
+        var workbook = new XSSFWorkbook();
+        using var stream = new MemoryStream();
+        try
+        {
+            var widths = columns.Select((title, column) =>
+                Math.Clamp(Math.Max(title.Length, rows.Max(row => row[column]?.Length ?? 0)) + 2, 12, 48)).ToArray();
+            WriteSheet(workbook, "Results", columns, rows, HeaderStyle(workbook), widths);
+            workbook.Write(stream);
+            return stream.ToArray();
+        }
+        finally
+        {
+            workbook.Close();
+        }
+    }
+
+    private static ICellStyle HeaderStyle(XSSFWorkbook workbook)
+    {
+        var style = workbook.CreateCellStyle();
+        var font = workbook.CreateFont();
+        font.IsBold = true;
+        style.SetFont(font);
+        style.FillForegroundColor = IndexedColors.PaleBlue.Index;
+        style.FillPattern = FillPattern.SolidForeground;
+        return style;
+    }
+
+    private static void WriteSheet(XSSFWorkbook workbook, string name, string[] columns, IReadOnlyList<object?[]> values, ICellStyle header, int[]? widths = null)
     {
         var sheet = workbook.CreateSheet(name);
         sheet.CreateFreezePane(0, 1);

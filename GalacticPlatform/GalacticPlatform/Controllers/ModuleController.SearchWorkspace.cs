@@ -6,6 +6,21 @@ namespace ThePlatformCore.Controllers;
 
 public partial class ModuleController
 {
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(8 * 1024 * 1024)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult ExportSearchExcel([FromBody] SearchExcelTable? table)
+    {
+        if (table?.Columns is not { Length: > 0 and <= 1024 } columns ||
+            table.Rows is not { Length: > 0 and <= 50 } rows ||
+            columns.Any(text => text == null || text.Length > 32767) ||
+            rows.Any(row => row == null || row.Length != columns.Length || row.Any(text => text?.Length > 32767)))
+            return BadRequest();
+
+        return File(ModuleWorkbook.WriteResults(columns, rows), ModuleWorkbook.MediaType, "results.xlsx");
+    }
+
     private async Task<IActionResult> DetailsPreview(Guid moduleId, string recordId, CancellationToken cancellationToken)
     {
         if (!LandingRecordSearch.IsRecordId(recordId)) return BadRequest();
@@ -115,3 +130,5 @@ public partial class ModuleController
         }
     }
 }
+
+public sealed record SearchExcelTable(string[]? Columns, string?[][]? Rows);
