@@ -5,6 +5,11 @@
     const profile = document.querySelector("[data-launch-profile]");
     const dialog = document.querySelector("[data-launch-search-dialog]");
     if (!form || !catalogue || !dialog) return;
+    const searchInput = form.elements.q;
+    const suggestions = form.querySelector("[data-launch-suggestions]");
+    const suggestionList = form.querySelector("[data-suggestion-list]");
+    const suggestionMessage = form.querySelector("[data-suggestion-message]");
+    const suggestionStatus = form.querySelector("[data-suggestion-status]");
     const feedback = dialog.querySelector("[data-launch-search-feedback]");
     const message = dialog.querySelector("[data-launch-search-message]");
     const fallback = dialog.querySelector("[data-launch-search-fallback]");
@@ -14,6 +19,159 @@
     let countObserver;
     let frame;
     let opener;
+    let suggestionTimer;
+    let suggestionRequest;
+    let activeSuggestion = -1;
+
+    function closeSuggestions() {
+        clearTimeout(suggestionTimer);
+        suggestionTimer = undefined;
+        suggestionRequest?.abort();
+        suggestionRequest = undefined;
+        activeSuggestion = -1;
+        suggestions.hidden = true;
+        suggestionList.replaceChildren();
+        suggestionList.removeAttribute("aria-busy");
+        searchInput.setAttribute("aria-expanded", "false");
+        searchInput.removeAttribute("aria-activedescendant");
+        suggestionStatus.textContent = "";
+    }
+
+    function showSuggestionMessage(text) {
+        suggestionMessage.textContent = text;
+        suggestionMessage.hidden = !text;
+    }
+
+    function createSuggestion(record, query, index) {
+        const link = document.createElement("a");
+        link.className = "launch-suggestion";
+        link.id = "launch-search-option-" + index;
+        link.href = record.detailsUrl;
+        link.dataset.launchPreview = record.previewUrl;
+        link.dataset.recordTitle = record.label;
+        link.tabIndex = -1;
+        link.setAttribute("role", "option");
+        link.setAttribute("aria-selected", "false");
+
+        const title = document.createElement("strong");
+        title.textContent = record.label;
+        const module = document.createElement("span");
+        module.className = "launch-suggestion-module";
+        module.textContent = record.module;
+        link.append(title, module);
+        if (record.match) {
+            const excerpt = document.createElement("span");
+            excerpt.className = "launch-suggestion-match";
+            excerpt.append(record.match.field + " · ");
+            const text = record.match.text;
+            const position = text.toLowerCase().indexOf(query.toLowerCase());
+            if (position < 0) excerpt.append(text);
+            else {
+                const highlight = document.createElement("mark");
+                highlight.textContent = text.slice(position, position + query.length);
+                excerpt.append(text.slice(0, position), highlight, text.slice(position + query.length));
+            }
+            link.append(excerpt);
+        }
+        return link;
+    }
+
+    async function loadSuggestions(query) {
+        const request = new AbortController();
+        suggestionRequest = request;
+        const url = new URL(form.dataset.suggestionsUrl, location.href);
+        url.searchParams.set("q", query);
+        suggestions.hidden = false;
+        searchInput.setAttribute("aria-expanded", "true");
+        suggestionList.setAttribute("aria-busy", "true");
+        showSuggestionMessage("Searching records…");
+        suggestionStatus.textContent = suggestionMessage.textContent;
+
+        try {
+            const response = await fetch(url, { signal: request.signal });
+            if (!response.ok || response.redirected) throw new Error();
+            const { matches, hasNext, incomplete } = await response.json();
+            if (request.signal.aborted) return;
+            suggestionList.replaceChildren(...matches.map((record, index) => createSuggestion(record, query, index)));
+            const notice = incomplete ? "Some modules are unavailable. Try Search for the full results."
+                : !matches.length ? "No matching records."
+                : hasNext ? "Select Search for all results." : "";
+            showSuggestionMessage(notice);
+            suggestionStatus.textContent = matches.length
+                ? `${matches.length} record suggestion${matches.length === 1 ? "" : "s"}. ${notice}`
+                : notice;
+        } catch {
+            if (request.signal.aborted) return;
+            showSuggestionMessage("Suggestions unavailable. Try Search.");
+            suggestionStatus.textContent = suggestionMessage.textContent;
+        } finally {
+            if (suggestionRequest === request) {
+                suggestionRequest = undefined;
+                suggestionList.removeAttribute("aria-busy");
+            }
+        }
+    }
+
+    function queueSuggestions() {
+        closeSuggestions();
+        const query = searchInput.value.trim();
+        if (query.length < 2) return;
+        suggestionTimer = setTimeout(() => {
+            suggestionTimer = undefined;
+            loadSuggestions(query);
+        }, 300);
+    }
+
+    searchInput.addEventListener("input", event => {
+        if (!event.isComposing) queueSuggestions();
+    });
+    searchInput.addEventListener("compositionstart", closeSuggestions);
+    searchInput.addEventListener("compositionend", queueSuggestions);
+    searchInput.addEventListener("keydown", event => {
+        if (event.isComposing) return;
+        if (event.key === "Escape" && (!suggestions.hidden || suggestionTimer)) {
+            event.preventDefault();
+            closeSuggestions();
+        } else if (event.key === "Tab") {
+            closeSuggestions();
+        } else if (event.key === "Enter" && activeSuggestion !== -1) {
+            event.preventDefault();
+            suggestionList.children[activeSuggestion].click();
+        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            const options = suggestionList.children;
+            if (!options.length) {
+                if (suggestions.hidden && !suggestionTimer && searchInput.value.trim().length >= 2) {
+                    event.preventDefault();
+                    queueSuggestions();
+                }
+                return;
+            }
+            event.preventDefault();
+            options[activeSuggestion]?.setAttribute("aria-selected", "false");
+            const previous = activeSuggestion < 0 && event.key === "ArrowUp" ? 0 : activeSuggestion;
+            const step = event.key === "ArrowDown" ? 1 : -1;
+            activeSuggestion = (previous + step + options.length) % options.length;
+            const selected = options[activeSuggestion];
+            selected.setAttribute("aria-selected", "true");
+            searchInput.setAttribute("aria-activedescendant", selected.id);
+            selected.scrollIntoView({ block: "nearest" });
+        }
+    });
+
+    form.addEventListener("focusout", event => {
+        if (!form.contains(event.relatedTarget)) closeSuggestions();
+    });
+    suggestionList.addEventListener("mousedown", event => {
+        if (event.button === 0 && event.target.closest("[data-launch-preview]")) event.preventDefault();
+    });
+    suggestionList.addEventListener("click", event => {
+        const link = event.target.closest("[data-launch-preview]");
+        if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+            typeof dialog.showModal !== "function") return;
+        event.preventDefault();
+        closeSuggestions();
+        openPreview(link);
+    });
 
     function loadCounts() {
         countRequest?.abort();
@@ -127,6 +285,8 @@
     }
 
     async function updateCatalogue(url, pushHistory) {
+        closeSuggestions();
+        const submittedInput = searchInput.value;
         pending?.abort();
         const request = new AbortController();
         pending = request;
@@ -152,10 +312,11 @@
             catalogue.replaceChildren(results);
             loadCounts();
             form.elements.componentId.value = results.dataset.selectedArea;
-            form.elements.q.value = results.dataset.search;
+            const stillSubmitted = searchInput.value === submittedInput;
+            if (stillSubmitted) searchInput.value = results.dataset.search;
             if (pushHistory && url.href !== window.location.href) history.pushState(null, "", url);
             status.textContent = results.dataset.resultLabel + " found.";
-            if (pushHistory) results.querySelector("#catalogue-heading").focus();
+            if (pushHistory && stillSubmitted) results.querySelector("#catalogue-heading").focus();
         } catch {
             if (request.signal.aborted) return;
             const feedback = document.createElement("p");
@@ -172,7 +333,7 @@
     form.addEventListener("submit", event => {
         event.preventDefault();
         const url = new URL(form.action);
-        const search = form.elements.q.value.trim();
+        const search = searchInput.value.trim();
         if (search) url.searchParams.set("q", search);
         else url.searchParams.set("componentId", form.elements.componentId.value);
         updateCatalogue(url, true);
@@ -210,6 +371,9 @@
     loadCounts();
 
     window.addEventListener("popstate", () => updateCatalogue(new URL(window.location.href), false));
+    document.addEventListener("pointerdown", event => {
+        if (!form.contains(event.target)) closeSuggestions();
+    });
     document.addEventListener("click", event => {
         if (profile?.open && !profile.contains(event.target)) profile.open = false;
     });

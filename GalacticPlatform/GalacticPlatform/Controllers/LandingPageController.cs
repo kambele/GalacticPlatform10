@@ -23,15 +23,13 @@ public class LandingPageController(ILogger<LandingPageController> logger) : Cont
             return RedirectToPage("/Account/Login", new { area = "Identity", returnUrl = destination });
 
         using var database = new BSABEntities(session.GetString("ConnectionString"));
-        var user = EntityProfileSession.FindUser(database, User.Identity?.Name);
-        var profile = user == null ? null : EntityProfileSession.FindCurrent(database, user, session);
+        var profile = CurrentProfile(database);
         if (profile == null || profile.UserProfile.profile_completed != true)
             return RedirectToAction("ContinueSignIn", "Account", new { returnUrl = destination });
 
         EntityProfileSession.Select(session, profile);
 
-        var search = q?.Trim() ?? string.Empty;
-        if (search.Length > 100) search = search[..100];
+        var search = SearchTerm(q);
         LandingRecordResults? results = null;
         if (search.Length > 0)
         {
@@ -69,6 +67,42 @@ public class LandingPageController(ILogger<LandingPageController> logger) : Cont
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Suggestions(string? q, CancellationToken cancellationToken)
+    {
+        var session = HttpContext.Session;
+        if (!EntityProfileSession.HasWorkspace(session)) return Unauthorized();
+
+        using var database = new BSABEntities(session.GetString("ConnectionString"));
+        var profile = CurrentProfile(database);
+        if (profile?.UserProfile.profile_completed != true) return Forbid();
+
+        var term = SearchTerm(q);
+        if (term.Length < 2) return Json(new { matches = Array.Empty<object>(), hasNext = false, incomplete = false });
+
+        try
+        {
+            var results = await LandingRecordSearch.Find(database, EntityProfileSession.Read(session, profile),
+                term, null, null, logger, cancellationToken, pageSize: 6);
+            var matches = results.Matches.Select(match => new
+            {
+                match.Label,
+                match.Module,
+                Match = match.Fields.FirstOrDefault(),
+                PreviewUrl = Url.Action(nameof(Record), new { moduleId = match.ModuleId, data = match.RecordId }),
+                DetailsUrl = Url.Action("Details", "Module") +
+                    QueryString.Create("id", Helper.Getbase64Url(match.ModuleId.ToString(), match.RecordId))
+            }).ToArray();
+            return Json(new { matches, results.HasNext, results.Incomplete });
+        }
+        catch (SqlException exception)
+        {
+            logger.LogWarning("Landing autocomplete could not connect. SQL error {Number}.", exception.Number);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Record(Guid moduleId, string? data, CancellationToken cancellationToken)
     {
         if (!LandingRecordSearch.IsRecordId(data) || moduleId == Guid.Empty) return BadRequest();
@@ -89,6 +123,18 @@ public class LandingPageController(ILogger<LandingPageController> logger) : Cont
             logger.LogWarning("Landing preview for module {ModuleId} could not load. SQL error {Number}.", moduleId, exception.Number);
             return StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
+    }
+
+    private Profile? CurrentProfile(BSABEntities database)
+    {
+        var user = EntityProfileSession.FindUser(database, User.Identity?.Name);
+        return user == null ? null : EntityProfileSession.FindCurrent(database, user, HttpContext.Session);
+    }
+
+    private static string SearchTerm(string? query)
+    {
+        var term = query?.Trim() ?? string.Empty;
+        return term.Length <= 100 ? term : term[..100];
     }
 
     private static LandingCatalogue LoadCatalogue(BSABEntities database, string search, long selectedArea, LandingRecordResults? results)

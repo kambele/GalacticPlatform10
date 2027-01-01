@@ -8,17 +8,25 @@
         <p class="launch-application"><i class="ph-buildings" aria-hidden="true"></i> @Model.Application</p>
         <h1>Navigation workspace</h1>
         <p class="launch-intro">Search records across all modules or browse by area.</p>
-        <form class="launch-search" method="get" asp-controller="LandingPage" asp-action="Index" role="search" data-launch-search>
+        <form class="launch-search" method="get" asp-controller="LandingPage" asp-action="Index" role="search"
+              data-launch-search data-suggestions-url="@Url.Action("Suggestions", "LandingPage")">
             <input type="hidden" name="componentId" value="@Model.Catalogue.SelectedArea">
             <label class="visually-hidden" for="module-search">Search records across all modules</label>
             <div class="launch-search-field">
                 <i class="ph-magnifying-glass" aria-hidden="true"></i>
-                <input id="module-search" class="form-control" type="search" maxlength="100" name="q" value="@Model.Catalogue.Search" placeholder="Search records across all modules" autocomplete="off">
+                <input id="module-search" class="form-control" type="search" maxlength="100" name="q" value="@Model.Catalogue.Search"
+                       placeholder="Search records across all modules" autocomplete="off" role="combobox"
+                       aria-autocomplete="list" aria-expanded="false" aria-controls="launch-search-options">
+                <div class="launch-suggestions" data-launch-suggestions hidden>
+                    <div id="launch-search-options" class="launch-suggestion-list" role="listbox" aria-label="Matching records" data-suggestion-list></div>
+                    <p class="launch-suggestion-message" data-suggestion-message hidden></p>
+                </div>
+                <span class="visually-hidden" role="status" data-suggestion-status></span>
             </div>
             <button class="btn btn-primary" type="submit">Search</button>
         </form>
     </div>
-    <div class="launch-hero-art" aria-hidden="true"><i class="ph-squares-four"></i></div>
+    <div class="launch-hero-art" aria-hidden="true"><span><i class="ph-squares-four"></i></span></div>
 </header>
 <p class="visually-hidden" role="status" data-launch-announcement></p>
 <div data-launch-catalogue>

@@ -17,18 +17,19 @@ internal static class LandingRecordSearch
             database.system_components.Any(area => area.id == item.system_component && !area.is_deleted));
 
     internal static async Task<LandingRecordResults> Find(BSABEntities database, Dictionary<string, object> session,
-        string query, Guid? afterModule, string? afterRecord, ILogger logger, CancellationToken cancellationToken)
+        string query, Guid? afterModule, string? afterRecord, ILogger logger, CancellationToken cancellationToken,
+        int pageSize = PageSize)
     {
         var modules = Modules(database).OrderBy(item => item.name).ThenBy(item => item.id).ToList();
         var start = afterModule.HasValue ? modules.FindIndex(item => item.id == afterModule.Value) : 0;
         if (start < 0) return new([], false, false);
 
-        var matches = new List<LandingRecordMatch>(PageSize + 1);
+        var matches = new List<LandingRecordMatch>(pageSize + 1);
         var incomplete = false;
         var scope = ModuleSearchRows.SqlScopeValues(session);
         using var connection = new SqlConnection(Helper.GetDataSessionConnectionString(session));
         await connection.OpenAsync(cancellationToken);
-        for (var index = start; index < modules.Count && matches.Count <= PageSize; index++)
+        for (var index = start; index < modules.Count && matches.Count <= pageSize; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var module = modules[index];
@@ -42,7 +43,7 @@ internal static class LandingRecordSearch
             {
                 var cursor = module.id == afterModule ? afterRecord : null;
                 matches.AddRange(await FindInModule(connection, module, page, table, fields, scope, query, cursor,
-                    PageSize + 1 - matches.Count, cancellationToken));
+                    pageSize + 1 - matches.Count, cancellationToken));
             }
             catch (SqlException exception)
             {
@@ -52,8 +53,8 @@ internal static class LandingRecordSearch
             }
         }
 
-        var hasNext = matches.Count > PageSize;
-        if (hasNext) matches.RemoveAt(PageSize);
+        var hasNext = matches.Count > pageSize;
+        if (hasNext) matches.RemoveAt(pageSize);
         return new(matches, hasNext, incomplete);
     }
 
