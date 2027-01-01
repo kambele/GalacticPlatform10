@@ -27,16 +27,26 @@
                 @if (Model.DisplayPage != null)
                 {
                     @Html.Raw(BuilderHelper.Form2html(Model.DisplayPage, "LandingRecord", details, module.Form,
-                        module.Session, Model.Row, null, null, true, null, null, false, false))
+                        module.Session, Model.Row, null, null, true, null, null, false, false, autoCols: !standalone))
                 }
                 else
                 {
-                    <dl class="row">
+                    <dl class="@(standalone ? "row" : "row row-cols-1 row-cols-md-4 g-3")">
                         @foreach (var field in ThePlatformCore.Services.LandingRecordSearch.Fields(module.Page))
                         {
                             if (!Model.Row.Table.Columns.Contains(field.database_column)) continue;
-                            <dt class="col-sm-4">@field.name</dt>
-                            <dd class="col-sm-8 text-break">@Model.Row[field.database_column]</dd>
+                            if (standalone)
+                            {
+                                <dt class="col-sm-4">@field.name</dt>
+                                <dd class="col-sm-8 text-break">@Model.Row[field.database_column]</dd>
+                            }
+                            else
+                            {
+                                <div class="col">
+                                    <dt>@field.name</dt>
+                                    <dd class="text-break mb-0">@Model.Row[field.database_column]</dd>
+                                </div>
+                            }
                         }
                     </dl>
                 }
