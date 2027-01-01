@@ -4,7 +4,7 @@
     ViewData["Title"] = "Navigation workspace";
 }
 <div class="launch-catalogue" data-launch-catalogue>
-    <header class="launch-hero">
+    <header class="launch-hero" data-launch-hero hidden="@(Model.Catalogue.WorkQueue != null)">
         <div class="launch-hero-content">
             <p class="launch-application"><i class="ph-buildings" aria-hidden="true"></i> @Model.Application</p>
             <h1>Navigation workspace</h1>

@@ -1,6 +1,7 @@
 (() => {
     const form = document.querySelector("[data-launch-search]");
     const catalogue = document.querySelector("[data-launch-catalogue]");
+    const hero = document.querySelector("[data-launch-hero]");
     const status = document.querySelector("[data-launch-announcement]");
     const profile = document.querySelector("[data-launch-profile]");
     const dialog = document.querySelector("[data-launch-search-dialog]");
@@ -292,7 +293,8 @@
         pending = request;
         catalogue.querySelector("[data-launch-error]")?.remove();
         catalogue.setAttribute("aria-busy", "true");
-        status.textContent = url.searchParams.has("q") ? "Searching records across all modules…" : "Loading modules…";
+        status.textContent = url.searchParams.has("workItems") ? "Loading work items…"
+            : url.searchParams.has("q") ? "Searching records across all modules…" : "Loading modules…";
         try {
             const response = await fetch(url, {
                 headers: { "X-Landing-Workspace": "catalogue" },
@@ -315,12 +317,13 @@
             previousSidebar.replaceWith(sidebar);
             sidebar.scrollTop = sidebarOffset;
             catalogue.querySelector("[data-launch-results]").replaceWith(results);
+            hero.hidden = results.dataset.workQueue === "true";
             loadCounts();
             form.elements.componentId.value = results.dataset.selectedArea;
             const stillSubmitted = searchInput.value === submittedInput;
             if (stillSubmitted) searchInput.value = results.dataset.search;
             if (pushHistory && url.href !== window.location.href) history.pushState(null, "", url);
-            status.textContent = results.dataset.resultLabel + " found.";
+            status.textContent = hero.hidden ? results.dataset.resultLabel : results.dataset.resultLabel + " found.";
             if (pushHistory && stillSubmitted) results.querySelector("#catalogue-heading").focus();
         } catch {
             if (request.signal.aborted) return;
@@ -341,6 +344,17 @@
         const search = searchInput.value.trim();
         if (search) url.searchParams.set("q", search);
         else url.searchParams.set("componentId", form.elements.componentId.value);
+        updateCatalogue(url, true);
+    });
+
+    catalogue.addEventListener("submit", event => {
+        const queueForm = event.target;
+        if (!queueForm.matches("[data-launch-work-form]")) return;
+        event.preventDefault();
+        const url = new URL(queueForm.action);
+        for (const [key, value] of new FormData(queueForm)) {
+            if (value) url.searchParams.set(key, value);
+        }
         updateCatalogue(url, true);
     });
 

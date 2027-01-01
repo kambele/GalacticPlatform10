@@ -3,10 +3,13 @@
     var selected = Model.Areas.FirstOrDefault(area => area.Id == Model.SelectedArea);
     var groups = selected == null ? Model.Areas : new[] { selected };
     var records = Model.Records;
+    var queue = Model.WorkQueue;
     var matchCount = records?.Matches.Count ?? groups.Sum(area => area.Modules.Count);
     var allCount = Model.Areas.Sum(area => area.Modules.Count);
     var heading = selected?.Name ?? "All modules";
-    var resultLabel = records != null
+    var resultLabel = queue != null
+        ? queue.Unavailable ? "Work items could not be loaded." : $"{queue.Total:N0} work items."
+        : records != null
         ? matchCount == 1 ? "1 matching record" : $"{matchCount:N0} matching records"
         : matchCount == 1 ? "1 module" : $"{matchCount:N0} modules";
 }
@@ -14,13 +17,13 @@
     <nav class="launch-card launch-areas" aria-labelledby="areas-heading">
         <h2 id="areas-heading">Browse by area</h2>
         <a asp-action="Index" asp-route-componentId="0" data-launch-filter
-           aria-current="@(selected == null ? "true" : null)">
+           aria-current="@(queue == null && selected == null ? "true" : null)">
             <i class="ph-squares-four" aria-hidden="true"></i><span>All modules</span><small>@allCount.ToString("N0")</small>
         </a>
         @foreach (var area in Model.Areas)
         {
             <a asp-action="Index" asp-route-componentId="@area.Id" data-launch-filter
-               aria-current="@(area.Id == Model.SelectedArea ? "true" : null)">
+               aria-current="@(queue == null && area.Id == Model.SelectedArea ? "true" : null)">
                 <i class="@area.Icon" aria-hidden="true"></i><span>@area.Name</span><small>@area.Modules.Count.ToString("N0")</small>
             </a>
         }
@@ -35,61 +38,76 @@
             }
             @if (Context.Session.HasLicensedFeature(LicenseFeatureCatalog.Workflows))
             {
-                <a asp-controller="Workflow" asp-action="My"><i class="ph-list-checks" aria-hidden="true"></i><span>My work items</span><i class="ph-arrow-up-right" aria-hidden="true"></i></a>
+                <a asp-controller="LandingPage" asp-action="Index" asp-route-workItems="mine" data-launch-filter
+                   aria-current="@(queue?.Filter.Mine == true ? "page" : null)">
+                    <i class="ph-list-checks" aria-hidden="true"></i><span>My work items</span><i class="ph-caret-right" aria-hidden="true"></i>
+                </a>
+                <a asp-controller="LandingPage" asp-action="Index" asp-route-workItems="all" data-launch-filter
+                   aria-current="@(queue?.Filter.Mine == false ? "page" : null)">
+                    <i class="ph-stack" aria-hidden="true"></i><span>All work items</span><i class="ph-caret-right" aria-hidden="true"></i>
+                </a>
             }
         </section>
     }
 </aside>
 <section class="launch-results" aria-labelledby="catalogue-heading" tabindex="0" data-launch-results
-         data-selected-area="@Model.SelectedArea" data-result-label="@resultLabel" data-search="@Model.Search">
-    <div class="launch-results-heading">
-        <h2 id="catalogue-heading" tabindex="-1">@heading</h2>
-        <span>@resultLabel</span>
-        @if (Model.Search.Length > 0)
-        {
-            <a asp-action="Index" asp-route-componentId="@Model.SelectedArea" data-launch-filter class="launch-clear"><i class="ph-x" aria-hidden="true"></i> Clear search</a>
-        }
-    </div>
-    @if (records != null)
+         data-selected-area="@Model.SelectedArea" data-result-label="@resultLabel" data-search="@Model.Search"
+         data-work-queue="@((queue != null).ToString().ToLowerInvariant())">
+    @if (queue != null)
     {
-        <partial name="_RecordResults" model="Model" />
-    }
-    else if (matchCount == 0)
-    {
-        <div class="launch-card launch-empty">
-            <span class="launch-module-icon"><i class="ph-magnifying-glass" aria-hidden="true"></i></span>
-            <h3>No modules available</h3>
-            @if (selected != null)
-            {
-                <a class="btn btn-light" asp-action="Index" asp-route-componentId="0" data-launch-filter>View all modules</a>
-            }
-        </div>
+        <partial name="~/Views/Workflow/_WorkQueue.cshtml" model="queue" />
     }
     else
     {
-        @foreach (var area in groups.Where(area => area.Modules.Count > 0))
+        <div class="launch-results-heading">
+            <h2 id="catalogue-heading" tabindex="-1">@heading</h2>
+            <span>@resultLabel</span>
+            @if (Model.Search.Length > 0)
+            {
+                <a asp-action="Index" asp-route-componentId="@Model.SelectedArea" data-launch-filter class="launch-clear"><i class="ph-x" aria-hidden="true"></i> Clear search</a>
+            }
+        </div>
+        @if (records != null)
         {
-            <section class="launch-group" aria-label="@area.Name">
-                @if (selected == null)
+            <partial name="_RecordResults" model="Model" />
+        }
+        else if (matchCount == 0)
+        {
+            <div class="launch-card launch-empty">
+                <span class="launch-module-icon"><i class="ph-magnifying-glass" aria-hidden="true"></i></span>
+                <h3>No modules available</h3>
+                @if (selected != null)
                 {
-                    <h3><i class="@area.Icon" aria-hidden="true"></i>@area.Name</h3>
+                    <a class="btn btn-light" asp-action="Index" asp-route-componentId="0" data-launch-filter>View all modules</a>
                 }
-                <ul class="launch-module-list">
-                    @foreach (var module in area.Modules)
+            </div>
+        }
+        else
+        {
+            @foreach (var area in groups.Where(area => area.Modules.Count > 0))
+            {
+                <section class="launch-group" aria-label="@area.Name">
+                    @if (selected == null)
                     {
-                        <li>
-                            <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug" asp-route-launch="true"
-                               data-launch-module aria-haspopup="dialog">
-                                <span class="launch-module-icon"><i class="@module.Icon" aria-hidden="true"></i></span>
-                                <span class="launch-module-name">@module.Name
-                                    <small class="launch-module-count" data-launch-count="@Url.Action("SearchCount", "Module", new { name = module.Slug })" hidden></small>
-                                </span>
-                                <i class="ph-arrow-up-right" aria-hidden="true"></i>
-                            </a>
-                        </li>
+                        <h3><i class="@area.Icon" aria-hidden="true"></i>@area.Name</h3>
                     }
-                </ul>
-            </section>
+                    <ul class="launch-module-list">
+                        @foreach (var module in area.Modules)
+                        {
+                            <li>
+                                <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug" asp-route-launch="true"
+                                   data-launch-module aria-haspopup="dialog">
+                                    <span class="launch-module-icon"><i class="@module.Icon" aria-hidden="true"></i></span>
+                                    <span class="launch-module-name">@module.Name
+                                        <small class="launch-module-count" data-launch-count="@Url.Action("SearchCount", "Module", new { name = module.Slug })" hidden></small>
+                                    </span>
+                                    <i class="ph-arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
         }
     }
 </section>

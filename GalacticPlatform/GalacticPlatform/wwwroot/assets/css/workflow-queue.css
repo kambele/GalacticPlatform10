@@ -1,0 +1,87 @@
+.work-queue {
+    --work-surface: var(--card-bg, #fff);
+    --work-ink: var(--body-color, #192e49);
+    --work-line: var(--border-color, #dce4ef);
+    --work-accent: var(--primary, #2258b3);
+    --work-muted: var(--secondary-color, #52657e);
+    --work-tint: color-mix(in srgb, var(--work-accent) 7%, var(--work-surface));
+    min-width: 0;
+}
+.work-queue-heading, .work-queue-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+.work-queue-heading { margin: .15rem 0 1rem; }
+.work-queue-heading h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.05rem); line-height: 1.2; color: var(--work-ink); }
+.work-queue-heading p { margin: .35rem 0 0; color: var(--work-muted); }
+.work-queue-switch, .work-queue-pagination nav { display: flex; flex-wrap: wrap; gap: .45rem; }
+.work-queue-statuses { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .9rem; }
+.work-queue-statuses a {
+    display: inline-flex;
+    gap: .4rem;
+    align-items: center;
+    min-height: 2.35rem;
+    padding: .32rem .62rem;
+    border: 1px solid var(--work-line);
+    border-radius: .45rem;
+    background: var(--work-surface);
+    color: var(--work-ink);
+}
+.work-queue-statuses a:hover, .work-queue-statuses a[aria-current], .work-queue-switch a[aria-current] {
+    color: var(--work-accent);
+    background: var(--work-tint);
+    border-color: color-mix(in srgb, var(--work-accent) 40%, var(--work-line));
+}
+.work-queue-statuses a[aria-current] { font-weight: 650; }
+.work-queue-count, .work-queue-state {
+    --work-state: var(--work-muted);
+    display: inline-block;
+    padding: .15rem .45rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--work-state) 12%, var(--work-surface));
+    color: var(--work-state);
+    font-size: .77rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.work-queue-count { min-width: 1.55rem; text-align: center; font-variant-numeric: tabular-nums; }
+.work-state-open { --work-state: var(--work-accent); }
+.work-state-cancelled { --work-state: #b52f42; }
+.work-state-completed { --work-state: #187653; }
+.work-state-hold { --work-state: #96500a; }
+.work-state-returned { --work-state: #176f89; }
+.work-queue-card { border: 1px solid var(--work-line); border-radius: .65rem; background: var(--work-surface); }
+.work-queue-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .55rem;
+    padding: .85rem;
+}
+.work-queue-toolbar > div:first-of-type { flex: 3 1 13rem; min-width: min(100%, 13rem); }
+.work-queue-toolbar > div:nth-of-type(2) { flex: 1 1 8rem; }
+.work-queue-toolbar .form-label { margin-bottom: .2rem; color: var(--work-muted); font-size: .83rem; }
+.work-queue-toolbar :is(.form-control, .form-select, .btn) { min-height: 2.35rem; }
+.work-queue-table-scroll { overflow-x: auto; }
+.work-queue-table { width: 100%; border-collapse: collapse; text-align: start; min-width: 40rem; }
+.work-queue-table :is(th, td) { padding: .65rem .7rem; border-top: 1px solid var(--work-line); text-align: start; }
+.work-queue-table thead { background: var(--work-tint); }
+.work-queue-table th a { color: var(--work-ink); white-space: nowrap; }
+.work-queue-table th i { color: var(--work-muted); margin-inline-start: .2rem; }
+.work-queue-table th[aria-sort] a, .work-queue-reference { color: var(--work-accent); }
+.work-queue-table tr:hover td { background: var(--work-tint); }
+.work-queue-reference { font-weight: 700; }
+.work-queue-name { min-width: 10rem; overflow-wrap: anywhere; }
+.work-queue-table time { white-space: nowrap; }
+.work-queue-table time small { display: block; color: var(--work-muted); }
+.work-queue-pagination { padding: .65rem .85rem; border-top: 1px solid var(--work-line); }
+.work-queue-pagination p { margin: 0; color: var(--work-muted); }
+.work-queue-empty { padding: 2rem 1rem; text-align: center; border-top: 1px solid var(--work-line); }
+.work-queue-empty > i { display: inline-block; margin-bottom: .35rem; font-size: 1.6rem; color: var(--work-accent); }
+@media (max-width: 480px) {
+    .work-queue-toolbar > div:first-of-type { flex-basis: 100%; }
+    .work-queue-statuses { gap: .3rem; }
+}

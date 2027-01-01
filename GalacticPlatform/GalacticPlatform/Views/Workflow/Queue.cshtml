@@ -1,0 +1,10 @@
+@model ThePlatformCore.ViewModel.WorkflowQueueWorkspace
+@{
+    Layout = BSAB_RegulatGen.Helper.GetLayout(Model.Session);
+    ViewData["Title"] = Model.Queue.Title;
+    ViewData["HidePlatformPageHeading"] = true;
+}
+<link rel="stylesheet" href="~/assets/css/workflow-queue.css" asp-append-version="true">
+<partial name="_WorkQueue" model="Model.Queue" />
+
+@section SideBarRight { }

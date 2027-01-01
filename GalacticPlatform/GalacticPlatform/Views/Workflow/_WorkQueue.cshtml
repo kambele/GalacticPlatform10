@@ -1,0 +1,187 @@
+@model ThePlatformCore.ViewModel.WorkflowQueuePanel
+@using ThePlatformCore.Services
+@{
+    var filter = Model.Filter;
+    var controller = Model.Embedded ? "LandingPage" : "Workflow";
+    var action = !Model.Embedded && filter.Mine ? "My" : "Index";
+    var scope = Model.Embedded ? (filter.Mine ? "mine" : "all") : null;
+    var heading = Model.Embedded ? "catalogue-heading" : "workflow-queue-heading";
+    var totalAcrossStatuses = Model.Statuses.Sum(status => status.Count);
+    string? Link(long? status, int page = 1, string? sort = null, bool? descending = null) =>
+        Url.Action(action, controller, new
+        {
+            workItems = scope, workStatus = status, workPage = page > 1 ? (int?)page : null,
+            workSearch = filter.Search.Length == 0 ? null : filter.Search,
+            workField = filter.Field.Length == 0 ? null : filter.Field, workSize = filter.Size,
+            workSort = sort ?? filter.Sort, workOrder = (descending ?? filter.Descending) ? "desc" : "asc"
+        });
+    string StateClass(string? name) => name?.ToLowerInvariant() switch
+    {
+        "open" => " work-state-open",
+        "cancelled" => " work-state-cancelled",
+        "completed" => " work-state-completed",
+        "on hold" => " work-state-hold",
+        "returned" => " work-state-returned",
+        _ => ""
+    };
+}
+<div class="work-queue">
+    <header class="work-queue-heading">
+        <div>
+            <h1 id="@heading" tabindex="-1">@Model.Title</h1>
+            <p>@(filter.Mine ? "Workflows assigned to you." : "Workflows across this workspace.")</p>
+        </div>
+        @if (!Model.Embedded)
+        {
+            <nav class="work-queue-switch" aria-label="Work item scope">
+                <a asp-controller="Workflow" asp-action="My" class="btn btn-light" aria-current="@(filter.Mine ? "page" : null)">My work items</a>
+                <a asp-controller="Workflow" asp-action="Index" class="btn btn-light" aria-current="@(!filter.Mine ? "page" : null)">All work items</a>
+            </nav>
+        }
+    </header>
+
+    @if (Model.Unavailable)
+    {
+        <div class="alert alert-warning" role="status">
+            Work items could not be loaded. <a href="@Link(filter.Status, filter.Page)" data-launch-filter>Try again</a>
+        </div>
+    }
+    else
+    {
+        <nav class="work-queue-statuses" aria-label="Workflow status">
+            <a href="@Link(null)" data-launch-filter aria-current="@(filter.Status == null ? "page" : null)">
+                All statuses <span class="work-queue-count">@totalAcrossStatuses.ToString("N0")</span>
+            </a>
+            @foreach (var status in Model.Statuses)
+            {
+                <a href="@Link(status.Id)" data-launch-filter aria-current="@(filter.Status == status.Id ? "page" : null)">
+                    @status.Name <span class="work-queue-count@(StateClass(status.Name))">@status.Count.ToString("N0")</span>
+                </a>
+            }
+        </nav>
+
+        <div class="work-queue-card">
+            <form method="get" action="@Url.Action(action, controller)" class="work-queue-toolbar" role="search"
+                  aria-label="Search work items" data-launch-work-form>
+                @if (scope != null)
+                {
+                    <input type="hidden" name="workItems" value="@scope">
+                }
+                @if (filter.Status.HasValue)
+                {
+                    <input type="hidden" name="workStatus" value="@filter.Status">
+                }
+                <input type="hidden" name="workSort" value="@filter.Sort">
+                <input type="hidden" name="workOrder" value="@(filter.Descending ? "desc" : "asc")">
+                <div>
+                    <label class="form-label" for="work-queue-search">Search work items</label>
+                    <input id="work-queue-search" class="form-control" type="search" name="workSearch" maxlength="100"
+                           placeholder="Search workflows" value="@filter.Search">
+                </div>
+                <div>
+                    <label class="form-label" for="work-queue-field">Search in</label>
+                    <select id="work-queue-field" class="form-select" name="workField">
+                        <option value="">All columns</option>
+                        @foreach (var (key, label) in WorkflowQueueData.Columns)
+                        {
+                            <option value="@key" selected="@(key == filter.Field)">@label</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="work-queue-size">Per page</label>
+                    <select id="work-queue-size" class="form-select" name="workSize">
+                        <option value="10" selected="@(filter.Size == 10)">10</option>
+                        <option value="25" selected="@(filter.Size == 25)">25</option>
+                        <option value="50" selected="@(filter.Size == 50)">50</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit"><i class="ph-magnifying-glass me-1" aria-hidden="true"></i> Search</button>
+                @if (filter.Search.Length > 0)
+                {
+                    <a class="btn btn-light" href="@Url.Action(action, controller, new
+                        { workItems = scope, workStatus = filter.Status, workSize = filter.Size, workSort = filter.Sort, workOrder = filter.Descending ? "desc" : "asc" })"
+                       data-launch-filter>Clear search</a>
+                }
+            </form>
+
+            @if (Model.Items.Count == 0)
+            {
+                <div class="work-queue-empty">
+                    <i class="ph-inbox" aria-hidden="true"></i>
+                    <h2 class="h6">No matching work items</h2>
+                    @if (filter.Status.HasValue)
+                    {
+                        <a href="@Link(null)" data-launch-filter>View all statuses</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="work-queue-table-scroll" role="region" aria-label="Work items table" tabindex="0">
+                    <table class="work-queue-table">
+                        <thead>
+                            <tr>
+                                @foreach (var (key, label) in WorkflowQueueData.Columns)
+                                {
+                                    var sorted = filter.Sort == key;
+                                    <th scope="col" aria-sort="@(sorted ? filter.Descending ? "descending" : "ascending" : null)">
+                                        <a href="@Link(filter.Status, sort: key, descending: sorted && !filter.Descending)" data-launch-filter>
+                                            @label <i class="@(sorted ? filter.Descending ? "ph-arrow-down" : "ph-arrow-up" : "ph-arrows-down-up")" aria-hidden="true"></i>
+                                        </a>
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <a class="work-queue-reference" asp-controller="Workflow" asp-action="Workboard" asp-route-id="@item.Id">
+                                            @(string.IsNullOrWhiteSpace(item.Reference) ? $"#{item.Id}" : item.Reference)
+                                        </a>
+                                    </td>
+                                    <td class="work-queue-name">@(string.IsNullOrWhiteSpace(item.Name) ? "Untitled work item" : item.Name)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.Type) ? "—" : item.Type)</td>
+                                    <td>
+                                        @if (item.Created is DateTime created)
+                                        {
+                                            <time datetime="@created.ToString("s")">@created.ToString("dd MMM yyyy")<small>@created.ToString("HH:mm")</small></time>
+                                        }
+                                        else
+                                        {
+                                            <span>—</span>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.AssignedTo) ? "Unassigned" : item.AssignedTo)</td>
+                                    <td><span class="work-queue-state@(StateClass(item.Status))">@(item.Status ?? "Unclassified")</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <footer class="work-queue-pagination">
+                    <p data-work-queue-summary>Showing @Model.First.ToString("N0")–@Model.Last.ToString("N0") of @Model.Total.ToString("N0")</p>
+                    @if (filter.Page > 1 || Model.Last < Model.Total)
+                    {
+                        <nav aria-label="Work item pages">
+                            @if (filter.Page > 1)
+                            {
+                                <a class="btn btn-light btn-sm" href="@Link(filter.Status, filter.Page - 1)" data-launch-filter>
+                                    <i class="ph-arrow-left" aria-hidden="true"></i> Previous
+                                </a>
+                            }
+                            @if (Model.Last < Model.Total)
+                            {
+                                <a class="btn btn-light btn-sm" href="@Link(filter.Status, filter.Page + 1)" data-launch-filter>
+                                    Next <i class="ph-arrow-right" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </nav>
+                    }
+                </footer>
+            }
+        </div>
+    }
+</div>

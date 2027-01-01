@@ -3,6 +3,7 @@ using System.Data.SqlClient;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ThePlatformCore.Services;
+using ThePlatformCore.Services.Licensing;
 using ThePlatformCore.ViewModel;
 
 namespace ThePlatformCore.Controllers;
@@ -14,7 +15,7 @@ public class LandingPageController(ILogger<LandingPageController> logger) : Cont
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> Index(string? q, long? componentId, Guid? afterModule, string? afterRecord,
+    public async Task<IActionResult> Index(string? q, long? componentId, Guid? afterModule, string? afterRecord, [FromQuery] WorkflowQueueQuery work,
         CancellationToken cancellationToken)
     {
         var session = HttpContext.Session;
@@ -29,7 +30,17 @@ public class LandingPageController(ILogger<LandingPageController> logger) : Cont
 
         EntityProfileSession.Select(session, profile);
 
-        var search = SearchTerm(q);
+        var showQueue = work.WorkItems is "mine" or "all";
+        WorkflowQueuePanel? queue = null;
+        if (showQueue)
+        {
+            if (!session.HasLicensedFeature(LicenseFeatureCatalog.Workflows)) return Forbid();
+            queue = await WorkflowQueueData.Open(database, EntityProfileSession.Read(session, profile), profile.User.id,
+                WorkflowQueueData.Filter(work, work.WorkItems == "mine"), embedded: true, logger, cancellationToken);
+            if (queue == null) return Forbid();
+        }
+
+        var search = showQueue ? "" : SearchTerm(q);
         LandingRecordResults? results = null;
         if (search.Length > 0)
         {
@@ -47,9 +58,9 @@ public class LandingPageController(ILogger<LandingPageController> logger) : Cont
             }
         }
 
-        var selectedArea = results != null ? 0 : componentId ??
+        var selectedArea = results != null || showQueue ? 0 : componentId ??
             (long.TryParse(session.GetString(ComponentSessionKey), out var component) ? component : 0);
-        var catalogue = LoadCatalogue(database, search, selectedArea, results);
+        var catalogue = LoadCatalogue(database, search, selectedArea, results) with { WorkQueue = queue };
         ViewData["LandingContinuation"] = afterModule.HasValue;
         if (Request.Headers["X-Landing-Workspace"] == "catalogue")
             return PartialView("_Catalogue", catalogue);

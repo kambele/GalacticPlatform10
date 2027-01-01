@@ -5,7 +5,8 @@ namespace ThePlatformCore.ViewModel;
 
 public sealed record LandingWorkspace(string Application, string UserName, string EntityName, bool IsAdministrator, LandingCatalogue Catalogue);
 
-public sealed record LandingCatalogue(string Search, long SelectedArea, IReadOnlyList<LandingArea> Areas, LandingRecordResults? Records);
+public sealed record LandingCatalogue(string Search, long SelectedArea, IReadOnlyList<LandingArea> Areas,
+    LandingRecordResults? Records, WorkflowQueuePanel? WorkQueue = null);
 
 public sealed record LandingArea(long Id, string Name, string Icon, IReadOnlyList<LandingModule> Modules);
 
