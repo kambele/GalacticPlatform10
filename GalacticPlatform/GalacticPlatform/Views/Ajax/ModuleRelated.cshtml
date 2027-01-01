@@ -7,7 +7,11 @@
     //ViewData["Title"] = Model.Module.name;
     //ViewData["SubTitle"] = Model.Page.name;
     Layout = null;
-    
+    if (ViewData["RelatedScope"] != null)
+    {
+        <partial name="~/Views/Module/_SearchWorkspace.cshtml" model="Model" />
+        return;
+    }
 }
 @Html.Raw(BuilderHelper.ShowTablehtmlSimple(Model.Page, Model.Module.id.ToString(), Model.ReturnUrl, Model.DataTable, Model.DataTable, Model.Session, Model.Form, Model.Hiddens, Model.Defaults, true, true, null, false, false, 0, false, "table table-striped table-hover table-framed datatable-button-html5-basic","/PostAjax/",false,true,true,false,true,null,null,false, 1,"xl" ))
 <div class="modal fade" id="module-visual-container-@Model.Module.id.ToString()" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">

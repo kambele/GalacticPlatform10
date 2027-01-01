@@ -1,8 +1,8 @@
-(() => {
-    const workspace = document.querySelector("[data-module-search]");
-    if (!workspace) return;
-
+window.GalacticModuleSearch = function mountModuleSearch(workspace, onClose) {
     const embedded = workspace.dataset.moduleSearchEmbedded === "true" && window.parent !== window;
+    const related = workspace.dataset.moduleSearchRelated === "true";
+    const keepFilterOpen = embedded || related;
+    const lifetime = new AbortController();
     if (embedded) document.documentElement.setAttribute("data-module-search-embedded", "");
     const rows = workspace.querySelector("[data-module-search-rows]");
     const results = workspace.querySelector("[data-module-results]");
@@ -25,6 +25,7 @@
     let presentingResults = false;
     let resultsOpened = false;
     let applied = new URLSearchParams();
+    let appliedFilters = null;
     const showFullscreenResults = resultsModal ? initializeResultsModal() : null;
 
     function notifyLauncher(message) {
@@ -52,7 +53,16 @@
         container.hidden = false;
     }
 
-    async function loadRows(page, options = applied, focus = false, fullscreen = false) {
+    function disposeRows() {
+        for (const toggle of rows.querySelectorAll(".module-search-record-actions [data-bs-toggle='dropdown']")) {
+            bootstrap.Dropdown.getInstance(toggle)?.dispose();
+        }
+        for (const modal of rows.querySelectorAll(".modal")) {
+            bootstrap.Modal.getInstance(modal)?.dispose();
+        }
+    }
+
+    async function loadRows(page, options = applied, focus = false, fullscreen = false, filters = appliedFilters) {
         rowsRequest?.abort();
         const controller = new AbortController();
         rowsRequest = controller;
@@ -64,14 +74,17 @@
         errorBox.hidden = true;
         start.hidden = true;
         status.textContent = "Loading records…";
-        const loadingInFilter = embedded && fullscreen && filterModal.classList.contains("show");
+        const loadingInFilter = keepFilterOpen && fullscreen && filterModal.classList.contains("show");
         if (loadingInFilter) {
             filterFeedback.classList.remove("alert", "alert-danger");
             filterFeedback.textContent = status.textContent;
             filterFeedback.hidden = false;
         }
         try {
-            const response = await request(url, { signal: controller.signal });
+            const response = await request(url, {
+                signal: controller.signal,
+                ...(filters ? { method: "POST", body: filters } : {})
+            });
             const html = await response.text();
             if (controller.signal.aborted) return;
             const template = document.createElement("template");
@@ -79,18 +92,16 @@
             if (!template.content.querySelector("[data-module-search-page]")) throw new Error("Incomplete results.");
 
             const view = rows.querySelector(".galactic-dynamic-view")?.dataset.view;
-            for (const toggle of rows.querySelectorAll(".module-search-record-actions [data-bs-toggle='dropdown']")) {
-                bootstrap.Dropdown.getInstance(toggle)?.dispose();
-            }
-            for (const modal of rows.querySelectorAll(".module-search-record-modal")) {
-                bootstrap.Modal.getInstance(modal)?.dispose();
-            }
+            disposeRows();
             // The existing record renderer includes scripts for table/grid and its row modals.
             window.jQuery(rows).html(html);
             enhanceRecordTables();
             if (view === "grid") rows.querySelector("[data-galactic-view-mode='grid']")?.click();
             toolbar.hidden = false;
             applied = options;
+            appliedFilters = filters;
+            const clear = related && filterBody.querySelector("a[id^='filter-clear-']");
+            if (clear) clear.style.display = filters ? "" : "none";
             status.textContent = rows.querySelector("[data-module-search-page]").dataset.moduleResultSummary;
             if (resultsButton) resultsButton.hidden = false;
             if (fullscreen) {
@@ -110,7 +121,7 @@
             if (controller.signal.aborted) return;
             status.textContent = loadingInFilter ? rows.querySelector("[data-module-search-page]")?.dataset.moduleResultSummary ?? "" : "";
             showError(loadingInFilter ? filterFeedback : errorBox,
-                "The records could not be loaded.", () => loadRows(page, options, focus, fullscreen));
+                "The records could not be loaded.", () => loadRows(page, options, focus, fullscreen, filters));
         } finally {
             if (rowsRequest === controller) rows.removeAttribute("aria-busy");
         }
@@ -137,6 +148,17 @@
             // Bootstrap's dialog links hide the results before opening the next dialog.
             queueMicrotask(() => {
                 if (child || resultsModal.classList.contains("show")) return;
+                if (related) {
+                    lifetime.abort();
+                    rowsRequest?.abort();
+                    filterRequest?.abort();
+                    disposeRows();
+                    bootstrap.Modal.getInstance(filterModal)?.dispose();
+                    dialog.dispose();
+                    workspace.remove();
+                    onClose?.();
+                    return;
+                }
                 home.after(results);
                 notifyLauncher("galactic-search-close");
                 resultsButton.focus({ preventScroll: true });
@@ -164,7 +186,7 @@
             next.addEventListener("hidden.bs.modal", function resume(event) {
                 if (event.target !== next) return;
                 next.removeEventListener("hidden.bs.modal", resume);
-                const replacingResults = next === filterModal && (embedded ? presentingResults : filtersApplied);
+                const replacingResults = next === filterModal && (keepFilterOpen ? presentingResults : filtersApplied);
                 queueMicrotask(() => {
                     if (position) position.replaceWith(next);
                     child = null;
@@ -172,7 +194,7 @@
                     else show(dropdown || trigger);
                 });
             });
-        }, true);
+        }, { capture: true, signal: lifetime.signal });
 
         return show;
     }
@@ -281,12 +303,12 @@
     function initializeFields(container, modal) {
         const select2 = window.jQuery.fn.select2;
         if (select2) window.jQuery(container).find("select.select2").not(".select2-hidden-accessible").select2({ dropdownParent: window.jQuery(modal) });
-        if (window.flatpickr) {
-            for (const input of container.querySelectorAll("input.date, input.datetime")) {
-                if (input._flatpickr) continue;
-                const withTime = input.classList.contains("datetime");
+        for (const input of container.querySelectorAll("input.date, input.datetime")) {
+            if (input._flatpickr) continue;
+            const withTime = input.classList.contains("datetime");
+            if (window.flatpickr) {
                 window.flatpickr(input, { enableTime: withTime, dateFormat: withTime ? "Y-m-d H:i" : "Y-m-d", time_24hr: true });
-            }
+            } else if (related) input.type = withTime ? "datetime-local" : "date";
         }
         container.dispatchEvent(new Event("module-filter:loaded", { bubbles: true }));
     }
@@ -307,7 +329,20 @@
             if (!form) throw new Error("Incomplete filters.");
             form.addEventListener("submit", applyFilters, true);
             const clear = form.querySelector("a[id^='filter-clear-']");
-            if (clear) {
+            if (related) {
+                form.removeAttribute("onsubmit");
+                form.action = workspace.dataset.rowsUrl;
+                if (clear) {
+                    clear.href = "#";
+                    clear.addEventListener("click", event => {
+                        event.preventDefault();
+                        form.reset();
+                        for (const input of form.querySelectorAll("input")) input._flatpickr?.clear();
+                        window.jQuery(form).find("select.select2").trigger("change.select2");
+                        loadRows(1, readToolbar(), false, true, null);
+                    });
+                }
+            } else if (clear) {
                 const url = new URL(clear.href);
                 url.searchParams.set("return_url", location.pathname + location.search);
                 clear.href = url;
@@ -324,6 +359,10 @@
         }
     }
 
+    function readToolbar() {
+        return new URLSearchParams(new FormData(toolbar));
+    }
+
     async function applyFilters(event) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -334,6 +373,12 @@
         const previousError = form.querySelector("[data-filter-submit-error]");
         previousError?.remove();
         try {
+            if (related) {
+                toolbar.elements.q.value = "";
+                toolbar.elements.field.value = "";
+                await loadRows(1, readToolbar(), false, true, new FormData(form));
+                return;
+            }
             const response = await request(form.action, { method: "POST", body: new FormData(form) });
             const data = await response.json();
             if (data.status !== "success") throw new Error("Filters could not be applied.");
@@ -344,7 +389,7 @@
             if (clear) clear.style.display = "";
             toolbar.elements.q.value = "";
             toolbar.elements.field.value = "";
-            const loading = loadRows(1, new URLSearchParams(new FormData(toolbar)), false, Boolean(resultsModal));
+            const loading = loadRows(1, readToolbar(), false, Boolean(resultsModal));
             if (embedded) await loading;
         } catch {
             const message = document.createElement("p");
@@ -386,10 +431,10 @@
 
     toolbar.addEventListener("submit", event => {
         event.preventDefault();
-        loadRows(1, new URLSearchParams(new FormData(toolbar)));
+        loadRows(1, readToolbar());
     });
     toolbar.addEventListener("change", event => {
-        if (event.target.matches("select")) loadRows(1, new URLSearchParams(new FormData(toolbar)));
+        if (event.target.matches("select")) loadRows(1, readToolbar());
     });
     rows.addEventListener("click", event => {
         if (!(event.target instanceof Element)) return;
@@ -421,7 +466,7 @@
         pending?.abort();
         filterBody.classList.remove("alert", "alert-danger");
         filterBody.removeAttribute("aria-busy");
-        if (embedded && !presentingResults && !filterFeedback.hidden && rows.getAttribute("aria-busy") === "true") {
+        if (keepFilterOpen && !presentingResults && !filterFeedback.hidden && rows.getAttribute("aria-busy") === "true") {
             rowsRequest?.abort();
             status.textContent = rows.querySelector("[data-module-search-page]")?.dataset.moduleResultSummary ?? "";
         }
@@ -431,7 +476,10 @@
     workspace.querySelector("[data-module-search-browse]").addEventListener("click", () => loadRows(1, applied, false, Boolean(resultsModal)));
     status.tabIndex = -1;
 
-    if (resultsModal) filtersButton.click();
+    if (related) {
+        loadRows(1);
+        showFullscreenResults();
+    } else if (resultsModal) filtersButton.click();
     else if (workspace.dataset.hasFilters === "true") {
         if (!window.IntersectionObserver) loadRows(1);
         else {
@@ -443,4 +491,9 @@
             observer.observe(results);
         }
     }
+};
+
+(() => {
+    const workspace = document.querySelector("[data-module-search]");
+    if (workspace) window.GalacticModuleSearch(workspace);
 })();

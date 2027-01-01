@@ -13,6 +13,11 @@
 .module-search-results-modal .modal-title { overflow-wrap: anywhere; }
 .module-search-results-modal .module-search-results { margin: 0; border: 0; box-shadow: none; }
 .module-search-results-modal .module-search-results > .card-header { display: none; }
+.module-search[data-module-search-related="true"] { padding: 0; }
+.module-search[data-module-search-related="true"] > :is(.module-search-heading, .module-search-results) { display: none; }
+.module-search[data-module-search-related="true"] .module-search-table-scroll {
+    max-height: min(65vh, 52rem);
+}
 html[data-module-search-embedded],
 html[data-module-search-embedded] body,
 html[data-module-search-embedded] .page-content { background: transparent !important; }

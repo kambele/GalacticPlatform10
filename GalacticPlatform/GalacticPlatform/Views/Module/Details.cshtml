@@ -35,6 +35,7 @@
 }
 
 <link rel="stylesheet" href="~/assets/css/module-related-records.css" asp-append-version="true">
+<link rel="stylesheet" href="~/assets/css/module-search.css" asp-append-version="true">
 <div id="detail-container">
     <section class="module-related-banner" data-module-related-banner aria-labelledby="module-related-heading">
         <header class="module-related-header">
@@ -51,6 +52,7 @@
             </div>
         </header>
         <div id="MenuSection"></div>
+        <p data-module-related-error role="alert" class="alert alert-danger mt-2 mb-0" hidden></p>
     </section>
     @Html.Raw(html)
     <br/>
@@ -174,6 +176,7 @@
 
 
 </div>
+<script src="~/assets/js/module-search.js" asp-append-version="true" defer></script>
 <script src="~/assets/js/module-related-records.js" asp-append-version="true" defer></script>
 
 <style>

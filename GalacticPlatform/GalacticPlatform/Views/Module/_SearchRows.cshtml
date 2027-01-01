@@ -10,7 +10,7 @@
 <div data-module-search-page="@resultPage" data-module-result-summary="@(count == 0 ? "No matching records." : $"Showing records {first:N0}–{last:N0}.")">
     @if (count > 0)
     {
-        <partial name="SearchResult" model="Model" />
+        <partial name="~/Views/Module/SearchResult.cshtml" model="Model" />
     }
     else
     {

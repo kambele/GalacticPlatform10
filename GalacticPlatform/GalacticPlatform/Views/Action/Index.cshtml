@@ -143,6 +143,7 @@
                         {
                             <div class="card d-flex align-items-right mb-1 mb-lg-0 module-related-item">
                                 <button type="button" data-bs-toggle="modal" class="card-body text-primary border-primary border-0 module-related-trigger"
+                                        data-module-related-url="@Url.RouteUrl("ModuleRelated", new { id = s.module.id, data = dataid, relation = s.id, workspace = true })"
                                         data-bs-target="#LoadMenuContent-@s.module.id.ToString()" onclick="LoadMenuContent('@s.module.id.ToString()','@s.database_column','@ViewBag.Data','@ViewBag.ReturnUrl')">
                                     <i class="@s.module.icon module-related-icon" aria-hidden="true"></i>
                                     <span class="text-muted module-related-label">@s.module.name</span>

@@ -14,7 +14,8 @@ internal static class ModuleSearchRows
             .DistinctBy(item => item.database_column, StringComparer.OrdinalIgnoreCase).ToList();
 
     internal static async Task<(DataTable Rows, bool HasNext)> Load(ModuleViewModel model, int page, int size,
-        string? query, string? field, string? sort, bool descending, CancellationToken cancellationToken)
+        string? query, string? field, string? sort, bool descending, CancellationToken cancellationToken,
+        RelatedModuleScope? relation = null, IFormCollection? filters = null)
     {
         var table = ModuleTextFilter.QuoteTable(model.Module.database_table);
         var columns = Columns(model.Page);
@@ -23,11 +24,16 @@ internal static class ModuleSearchRows
 
         // Preserve the stored page rules and submitted module filters used by the original search.
         var conditions = VisibleRows(model, table!);
-        if (model.Session.TryGetValue(model.Module.id + "SearchWhere", out var savedFilter))
+        if (relation == null && model.Session.TryGetValue(model.Module.id + "SearchWhere", out var savedFilter))
             AddScope(conditions, savedFilter?.ToString(), model.Session);
 
         using var connection = new SqlConnection(Helper.GetDataSessionConnectionString(model.Session));
         using var command = connection.CreateCommand();
+        if (relation != null)
+        {
+            conditions.Add(relation.Predicate(command, table!));
+            if (filters != null) RelatedModuleFilters.Add(command, conditions, model.Module, table!, filters);
+        }
         if (!string.IsNullOrEmpty(query) && columns.Count > 0)
         {
             var fields = selected == null ? columns : new[] { selected };

@@ -10,7 +10,7 @@ using ThePlatformCore.ViewModel;
 
 namespace ThePlatformCore.Controllers
 {
-    public class AjaxController : Controller
+    public partial class AjaxController : Controller
     {
         private readonly ILogger<HomeController> _logger;
         public BSAB_RegulatGen.BSABEntities db { get; set; }
@@ -57,8 +57,14 @@ namespace ThePlatformCore.Controllers
             catch (Exception ex) { }
             return View(model);
         }
-		public ActionResult ModuleRelated(string id, string data, string column, string alias, string return_url, string tab)
+        [Route("Ajax/ModuleRelated", Name = "ModuleRelated")]
+        [Route("Ajax/ModuleRelated/{id}")]
+		public async Task<IActionResult> ModuleRelated(string id, string data, string column, string alias, string return_url, string tab,
+            bool workspace = false, Guid? relation = null, int resultPage = 0, int pageSize = 10,
+            string? q = null, string? field = null, string? sort = null, bool descending = false, CancellationToken cancellationToken = default)
 		{
+            if (workspace)
+                return await ModuleRelatedWorkspace(id, data, return_url, relation, resultPage, pageSize, q, field, sort, descending, cancellationToken);
 
 			try
 			{

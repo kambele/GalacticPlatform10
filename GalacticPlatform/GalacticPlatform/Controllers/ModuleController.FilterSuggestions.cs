@@ -10,7 +10,8 @@ public partial class ModuleController
 {
     [HttpGet]
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-    public async Task<IActionResult> FilterSuggestions(Guid id, Guid pageId, string? column, string? q, CancellationToken cancellationToken)
+    public async Task<IActionResult> FilterSuggestions(Guid id, Guid pageId, string? column, string? q,
+        CancellationToken cancellationToken, Guid? relation = null, string? data = null)
     {
         var term = q?.Trim() ?? "";
         if (term.Length > 100) return BadRequest();
@@ -29,8 +30,8 @@ public partial class ModuleController
             item.page_type_id == 4 && !item.module.is_deleted);
         if (page == null) return NotFound();
 
-        EntityProfileSession.Select(session, profile);
-        var values = EntityProfileSession.Read(session);
+        if (relation == null) EntityProfileSession.Select(session, profile);
+        var values = EntityProfileSession.Read(session, profile);
         if (!Helper.IsInRole(values, page)) return Forbid();
 
         var field = ModuleTextFilter.Columns(page.module).FirstOrDefault(name =>
@@ -50,6 +51,12 @@ public partial class ModuleController
 
         using var connection = new SqlConnection(session.GetString("ConnectionStringIdentity"));
         using var command = connection.CreateCommand();
+        if (relation != null || data != null)
+        {
+            var related = RelatedModuleScope.Find(database, id, relation, data);
+            if (related == null) return NotFound();
+            scope += " AND " + related.Predicate(command, table);
+        }
         command.CommandTimeout = 5;
         command.CommandText = $"""
             SELECT DISTINCT TOP (15) CONVERT(nvarchar(4000), {quotedField}) AS suggestion
