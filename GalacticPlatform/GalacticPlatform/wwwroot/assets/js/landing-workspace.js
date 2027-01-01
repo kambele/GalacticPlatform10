@@ -309,7 +309,9 @@
             const results = template.content.querySelector("[data-launch-results]");
             if (!results) throw new Error("The catalogue response was incomplete.");
 
+            const sidebarOffset = catalogue.querySelector(".launch-sidebar")?.scrollTop ?? 0;
             catalogue.replaceChildren(results);
+            results.querySelector(".launch-sidebar").scrollTop = sidebarOffset;
             loadCounts();
             form.elements.componentId.value = results.dataset.selectedArea;
             const stillSubmitted = searchInput.value === submittedInput;

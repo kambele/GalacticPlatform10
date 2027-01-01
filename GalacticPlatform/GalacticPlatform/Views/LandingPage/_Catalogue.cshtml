@@ -11,7 +11,7 @@
         : matchCount == 1 ? "1 module" : $"{matchCount:N0} modules";
 }
 <div class="launch-catalogue" data-launch-results data-selected-area="@Model.SelectedArea" data-result-label="@resultLabel" data-search="@Model.Search">
-    <aside class="launch-sidebar">
+    <aside class="launch-sidebar" aria-labelledby="areas-heading" tabindex="0">
         <nav class="launch-card launch-areas" aria-labelledby="areas-heading">
             <h2 id="areas-heading">Browse by area</h2>
             <a asp-action="Index" asp-route-componentId="0" data-launch-filter
@@ -41,7 +41,7 @@
             </section>
         }
     </aside>
-    <section class="launch-results" aria-labelledby="catalogue-heading">
+    <section class="launch-results" aria-labelledby="catalogue-heading" tabindex="0">
         <div class="launch-results-heading">
             <h2 id="catalogue-heading" tabindex="-1">@heading</h2>
             <span>@resultLabel</span>
