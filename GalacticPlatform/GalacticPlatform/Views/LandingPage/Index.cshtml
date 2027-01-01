@@ -39,3 +39,20 @@
         <button type="button" class="btn btn-light" data-launch-search-close>Close</button>
     </div>
 </dialog>
+<dialog class="launch-workboard-dialog" data-launch-workboard aria-labelledby="launch-workboard-title">
+    <header class="launch-workboard-header">
+        <h2 id="launch-workboard-title" data-launch-workboard-title>Workboard</h2>
+        <div class="launch-workboard-actions">
+            <a class="btn btn-primary btn-sm" data-launch-workboard-full>
+                Open full Workboard <i class="ph-arrow-up-right" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="btn btn-light btn-icon btn-sm" aria-label="Close Workboard"
+                    title="Close Workboard" data-launch-workboard-close autofocus>
+                <i class="ph-x" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+    <div class="launch-workboard-content" data-launch-workboard-content>
+        <p class="launch-workboard-message" role="status" data-launch-workboard-message></p>
+    </div>
+</dialog>

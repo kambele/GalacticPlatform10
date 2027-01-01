@@ -362,7 +362,7 @@
         }
         function getWorkflow(id,return_url) {
         $("#workflow-container").empty().append("<h3 style='text-align:center;'>Loading, Please wait...</h3>");
-        $.get("/Action?actionName=get-workflow&data=" + id + "&return_url=" + return_url , function (data, status) {
+        $.get("/Action", { actionName: "get-workflow", data: id, return_url }, function (data, status) {
         $("#workflow-container").empty().append(data);
         $('.date').each(function () {
         new Datepicker(this, {

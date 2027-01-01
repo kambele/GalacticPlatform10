@@ -14,7 +14,13 @@
     const feedback = dialog.querySelector("[data-launch-search-feedback]");
     const message = dialog.querySelector("[data-launch-search-message]");
     const fallback = dialog.querySelector("[data-launch-search-fallback]");
+    const workboard = document.querySelector("[data-launch-workboard]");
+    const workboardTitle = workboard.querySelector("[data-launch-workboard-title]");
+    const workboardFull = workboard.querySelector("[data-launch-workboard-full]");
+    const workboardContent = workboard.querySelector("[data-launch-workboard-content]");
+    const workboardMessage = workboard.querySelector("[data-launch-workboard-message]");
 
+    let workboardOpener;
     let pending;
     let countRequest;
     let countObserver;
@@ -285,6 +291,49 @@
         dialog.showModal();
     }
 
+    function openWorkboard(link) {
+        if (workboard.open || workboardContent.querySelector("iframe")) return;
+        workboardOpener = link;
+        const url = new URL(link.href);
+        url.searchParams.set("embedded", "true");
+        workboardFull.href = link.href;
+        workboardTitle.textContent = "Workboard · " + link.textContent.trim();
+        workboardMessage.textContent = "Opening Workboard…";
+        workboardMessage.hidden = false;
+
+        const boardFrame = document.createElement("iframe");
+        boardFrame.title = workboardTitle.textContent;
+        boardFrame.hidden = true;
+        boardFrame.addEventListener("load", () => {
+            if (!workboard.open || !boardFrame.isConnected) return;
+            const page = boardFrame.contentDocument;
+            if (page?.URL === "about:blank") return;
+            if (boardFrame.hidden && !page?.querySelector('[data-workboard-embedded="true"]')) {
+                workboardMessage.textContent = "The Workboard could not be opened here. Use Open full Workboard to continue.";
+                return;
+            }
+            workboardMessage.hidden = true;
+            boardFrame.hidden = false;
+            page?.addEventListener("keydown", event => {
+                if (event.key !== "Escape" || event.defaultPrevented ||
+                    page.querySelector(".modal.show, .offcanvas.show, .dropdown-menu.show, .select2-container--open, .flatpickr-calendar.open, .swal2-container")) return;
+                event.preventDefault();
+                workboard.close();
+            });
+        });
+
+        boardFrame.src = url.href;
+        workboardContent.append(boardFrame);
+        workboard.showModal();
+    }
+
+    workboard.querySelector("[data-launch-workboard-close]").addEventListener("click", () => workboard.close());
+    workboard.addEventListener("close", () => {
+        workboardContent.querySelector("iframe")?.remove();
+        workboardOpener?.focus({ preventScroll: true });
+        workboardOpener = null;
+    });
+
     async function updateCatalogue(url, pushHistory) {
         closeSuggestions();
         const submittedInput = searchInput.value;
@@ -360,6 +409,15 @@
 
     catalogue.addEventListener("click", event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const workRow = event.target.closest('[data-launch-workboard-row="true"]');
+        if (workRow && typeof workboard.showModal === "function") {
+            const link = workRow.querySelector(".work-queue-reference");
+            const control = event.target.closest("a, button, input, select, textarea, [contenteditable]");
+            if (control ? control !== link : window.getSelection()?.type === "Range") return;
+            event.preventDefault();
+            openWorkboard(link);
+            return;
+        }
         const previewLink = event.target.closest("[data-launch-module], [data-launch-preview]");
         if (previewLink && typeof dialog.showModal === "function") {
             event.preventDefault();

@@ -94,7 +94,7 @@ namespace ThePlatformCore.Controllers
         }
 
 
-        public ActionResult Workboard(string id, string tab)
+        public ActionResult Workboard(string id, string tab, bool embedded = false)
         {
             WorkflowViewModel model = new WorkflowViewModel();
             model.Id = id;
@@ -143,7 +143,8 @@ namespace ThePlatformCore.Controllers
             model.AppUser = AppUser;
             model.Db = db;
             //model.Title = "Module Developer - " + model.Module.name;
-            model.ReturnUrl = Url.Action("Workboard", "Workflow", new { id = id, tab = tab });
+            model.ReturnUrl = Url.Action("Workboard", "Workflow", new { id, tab, embedded = embedded ? "true" : null });
+            ViewData["EmbeddedWorkboard"] = embedded;
             if (id == null)
             {
                 model.DataTable = DatabaseHelp.GetModuleDataWhereHtml(model.Module, "", sessions);

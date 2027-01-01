@@ -74,6 +74,8 @@
 .work-queue-table th[aria-sort] a, .work-queue-reference { color: var(--work-accent); }
 .work-queue-table tr:hover td { background: var(--work-tint); }
 .work-queue-reference { font-weight: 700; }
+.work-queue-table [data-launch-workboard-row="true"] { cursor: pointer; }
+.work-queue-table [data-launch-workboard-row="true"]:focus-within td { background: var(--work-tint); }
 .work-queue-name { min-width: 10rem; overflow-wrap: anywhere; }
 .work-queue-table time { white-space: nowrap; }
 .work-queue-table time small { display: block; color: var(--work-muted); }

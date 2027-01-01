@@ -136,10 +136,12 @@
                         <tbody>
                             @foreach (var item in Model.Items)
                             {
-                                <tr>
+                                var reference = string.IsNullOrWhiteSpace(item.Reference) ? $"#{item.Id}" : item.Reference;
+                                <tr data-launch-workboard-row="@Model.Embedded.ToString().ToLowerInvariant()">
                                     <td>
-                                        <a class="work-queue-reference" asp-controller="Workflow" asp-action="Workboard" asp-route-id="@item.Id">
-                                            @(string.IsNullOrWhiteSpace(item.Reference) ? $"#{item.Id}" : item.Reference)
+                                        <a class="work-queue-reference" asp-controller="Workflow" asp-action="Workboard" asp-route-id="@item.Id"
+                                           aria-haspopup="@(Model.Embedded ? "dialog" : null)">
+                                            @reference
                                         </a>
                                     </td>
                                     <td class="work-queue-name">@(string.IsNullOrWhiteSpace(item.Name) ? "Untitled work item" : item.Name)</td>
