@@ -34,10 +34,24 @@
     var html = UIHelper.ShowViewPortal(Model.Module, Model.Id.ToString(), Model.Session, Model.Form, Model.ReturnUrl,"",Model.Db);
 }
 
+<link rel="stylesheet" href="~/assets/css/module-related-records.css" asp-append-version="true">
 <div id="detail-container">
-    <div class="card-body d-lg-flex align-items-lg-right " id="MenuSection" style="padding-bottom: 20px; text-align: right;">
-
-    </div>
+    <section class="module-related-banner" data-module-related-banner aria-labelledby="module-related-heading">
+        <header class="module-related-header">
+            <h2 id="module-related-heading" class="h6 mb-0">Related records</h2>
+            <div class="module-related-controls" data-module-related-controls hidden>
+                <button type="button" class="btn btn-light btn-icon btn-sm" data-module-related-scroll="-1"
+                        aria-label="Scroll to previous related records" aria-controls="module-related-list">
+                    <i class="ph-caret-left" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-light btn-icon btn-sm" data-module-related-scroll="1"
+                        aria-label="Scroll to more related records" aria-controls="module-related-list">
+                    <i class="ph-caret-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </header>
+        <div id="MenuSection"></div>
+    </section>
     @Html.Raw(html)
     <br/>
     <div class="card-body" id="related-container">
@@ -160,6 +174,7 @@
 
 
 </div>
+<script src="~/assets/js/module-related-records.js" asp-append-version="true" defer></script>
 
 <style>
     .audit-diff-modal .modal-content {
