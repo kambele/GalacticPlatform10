@@ -22,8 +22,7 @@ internal static class ModuleSearchRows
         var ordering = columns.FirstOrDefault(item => string.Equals(item.database_column, sort, StringComparison.OrdinalIgnoreCase));
 
         // Preserve the stored page rules and submitted module filters used by the original search.
-        var conditions = new List<string> { $"{table}.[is_deleted] = 0" };
-        AddScope(conditions, model.Page.where_query, model.Session);
+        var conditions = VisibleRows(model, table!);
         if (model.Session.TryGetValue(model.Module.id + "SearchWhere", out var savedFilter))
             AddScope(conditions, savedFilter?.ToString(), model.Session);
 
@@ -64,6 +63,25 @@ internal static class ModuleSearchRows
         var hasNext = rows.Rows.Count > size;
         if (hasNext) rows.Rows.RemoveAt(size);
         return (rows, hasNext);
+    }
+
+    internal static async Task<long> Count(ModuleViewModel model, CancellationToken cancellationToken)
+    {
+        var table = ModuleTextFilter.QuoteTable(model.Module.database_table)!;
+        var conditions = VisibleRows(model, table);
+        using var connection = new SqlConnection(Helper.GetDataSessionConnectionString(model.Session));
+        using var command = connection.CreateCommand();
+        command.CommandTimeout = 8;
+        command.CommandText = $"SELECT COUNT_BIG(*) FROM {table} WHERE {string.Join(" AND ", conditions)}";
+        await connection.OpenAsync(cancellationToken);
+        return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
+    }
+
+    private static List<string> VisibleRows(ModuleViewModel model, string table)
+    {
+        var conditions = new List<string> { $"{table}.[is_deleted] = 0" };
+        AddScope(conditions, model.Page.where_query, model.Session);
+        return conditions;
     }
 
     private static void AddScope(List<string> conditions, string? predicate, Dictionary<string, object> session)

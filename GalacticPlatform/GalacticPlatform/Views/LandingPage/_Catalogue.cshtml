@@ -73,9 +73,12 @@
                     @foreach (var module in area.Matches)
                     {
                         <li>
-                            <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug" asp-route-launch="true">
+                            <a class="launch-module" asp-controller="Module" asp-action="Search" asp-route-name="@module.Slug" asp-route-launch="true"
+                               data-launch-module aria-haspopup="dialog">
                                 <span class="launch-module-icon"><i class="@module.Icon" aria-hidden="true"></i></span>
-                                <span>@module.Name</span>
+                                <span class="launch-module-name">@module.Name
+                                    <small class="launch-module-count" data-launch-count="@Url.Action("SearchCount", "Module", new { name = module.Slug })" hidden></small>
+                                </span>
                                 <i class="ph-arrow-up-right" aria-hidden="true"></i>
                             </a>
                         </li>

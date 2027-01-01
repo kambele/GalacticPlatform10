@@ -2,6 +2,8 @@
     const workspace = document.querySelector("[data-module-search]");
     if (!workspace) return;
 
+    const embedded = workspace.dataset.moduleSearchEmbedded === "true" && window.parent !== window;
+    if (embedded) document.documentElement.setAttribute("data-module-search-embedded", "");
     const rows = workspace.querySelector("[data-module-search-rows]");
     const results = workspace.querySelector("[data-module-results]");
     const toolbar = workspace.querySelector("[data-module-search-toolbar]");
@@ -11,6 +13,7 @@
     const filtersButton = workspace.querySelector("[data-module-search-open-filters]");
     const filterModal = workspace.querySelector("[data-module-search-filter]");
     const filterBody = workspace.querySelector("[data-module-search-filter-body]");
+    const filterFeedback = workspace.querySelector("[data-module-search-filter-feedback]");
     const resultsModal = workspace.querySelector("[data-module-search-results-modal]");
     const resultsButton = workspace.querySelector("[data-module-search-open-results]");
     const createSlot = workspace.querySelector("[data-module-search-create-slot]");
@@ -19,8 +22,14 @@
     let filterRequest;
     let filtersLoaded = false;
     let filtersApplied = false;
+    let presentingResults = false;
+    let resultsOpened = false;
     let applied = new URLSearchParams();
     const showFullscreenResults = resultsModal ? initializeResultsModal() : null;
+
+    function notifyLauncher(message) {
+        if (embedded) window.parent.postMessage(message, location.origin);
+    }
 
     async function request(url, options = {}) {
         const response = await fetch(url, { cache: "no-store", ...options });
@@ -55,6 +64,12 @@
         errorBox.hidden = true;
         start.hidden = true;
         status.textContent = "Loading records…";
+        const loadingInFilter = embedded && fullscreen && filterModal.classList.contains("show");
+        if (loadingInFilter) {
+            filterFeedback.classList.remove("alert", "alert-danger");
+            filterFeedback.textContent = status.textContent;
+            filterFeedback.hidden = false;
+        }
         try {
             const response = await request(url, { signal: controller.signal });
             const html = await response.text();
@@ -78,12 +93,24 @@
             applied = options;
             status.textContent = rows.querySelector("[data-module-search-page]").dataset.moduleResultSummary;
             if (resultsButton) resultsButton.hidden = false;
-            if (fullscreen) showFullscreenResults();
+            if (fullscreen) {
+                if (loadingInFilter) {
+                    presentingResults = true;
+                    filterFeedback.hidden = true;
+                    bootstrap.Modal.getInstance(filterModal)?.hide();
+                    presentingResults = false;
+                    // Let the filter handoff finish restoring the results card before reopening it.
+                    await Promise.resolve();
+                    if (controller.signal.aborted) return;
+                }
+                showFullscreenResults();
+            }
             else if (focus) status.focus();
         } catch {
             if (controller.signal.aborted) return;
-            status.textContent = "";
-            showError(errorBox, "The records could not be loaded.", () => loadRows(page, options, focus, fullscreen));
+            status.textContent = loadingInFilter ? rows.querySelector("[data-module-search-page]")?.dataset.moduleResultSummary ?? "" : "";
+            showError(loadingInFilter ? filterFeedback : errorBox,
+                "The records could not be loaded.", () => loadRows(page, options, focus, fullscreen));
         } finally {
             if (rowsRequest === controller) rows.removeAttribute("aria-busy");
         }
@@ -100,6 +127,7 @@
             if (document.querySelector(".modal.show")) return;
             modalBody.append(results);
             dialog.show();
+            resultsOpened = true;
             (focusTarget.getClientRects().length ? focusTarget : status).focus({ preventScroll: true });
         }
 
@@ -110,6 +138,7 @@
             queueMicrotask(() => {
                 if (child || resultsModal.classList.contains("show")) return;
                 home.after(results);
+                notifyLauncher("galactic-search-close");
                 resultsButton.focus({ preventScroll: true });
             });
         });
@@ -135,10 +164,11 @@
             next.addEventListener("hidden.bs.modal", function resume(event) {
                 if (event.target !== next) return;
                 next.removeEventListener("hidden.bs.modal", resume);
+                const replacingResults = next === filterModal && (embedded ? presentingResults : filtersApplied);
                 queueMicrotask(() => {
                     if (position) position.replaceWith(next);
                     child = null;
-                    if (next === filterModal && filtersApplied) home.after(results);
+                    if (replacingResults) home.after(results);
                     else show(dropdown || trigger);
                 });
             });
@@ -307,13 +337,15 @@
             const response = await request(form.action, { method: "POST", body: new FormData(form) });
             const data = await response.json();
             if (data.status !== "success") throw new Error("Filters could not be applied.");
+            if (embedded && !filterModal.classList.contains("show")) return;
             filtersApplied = true;
-            bootstrap.Modal.getInstance(filterModal)?.hide();
+            if (!embedded) bootstrap.Modal.getInstance(filterModal)?.hide();
             const clear = form.querySelector("a[id^='filter-clear-']");
             if (clear) clear.style.display = "";
             toolbar.elements.q.value = "";
             toolbar.elements.field.value = "";
-            loadRows(1, new URLSearchParams(new FormData(toolbar)), false, Boolean(resultsModal));
+            const loading = loadRows(1, new URLSearchParams(new FormData(toolbar)), false, Boolean(resultsModal));
+            if (embedded) await loading;
         } catch {
             const message = document.createElement("p");
             message.className = "alert alert-danger";
@@ -379,14 +411,21 @@
     });
     filterModal.addEventListener("show.bs.modal", () => {
         filtersApplied = false;
+        if (filterFeedback) filterFeedback.hidden = true;
         loadFilters();
     });
+    filterModal.addEventListener("shown.bs.modal", () => notifyLauncher("galactic-search-ready"));
     filterModal.addEventListener("hidden.bs.modal", () => {
         const pending = filterRequest;
         filterRequest = null;
         pending?.abort();
         filterBody.classList.remove("alert", "alert-danger");
         filterBody.removeAttribute("aria-busy");
+        if (embedded && !presentingResults && !filterFeedback.hidden && rows.getAttribute("aria-busy") === "true") {
+            rowsRequest?.abort();
+            status.textContent = rows.querySelector("[data-module-search-page]")?.dataset.moduleResultSummary ?? "";
+        }
+        if (!presentingResults && !resultsOpened) notifyLauncher("galactic-search-close");
     });
     workspace.querySelector("[data-module-search-create]")?.addEventListener("click", openCreate);
     workspace.querySelector("[data-module-search-browse]").addEventListener("click", () => loadRows(1, applied, false, Boolean(resultsModal)));

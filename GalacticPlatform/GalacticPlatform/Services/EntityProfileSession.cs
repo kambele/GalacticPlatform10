@@ -22,6 +22,20 @@ internal static class EntityProfileSession
     internal static Dictionary<string, object> Read(ISession session) =>
         session.Keys.ToDictionary(key => key, key => (object)(session.GetString(key) ?? string.Empty));
 
+    internal static Dictionary<string, object> Read(ISession session, Profile profile)
+    {
+        var values = Read(session);
+        values["CURRENT_USER_ID"] = profile.User.id.ToString();
+        values["CURRENT_USERNAME"] = profile.User.username ?? string.Empty;
+        values["CURRENT_USER_ROLES"] = profile.User.roles ?? string.Empty;
+        values["USER_IS_ADMIN"] = profile.User.is_admin == true ? "1" : "0";
+        values[ProfileId] = profile.UserProfile.id.ToString();
+        values[EntityId] = profile.Entity.id.ToString();
+        values[EntityType] = profile.Entity.profile_type ?? string.Empty;
+        values[ProfileCompleted] = profile.UserProfile.profile_completed == true ? "1" : "0";
+        return values;
+    }
+
     internal static user? FindUser(BSABEntities db, string? username) =>
         string.IsNullOrWhiteSpace(username)
             ? null

@@ -11,11 +11,30 @@ public partial class ModuleController
 {
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public IActionResult Search(string name, string? menu, bool launch = false)
+    public IActionResult Search(string name, string? menu, bool launch = false, bool embedded = false)
     {
         var (model, error) = OpenSearchModule(name, menu);
-        ViewData["LaunchSearch"] = launch;
+        ViewData["LaunchSearch"] = launch || embedded;
+        ViewData["EmbeddedSearch"] = embedded;
         return error ?? View(model);
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> SearchCount(string name, CancellationToken cancellationToken)
+    {
+        var (model, error) = OpenSearchModule(name, null, refreshProfile: false);
+        if (error != null) return error;
+
+        try
+        {
+            return Json(new { count = await ModuleSearchRows.Count(model!, cancellationToken) });
+        }
+        catch (SqlException exception)
+        {
+            _logger.LogWarning("Could not count search rows for module {ModuleId}. SQL error {Number}.", model!.Module.id, exception.Number);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
     }
 
     [HttpGet]
@@ -63,7 +82,7 @@ public partial class ModuleController
         }
     }
 
-    private (ModuleViewModel? Model, IActionResult? Error) OpenSearchModule(string? name, string? menu)
+    private (ModuleViewModel? Model, IActionResult? Error) OpenSearchModule(string? name, string? menu, bool refreshProfile = true)
     {
         var session = HttpContext.Session;
         if (!EntityProfileSession.HasWorkspace(session))
@@ -91,8 +110,8 @@ public partial class ModuleController
         var page = module.module_pages.FirstOrDefault(item => item.page_type_id == 4);
         if (page == null || ModuleTextFilter.QuoteTable(module.database_table) == null) return (null, NotFound());
 
-        EntityProfileSession.Select(session, profile);
-        var values = EntityProfileSession.Read(session);
+        if (refreshProfile) EntityProfileSession.Select(session, profile);
+        var values = refreshProfile ? EntityProfileSession.Read(session) : EntityProfileSession.Read(session, profile);
         if (!Helper.IsInRole(values, page)) return (null, Forbid());
 
         system_menus? selectedMenu = null;

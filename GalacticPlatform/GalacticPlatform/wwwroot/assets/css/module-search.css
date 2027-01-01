@@ -13,6 +13,12 @@
 .module-search-results-modal .modal-title { overflow-wrap: anywhere; }
 .module-search-results-modal .module-search-results { margin: 0; border: 0; box-shadow: none; }
 .module-search-results-modal .module-search-results > .card-header { display: none; }
+html[data-module-search-embedded],
+html[data-module-search-embedded] body,
+html[data-module-search-embedded] .page-content { background: transparent !important; }
+html[data-module-search-embedded] body { visibility: hidden; }
+html[data-module-search-embedded] :is(.modal.show, .modal-backdrop, .select2-container--open,
+    .flatpickr-calendar.open, .datepicker.active, .swal2-container) { visibility: visible; }
 .module-search-toolbar {
     display: grid;
     grid-template-columns: minmax(10rem, 2fr) repeat(2, minmax(7rem, 1fr)) minmax(7rem, .8fr) auto auto;

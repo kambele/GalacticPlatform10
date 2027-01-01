@@ -11,9 +11,10 @@
     var canAdd = Model.Module.module_pages.Any(item => item.page_type_id == 1);
     var hasFilters = Model.Session.ContainsKey(Model.Module.id + "SearchWhere");
     var launch = ViewData["LaunchSearch"] is true;
+    var embedded = ViewData["EmbeddedSearch"] is true;
 }
 <link rel="stylesheet" href="~/assets/css/module-search.css" asp-append-version="true">
-<div class="module-search" data-module-search data-has-filters="@hasFilters.ToString().ToLowerInvariant()"
+<div class="module-search" data-module-search data-module-search-embedded="@embedded.ToString().ToLowerInvariant()" data-has-filters="@hasFilters.ToString().ToLowerInvariant()"
      data-rows-url="@Url.Action("SearchRows", route)" data-filters-url="@Url.Action("SearchFilters", route)"
      data-create-url="@Url.Action("SearchCreate", route)" data-create-id="@createId">
     <header class="module-search-heading">
@@ -111,7 +112,13 @@
                     <h2 id="@(filterId + "-label")" class="modal-title h5 text-white">Search @Model.Module.name</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body" data-module-search-filter-body></div>
+                <div class="modal-body">
+                    @if (embedded)
+                    {
+                        <div data-module-search-filter-feedback role="status" hidden></div>
+                    }
+                    <div data-module-search-filter-body></div>
+                </div>
             </div>
         </div>
     </div>

@@ -24,3 +24,10 @@
 <div data-launch-catalogue>
     <partial name="_Catalogue" model="Model.Catalogue" />
 </div>
+<dialog class="launch-search-dialog" data-launch-search-dialog aria-label="Module search">
+    <div class="launch-search-feedback launch-card" data-launch-search-feedback>
+        <p data-launch-search-message role="status">Opening search filters…</p>
+        <a class="btn btn-primary" data-launch-search-fallback hidden>Open module search</a>
+        <button type="button" class="btn btn-light" data-launch-search-close>Close</button>
+    </div>
+</dialog>

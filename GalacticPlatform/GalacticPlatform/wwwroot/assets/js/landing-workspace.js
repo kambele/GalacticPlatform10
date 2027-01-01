@@ -3,9 +3,105 @@
     const catalogue = document.querySelector("[data-launch-catalogue]");
     const status = document.querySelector("[data-launch-announcement]");
     const profile = document.querySelector("[data-launch-profile]");
-    if (!form || !catalogue) return;
+    const dialog = document.querySelector("[data-launch-search-dialog]");
+    if (!form || !catalogue || !dialog) return;
+    const feedback = dialog.querySelector("[data-launch-search-feedback]");
+    const message = dialog.querySelector("[data-launch-search-message]");
+    const fallback = dialog.querySelector("[data-launch-search-fallback]");
 
     let pending;
+    let countRequest;
+    let countObserver;
+    let frame;
+    let opener;
+
+    function loadCounts() {
+        countRequest?.abort();
+        countObserver?.disconnect();
+        const request = new AbortController();
+        countRequest = request;
+        const queue = [];
+        let running = 0;
+
+        function fetchNext() {
+            while (!request.signal.aborted && running < 4 && queue.length) {
+                const badge = queue.shift().querySelector("[data-launch-count]");
+                running++;
+                fetch(badge.dataset.launchCount, { signal: request.signal })
+                    .then(response => response.ok && !response.redirected ? response.json() : null)
+                    .then(data => {
+                        if (request.signal.aborted || !Number.isSafeInteger(data?.count)) return;
+                        badge.textContent = data.count.toLocaleString() + (data.count === 1 ? " record" : " records");
+                        badge.hidden = false;
+                    })
+                    .catch(() => {})
+                    .finally(() => {
+                        running--;
+                        fetchNext();
+                    });
+            }
+        }
+
+        const cards = catalogue.querySelectorAll("[data-launch-module]");
+        if (!window.IntersectionObserver) {
+            queue.push(...cards);
+            fetchNext();
+            return;
+        }
+        countObserver = new IntersectionObserver((entries, observer) => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                observer.unobserve(entry.target);
+                queue.push(entry.target);
+            }
+            fetchNext();
+        }, { rootMargin: "160px" });
+        cards.forEach(card => countObserver.observe(card));
+    }
+
+    function openModule(link) {
+        if (dialog.open || frame) return;
+        opener = link;
+        const url = new URL(link.href);
+        url.searchParams.set("embedded", "true");
+        fallback.href = link.href;
+        fallback.hidden = true;
+        feedback.hidden = false;
+        message.textContent = "Opening search filters…";
+
+        const searchFrame = document.createElement("iframe");
+        searchFrame.title = "Search " + link.querySelector(".launch-module-name").firstChild.textContent.trim();
+        searchFrame.hidden = true;
+        frame = searchFrame;
+        searchFrame.src = url.href;
+        dialog.append(searchFrame);
+        dialog.showModal();
+
+        function showError() {
+            if (!dialog.open || frame !== searchFrame) return;
+            searchFrame.hidden = true;
+            feedback.hidden = false;
+            fallback.hidden = false;
+            message.textContent = "The search filters could not be opened.";
+        }
+
+        searchFrame.addEventListener("load", () => {
+            if (!dialog.open || frame !== searchFrame) return;
+            try {
+                const loaded = new URL(searchFrame.contentWindow.location.href);
+                if (loaded.protocol === "about:") return;
+                const workspace = searchFrame.contentDocument.querySelector('[data-module-search-embedded="true"]');
+                if (workspace && searchFrame.contentDocument.documentElement.hasAttribute("data-module-search-embedded")) return;
+                if (loaded.origin === location.origin && loaded.pathname !== url.pathname) {
+                    location.assign(loaded.href);
+                    return;
+                }
+                showError();
+            } catch {
+                showError();
+            }
+        });
+    }
 
     async function updateCatalogue(url, pushHistory) {
         pending?.abort();
@@ -30,6 +126,7 @@
             if (!results) throw new Error("The catalogue response was incomplete.");
 
             catalogue.replaceChildren(results);
+            loadCounts();
             form.elements.componentId.value = results.dataset.selectedArea;
             form.elements.q.value = results.dataset.search;
             if (pushHistory && url.href !== window.location.href) history.pushState(null, "", url);
@@ -59,11 +156,34 @@
 
     catalogue.addEventListener("click", event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const moduleLink = event.target.closest("[data-launch-module]");
+        if (moduleLink && typeof dialog.showModal === "function") {
+            event.preventDefault();
+            openModule(moduleLink);
+            return;
+        }
         const link = event.target.closest("[data-launch-filter]");
         if (!link) return;
         event.preventDefault();
         updateCatalogue(new URL(link.href), true);
     });
+
+    window.addEventListener("message", event => {
+        if (!dialog.open || event.origin !== location.origin || event.source !== frame?.contentWindow) return;
+        if (event.data === "galactic-search-ready") {
+            feedback.hidden = true;
+            frame.hidden = false;
+            frame.contentWindow.focus();
+            frame.contentDocument.querySelector(".modal.show")?.focus();
+        } else if (event.data === "galactic-search-close") dialog.close();
+    });
+    dialog.querySelector("[data-launch-search-close]").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+        frame?.remove();
+        frame = null;
+        (opener?.isConnected ? opener : form.elements.q).focus({ preventScroll: true });
+    });
+    loadCounts();
 
     window.addEventListener("popstate", () => updateCatalogue(new URL(window.location.href), false));
     document.addEventListener("click", event => {
