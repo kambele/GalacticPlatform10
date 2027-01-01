@@ -56,6 +56,10 @@
                 <div class="modal-footer">
                     <a class="btn btn-primary" href="@details" target="_top">Open details <i class="ph-arrow-up-right" aria-hidden="true"></i></a>
                     <button class="btn btn-light" type="button" data-bs-dismiss="modal">Close</button>
+                    <a class="btn btn-light" target="_blank" rel="noopener"
+                       href="@Url.Action("PrintRecord", "Module", new { moduleId = module.Module.id, data = Model.RecordId, page = Model.DisplayPage?.id })">
+                        <i class="ph-printer me-1" aria-hidden="true"></i> Print
+                    </a>
                 </div>
             }
         </div>

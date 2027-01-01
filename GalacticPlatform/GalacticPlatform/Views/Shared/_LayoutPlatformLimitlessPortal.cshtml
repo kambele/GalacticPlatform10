@@ -124,6 +124,7 @@
     <script src="https://cdn.jsdelivr.net/gh/xcash/bootstrap-autocomplete@v2.3.7/dist/latest/bootstrap-autocomplete.min.js"></script>
     <script src="~/assets/js/module-filter-suggestions.js" asp-append-version="true" defer></script>
     <script src="~/assets/js/module-attachments.js" asp-append-version="true" defer></script>
+    <script src="~/assets/js/module-record-print.js" asp-append-version="true" defer></script>
     <link rel="stylesheet" href="~/assets/css/module-attachments.css" asp-append-version="true">
     <link rel="stylesheet" href="~/assets/css/module-filter-suggestions.css" asp-append-version="true">
     <style>
@@ -260,6 +261,7 @@
         $.get("/Action", { actionName: "getModal", page, data: id, modalID, return_url, hiddens, autoCols, silentSave, silentAdd, slug,
             colSize: colSize ?? 1, isReadyOnly: /^true$/i.test(isReadyOnly) }, function (data, status) {
         $("#" + container).empty().append(data);
+        window.GalacticRecordPrint?.mount(document.getElementById(container));
         $('.date').each(function () {
         new Datepicker(this, {
         format: 'dd/mm/yyyy',

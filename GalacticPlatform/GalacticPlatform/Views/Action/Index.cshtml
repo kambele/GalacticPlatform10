@@ -45,6 +45,14 @@
             var isReadyOnly = Convert.ToBoolean(ViewBag.isReadyOnly);
             var colSize = Convert.ToInt32(ViewBag.colSize);
             html = BSAB_RegulatGen.BuilderHelper.Form2html(page, "Edit_" + page.id.ToString() + "_" + ViewBag.Data, Model.ReturnUrl, null, Model.Session, r, hiddens, null, isReadyOnly, null, null, false, false, "/PostAjax/", "", Convert.ToBoolean(ViewBag.SilentSave), Convert.ToBoolean(ViewBag.SilentAdd), autoCols, true, colSize);
+            string? recordModalId = ViewBag.ModalID as string;
+            if (r != null && isReadyOnly && recordModalId?.StartsWith("Show_", StringComparison.Ordinal) == true)
+            {
+                <a class="btn btn-light" data-record-print hidden target="_blank" rel="noopener"
+                   href="@Url.Action("PrintRecord", "Module", new { moduleId = page.module_id, data = r["id"].ToString(), page = page.id })">
+                    <i class="ph-printer me-1" aria-hidden="true"></i> Print
+                </a>
+            }
         }
         catch (Exception ex)
         {
