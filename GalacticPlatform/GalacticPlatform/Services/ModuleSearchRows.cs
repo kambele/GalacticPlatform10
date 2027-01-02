@@ -16,7 +16,7 @@ internal static class ModuleSearchRows
 
     internal static async Task<(DataTable Rows, bool HasNext)> Load(ModuleViewModel model, int page, int size,
         string? query, string? field, string? sort, bool descending, CancellationToken cancellationToken,
-        RelatedModuleScope? relation = null, IFormCollection? filters = null)
+        RelatedModuleScope? relation = null, IFormCollection? filters = null, string? viewPredicate = null)
     {
         var table = ModuleTextFilter.QuoteTable(model.Module.database_table);
         var columns = Columns(model.Page);
@@ -24,7 +24,9 @@ internal static class ModuleSearchRows
         var ordering = columns.FirstOrDefault(item => string.Equals(item.database_column, sort, StringComparison.OrdinalIgnoreCase));
 
         // Preserve the stored page rules and submitted module filters used by the original search.
-        var conditions = VisibleRows(model, table!);
+        var scope = viewPredicate == null ? model.Session : SqlScopeValues(model.Session);
+        var conditions = VisibleRows(model.Page, scope, table!);
+        AddScope(conditions, viewPredicate, scope);
         if (relation == null && model.Session.TryGetValue(model.Module.id + "SearchWhere", out var savedFilter))
             AddScope(conditions, savedFilter?.ToString(), model.Session);
 

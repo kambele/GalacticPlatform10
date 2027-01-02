@@ -206,6 +206,9 @@
                     <button type="button" class="module-detail-tool" data-workboard-show-tasks>
                         <i class="ph-list-checks" aria-hidden="true"></i> Tasks
                     </button>
+                    <a asp-action="PrintWorkboard" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="module-detail-tool">
+                        <i class="ph-printer" aria-hidden="true"></i> Print
+                    </a>
                     @if (note != null)
                     {
                         <button type="button" class="module-detail-tool" data-bs-toggle="modal" data-bs-target="#workboard-notes">

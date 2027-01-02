@@ -58,6 +58,40 @@ internal sealed class ModuleRecordPrintReader(BSABEntities workspace, Dictionary
         return new(primarySection, sections);
     }
 
+    internal async Task<RecordPrintSection?> ReadSection(Guid moduleId, string id, Guid pageId, bool taskReview = false)
+    {
+        var record = await Open(moduleId, CanonicalId(id), pageId, reference: false, taskReview);
+        return record == null ? null : await Section(record, VisibleFields(record));
+    }
+
+    internal async Task<DataRow?> ReadAccessibleRecord(Guid moduleId, string id)
+    {
+        var key = CanonicalId(id);
+        return (await Open(moduleId, key, null, reference: false) ?? await Reference(moduleId, key))?.Row;
+    }
+
+    internal async Task<IReadOnlyList<RecordPrintSection>> ReadRelatedSections(Guid moduleId, Guid pageId, RelatedModuleScope scope)
+    {
+        var pages = ResolvePages(moduleId, pageId, reference: false);
+        if (pages == null || pages.Value.Filter.page_type_id != 4) return [];
+        var (filter, display) = pages.Value;
+        var model = new ModuleViewModel { Module = display.module, Page = filter, Session = session };
+        var records = new List<RecordPrintSection>();
+        const int batchSize = 100;
+        for (var batch = 1; ; batch++)
+        {
+            var (rows, hasNext) = await ModuleSearchRows.Load(model, batch, batchSize,
+                null, null, null, false, cancellationToken, scope, viewPredicate: display.where_query ?? "");
+            foreach (DataRow row in rows.Rows)
+            {
+                var id = Convert.ToString(row["id"], CultureInfo.InvariantCulture)!;
+                var record = Describe(display, row, id);
+                records.Add(await Section(record, VisibleFields(record)));
+            }
+            if (!hasNext) return records;
+        }
+    }
+
     private async Task<RecordPrintSection> Section(RecordData data, IReadOnlyList<module_page_items> fields)
     {
         var printable = new List<RecordPrintField>(fields.Count);
@@ -85,7 +119,18 @@ internal sealed class ModuleRecordPrintReader(BSABEntities workspace, Dictionary
         return row;
     }
 
-    private async Task<RecordData?> Open(Guid moduleId, string id, Guid? pageId, bool reference)
+    private async Task<RecordData?> Open(Guid moduleId, string id, Guid? pageId, bool reference, bool taskReview = false)
+    {
+        var pages = ResolvePages(moduleId, pageId, reference, taskReview);
+        if (pages == null) return null;
+        var (filter, display) = pages.Value;
+        var model = new ModuleViewModel { Module = display.module, Page = filter, Session = session };
+        var row = await ModuleSearchRows.Find(model, id, display.id == filter.id ? null : display.where_query, cancellationToken);
+        return row == null ? null : Describe(display, row, id);
+    }
+
+    private (module_pages Filter, module_pages Display)? ResolvePages(Guid moduleId, Guid? pageId, bool reference,
+        bool taskReview = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!modules.TryGetValue(moduleId, out var module))
@@ -104,18 +149,21 @@ internal sealed class ModuleRecordPrintReader(BSABEntities workspace, Dictionary
         var search = pages.FirstOrDefault(page => page.page_type_id == 4);
         if (search != null && !Helper.IsInRole(session, search)) return null;
         var display = pageId.HasValue
-            ? pages.FirstOrDefault(page => page.id == pageId && IsRecordPage(page) && Helper.IsInRole(session, page))
+            ? pages.FirstOrDefault(page => page.id == pageId && (IsRecordPage(page) || taskReview && page.name == "Task Review") &&
+                Helper.IsInRole(session, page))
             : pages.Where(page => IsRecordPage(page) && (reference || page.page_type_id == 3) && Helper.IsInRole(session, page))
                 .OrderByDescending(page => page.page_type_id == (reference ? 2 : 3))
                 .ThenBy(page => page.id).FirstOrDefault() ?? (reference ? null : search);
         if (display == null) return null;
 
         module.data_source = Helper.GetDataSessionConnectionString(session);
-        var model = new ModuleViewModel { Module = module, Page = search ?? display, Session = session };
-        var row = await ModuleSearchRows.Find(model, id, display.id == model.Page.id ? null : display.where_query, cancellationToken);
-        if (row == null) return null;
-        var label = Convert.ToString(Value(row, module.alias), CultureInfo.InvariantCulture);
-        return new(display, row, id, string.IsNullOrWhiteSpace(label) ? $"Record #{id}" : label.Trim());
+        return (search ?? display, display);
+    }
+
+    private static RecordData Describe(module_pages page, DataRow row, string id)
+    {
+        var label = Convert.ToString(Value(row, page.module.alias), CultureInfo.InvariantCulture);
+        return new(page, row, id, string.IsNullOrWhiteSpace(label) ? $"Record #{id}" : label.Trim());
     }
 
     private IReadOnlyList<module_page_items> VisibleFields(RecordData data) =>
@@ -188,7 +236,7 @@ internal sealed class ModuleRecordPrintReader(BSABEntities workspace, Dictionary
             : choices.GetValueOrDefault(text, text);
     }
 
-    private static IEnumerable<string> ReferenceIds(string? kind, object? value)
+    internal static IEnumerable<string> ReferenceIds(string? kind, object? value)
     {
         var text = Convert.ToString(value, CultureInfo.InvariantCulture);
         if (string.IsNullOrWhiteSpace(text)) return [];
@@ -209,14 +257,14 @@ internal sealed class ModuleRecordPrintReader(BSABEntities workspace, Dictionary
     private static object? Value(DataRow row, string? column) =>
         !string.IsNullOrWhiteSpace(column) && row.Table.Columns.Contains(column) && !row.IsNull(column) ? row[column] : null;
 
-    private static RecordNote? Classification(DataRow row)
+    internal static RecordNote? Classification(DataRow row)
     {
         if (Value(row, "note") is not string note || note.Length == 0) return null;
         try { return JsonConvert.DeserializeObject<RecordNote>(note); }
         catch (JsonException) { return null; }
     }
 
-    private static string RichText(string html)
+    internal static string RichText(string html)
     {
         var paragraphs = Regex.Replace(html, @"<\s*(?:br\b[^>]*|/\s*(?:p|div|li|tr|h[1-6])\s*)>",
             "\n", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking);

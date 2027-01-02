@@ -7,7 +7,7 @@ using PdfSharpCore.Utils;
 
 namespace ThePlatformCore.Services;
 
-internal static class ModuleRecordPdf
+internal static partial class ModuleRecordPdf
 {
     private const double Margin = 44;
     private const double LineHeight = 14;
@@ -31,23 +31,33 @@ internal static class ModuleRecordPdf
 
     internal static byte[] Write(RecordPrintDocument record, string workspace, string? profile, string issuedBy,
         DateTimeOffset issuedAt, CancellationToken cancellationToken)
+        => WriteDocument($"Official Record - {record.Main.Reference}", record.Main.Module, workspace,
+            $"Record printout · {record.Main.Reference}",
+            Classification(record.References.Select(link => link.Record.Classification).Prepend(record.Main.Classification)),
+            cancellationToken, writer => writer.Print(record, profile, issuedBy, issuedAt));
+
+    private static byte[] WriteDocument(string title, string subject, string workspace, string header, string? classification,
+        CancellationToken cancellationToken, Action<Layout> print, bool workflow = false)
     {
         using var document = new PdfDocument();
-        document.Info.Title = $"Official Record - {record.Main.Reference}";
+        document.Info.Title = title;
         document.Info.Author = workspace;
-        document.Info.Subject = record.Main.Module;
-        using (var writer = new Layout(document, record, workspace, cancellationToken))
-            writer.Print(profile, issuedBy, issuedAt);
+        document.Info.Subject = subject;
+        using (var writer = new Layout(document, workspace, header, classification, cancellationToken, workflow))
+        {
+            print(writer);
+            writer.Finish();
+        }
         using var stream = new MemoryStream();
         document.Save(stream, false);
         return stream.ToArray();
     }
 
-    private sealed class Layout(PdfDocument document, RecordPrintDocument record, string workspace,
-        CancellationToken cancellationToken) : IDisposable
+    private sealed partial class Layout(PdfDocument document, string workspace, string header, string? classification,
+        CancellationToken cancellationToken, bool workflow) : IDisposable
     {
         private readonly PrintFonts fonts = Fonts.Value;
-        private readonly string? classification = Classification(record);
+        private double Padding => workflow ? 6 : CellPadding;
         private PdfPage page = null!;
         private XGraphics graphics = null!;
         private double y;
@@ -55,7 +65,7 @@ internal static class ModuleRecordPdf
         private double Width => page.Width.Point - 2 * Margin;
         private double Bottom => page.Height.Point - 65;
 
-        internal void Print(string? profile, string issuedBy, DateTimeOffset issuedAt)
+        internal void Print(RecordPrintDocument record, string? profile, string issuedBy, DateTimeOffset issuedAt)
         {
             NewPage();
             Text("OFFICIAL RECORD", fonts.Label, Accent, Margin, y);
@@ -86,6 +96,10 @@ internal static class ModuleRecordPdf
                     Fields(reference.Record);
                 }
             }
+        }
+
+        internal void Finish()
+        {
             graphics.Dispose();
             graphics = null!;
 
@@ -112,16 +126,16 @@ internal static class ModuleRecordPdf
             page = document.AddPage();
             page.Size = PageSize.A4;
             graphics = XGraphics.FromPdfPage(page);
-            graphics.DrawRectangle(Navy, 0, 0, page.Width.Point, 71);
-            Text(Fit(graphics, workspace, fonts.Heading, Width), fonts.Heading, XBrushes.White, Margin, 27);
-            Text(Fit(graphics, $"Record printout · {record.Main.Reference}", fonts.Small, Width), fonts.Small,
-                XBrushes.White, Margin, 45);
+            if (workflow) graphics.DrawLine(Rule, Margin, 68, Margin + Width, 68);
+            else graphics.DrawRectangle(Navy, 0, 0, page.Width.Point, 71);
+            Text(Fit(graphics, workspace, fonts.Heading, Width), fonts.Heading, workflow ? Navy : XBrushes.White, Margin, 27);
+            Text(Fit(graphics, header, fonts.Small, Width), fonts.Small, workflow ? Muted : XBrushes.White, Margin, 45);
             y = 91;
             if (classification != null)
             {
                 graphics.DrawRectangle(Tint, Margin, y, Width, 22);
-                Text(Fit(graphics, classification, fonts.Label, Width - 2 * CellPadding), fonts.Label,
-                    ClassificationInk, Margin + CellPadding, y + 5);
+                Text(Fit(graphics, classification, fonts.Label, Width - 2 * Padding), fonts.Label,
+                    ClassificationInk, Margin + Padding, y + 5);
                 y += 32;
             }
             if (section != null) SectionBar(section + " (continued)");
@@ -130,13 +144,14 @@ internal static class ModuleRecordPdf
         private void BeginSection(string title, string? heading = null, int minimumRows = 1)
         {
             section = null;
-            var minimumHeight = 37 + (heading == null ? 0 : 23) + minimumRows * (2 * CellPadding + LineHeight);
+            var headingLines = heading == null ? 0 : Wrap(heading, fonts.Heading, Width).Count;
+            var minimumHeight = 37 + (headingLines == 0 ? 0 : headingLines * 17 + 6) + minimumRows * (2 * Padding + LineHeight);
             if (y + minimumHeight > Bottom) NewPage();
             y += 12;
             if (heading != null)
             {
-                Text(heading, fonts.Heading, Navy, Margin, y);
-                y += 23;
+                Paragraph(heading, fonts.Heading, Navy, 17);
+                y += 6;
             }
             section = title;
             SectionBar(title);
@@ -145,7 +160,7 @@ internal static class ModuleRecordPdf
         private void SectionBar(string title)
         {
             graphics.DrawRectangle(Tint, Margin, y, Width, 25);
-            Text(Fit(graphics, title, fonts.Label, Width - 2 * CellPadding), fonts.Label, Accent, Margin + CellPadding, y + 6);
+            Text(Fit(graphics, title, fonts.Label, Width - 2 * Padding), fonts.Label, Accent, Margin + Padding, y + 6);
             y += 25;
         }
 
@@ -155,13 +170,15 @@ internal static class ModuleRecordPdf
             if (!string.IsNullOrWhiteSpace(recordSection.Clearance)) Row("Clearance", recordSection.Clearance, true);
         }
 
-        private void Fields(RecordPrintSection recordSection)
+        private void Fields(RecordPrintSection recordSection) =>
+            Fields(recordSection.Fields, "No printable fields are configured for this record.");
+
+        private void Fields(IReadOnlyList<RecordPrintField> fields, string empty = "No information recorded.")
         {
-            if (recordSection.Fields.Count == 0)
-                Row("Fields", "No printable fields are configured for this record.", false);
-            for (var index = 0; index < recordSection.Fields.Count; index++)
+            if (fields.Count == 0) Row("Fields", empty, false);
+            for (var index = 0; index < fields.Count; index++)
             {
-                var field = recordSection.Fields[index];
+                var field = fields[index];
                 if (field.Value.Length > 470 || field.Value.Contains('\n')) LongField(field, index % 2 == 1);
                 else Row(field.Name, field.Value, index % 2 == 1);
             }
@@ -169,14 +186,14 @@ internal static class ModuleRecordPdf
 
         private void LongField(RecordPrintField field, bool alternate)
         {
-            var innerWidth = Width - 2 * CellPadding;
+            var innerWidth = Width - 2 * Padding;
             var lines = Wrap(field.Value, fonts.Body, innerWidth);
             for (var offset = 0; offset < lines.Count;)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var label = offset == 0 ? field.Name : field.Name + " (continued)";
                 var labels = Wrap(label, fonts.Label, innerWidth);
-                var overhead = 2 * CellPadding + labels.Count * LineHeight + 4;
+                var overhead = 2 * Padding + labels.Count * LineHeight + 4;
                 if (y + overhead + Math.Min(2, lines.Count - offset) * LineHeight > Bottom) NewPage();
                 var count = Math.Min(lines.Count - offset, (int)((Bottom - y - overhead) / LineHeight));
                 if (count < 1)
@@ -187,14 +204,14 @@ internal static class ModuleRecordPdf
                 var height = overhead + count * LineHeight;
                 graphics.DrawRectangle(alternate ? AlternateRow : XBrushes.White, Margin, y, Width, height);
                 graphics.DrawLine(Rule, Margin, y + height, Margin + Width, y + height);
-                var top = y + CellPadding;
+                var top = y + Padding;
                 foreach (var line in labels)
                 {
-                    Text(line, fonts.Label, Navy, Margin + CellPadding, top);
+                    Text(line, fonts.Label, Navy, Margin + Padding, top);
                     top += LineHeight;
                 }
                 for (var line = 0; line < count; line++)
-                    Text(lines[line + offset], fonts.Body, Navy, Margin + CellPadding, top + 4 + line * LineHeight);
+                    Text(lines[line + offset], fonts.Body, Navy, Margin + Padding, top + 4 + line * LineHeight);
                 y += height;
                 offset += count;
             }
@@ -204,32 +221,32 @@ internal static class ModuleRecordPdf
         {
             cancellationToken.ThrowIfCancellationRequested();
             var labelWidth = Width * .33;
-            var labels = Wrap(label, fonts.Label, labelWidth - 2 * CellPadding);
-            var values = Wrap(value, fonts.Body, Width - labelWidth - 2 * CellPadding);
+            var labels = Wrap(label, fonts.Label, labelWidth - 2 * Padding);
+            var values = Wrap(value, fonts.Body, Width - labelWidth - 2 * Padding);
             var lineCount = Math.Max(labels.Count, values.Count);
-            if (y + 2 * CellPadding + LineHeight * Math.Min(lineCount, 4) > Bottom) NewPage();
+            if (y + 2 * Padding + LineHeight * Math.Min(lineCount, 4) > Bottom) NewPage();
 
             for (var offset = 0; offset < lineCount;)
             {
-                var availableLines = (int)((Bottom - y - 2 * CellPadding) / LineHeight);
+                var availableLines = (int)((Bottom - y - 2 * Padding) / LineHeight);
                 if (availableLines < 1)
                 {
                     NewPage();
                     continue;
                 }
                 var count = Math.Min(availableLines, lineCount - offset);
-                var height = 2 * CellPadding + count * LineHeight;
+                var height = 2 * Padding + count * LineHeight;
                 graphics.DrawRectangle(alternate ? AlternateRow : XBrushes.White, Margin, y, Width, height);
                 graphics.DrawLine(Rule, Margin, y + height, Margin + Width, y + height);
                 for (var line = 0; line < count; line++)
                 {
-                    var rowY = y + CellPadding + line * LineHeight;
-                    if (line + offset < labels.Count) Text(labels[line + offset], fonts.Label, Navy, Margin + CellPadding, rowY);
+                    var rowY = y + Padding + line * LineHeight;
+                    if (line + offset < labels.Count) Text(labels[line + offset], fonts.Label, Navy, Margin + Padding, rowY);
                     else if (line == 0 && offset > 0)
-                        Text(Fit(graphics, label + " (continued)", fonts.Small, labelWidth - 2 * CellPadding),
-                            fonts.Small, Muted, Margin + CellPadding, rowY);
+                        Text(Fit(graphics, label + " (continued)", fonts.Small, labelWidth - 2 * Padding),
+                            fonts.Small, Muted, Margin + Padding, rowY);
                     if (line + offset < values.Count)
-                        Text(values[line + offset], fonts.Body, Navy, Margin + labelWidth + CellPadding, rowY);
+                        Text(values[line + offset], fonts.Body, Navy, Margin + labelWidth + Padding, rowY);
                 }
                 y += height;
                 offset += count;
@@ -307,10 +324,9 @@ internal static class ModuleRecordPdf
         public void Dispose() => graphics?.Dispose();
     }
 
-    private static string? Classification(RecordPrintDocument record)
+    private static string? Classification(IEnumerable<string?> values)
     {
-        var markings = record.References.Select(link => link.Record.Classification).Prepend(record.Main.Classification)
-            .Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value!.Trim())
+        var markings = values.Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value!.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         return markings.Count switch
         {
